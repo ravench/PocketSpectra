@@ -93,6 +93,10 @@ add_library(pocketspectra SHARED
     analog_rx.cpp
     noise_reduction.cpp
     rs41.cpp
+    sonde_fsk.cpp
+    dfm.cpp
+    m10.cpp
+    m20.cpp
     vdl2.cpp
     dmr.cpp
     dpmr.cpp

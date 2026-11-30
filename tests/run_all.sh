@@ -13,6 +13,11 @@
 #   perf   computing load of every path and a 10-minute UKW long run (memory, audio continuity)
 #   afc    automatic fine tuning: AM, AM-Sync, NFM, CW off-frequency, noise, neighbour channel
 #   sonde  own RS41 radiosonde transmitter (GFSK, scrambled frames, GPS) -> AnalogRx NFM -> Rs41Decoder
+#   sonde_dfm  own Graw DFM transmitter (DFM-09/17/06: Hamming, interleaving, Manchester, serial over several
+#          frames) -> channel filter + discriminator -> DfmDecoder; lost and damaged frames, noise, filter width
+#   sonde_m10  own Meteomodem M10 transmitter (Trimble/Gtop frames, checksum and coding against the reference
+#          tables) -> M10Decoder; noise over sample rate and filter width
+#   sonde_m20  own Meteomodem M20 transmitter -> M20Decoder; M10 and M20 do not take each other's frames
 #   vdl2   own VDL2 transmitter (AVLC/ACARS, HDLC, RS interleave, header FEC, scrambler, D8PSK) -> Vdl2Decoder
 #   dmr    own DMR repeater transmitter (two slots, LC header/terminator, voice superframes with EMB and
 #          embedded LC) -> DmrDecoder, also at 240 kS/s; late entry, encrypted calls, 20 s calls with clock
@@ -31,7 +36,7 @@
 set -e -o pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 T=$ROOT/tests; APP=$ROOT/app/src/main/cpp; H=$ROOT/build/host
-TESTS=${*:-dsp wfm snr tone scan perf nr afc sonde vdl2 dmr dpmr rds ais acars engine dab ism adsb pager aprs sstv apt lrpt}
+TESTS=${*:-dsp wfm snr tone scan perf nr afc sonde sonde_dfm sonde_m10 sonde_m20 vdl2 dmr dpmr rds ais acars engine dab ism adsb pager aprs sstv apt lrpt}
 mkdir -p $H
 
 stage() { # dir files... -> copies app sources + stubs into build/host/<dir>
@@ -104,6 +109,12 @@ for t in $TESTS; do
       D=$(stage sonde dsp.h dsp.cpp analog_rx.h analog_rx.cpp wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp)
       cp $T/dsp/audio_out.h $T/sonde/rs41_test.cpp $D/
       g++ -O2 -std=c++17 -I$D -o $D/t $D/rs41_test.cpp $D/dsp.cpp $D/analog_rx.cpp $D/noise_reduction.cpp $D/rs41.cpp $D/vdl2.cpp $D/dmr.cpp $D/dpmr.cpp $D/rds.cpp $D/fifo_writer.cpp -pthread
+      $D/t ;;
+    sonde_dfm|sonde_m10|sonde_m20)
+      n=${t#sonde_}
+      D=$(stage $t dsp.h dsp.cpp common.h sonde_fsk.h sonde_fsk.cpp dfm.h dfm.cpp m10.h m10.cpp m20.h m20.cpp)
+      cp $T/sonde/sonde_tx.h $T/sonde/${n}_test.cpp $D/
+      g++ -O2 -std=c++17 -I$D -o $D/t $D/${n}_test.cpp $D/dsp.cpp $D/sonde_fsk.cpp $D/dfm.cpp $D/m10.cpp $D/m20.cpp
       $D/t ;;
     vdl2)
       D=$(stage vdl2 dsp.h dsp.cpp analog_rx.h analog_rx.cpp wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp)

@@ -129,6 +129,7 @@ Die Spalte **Gerätetest** steht auf „ja“, wenn es im Gerätetest (`docs/GER
 | G-11 | Radiosonden RS41: Position, Höhe, Flugbahn, Landeplatz | Digital → Sonden | `host:sonde` `junit:SondeRunnerTest` `ui:G-11` `galerie:g15c_sonden` | ja |
 | G-12 | VDL2 mit ACARS-Inhalt, „Nur ACARS“ | Digital → VDL2 | `host:vdl2` `junit:Vdl2RunnerTest` `junit:UniqueKeysTest` `ui:G-12` `galerie:g15d_vdl2` | ja |
 | G-13 | Laufende Funktion im Reiter markiert | Digital | `galerie:g15f_digital_reiter` | – |
+| G-14 | Radiosonden Graw DFM (DFM-06/09/17), Meteomodem M10 und M20: Decoder (noch nicht an die Oberfläche angeschlossen) | – | `host:sonde_dfm` `host:sonde_m10` `host:sonde_m20` | – |
 
 ## E – Einstellungen
 
