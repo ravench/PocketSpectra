@@ -17,6 +17,13 @@ import kotlin.math.sqrt
  * the tuner's gain, and what the engine measures from it every 150 ms (RMS in dBFS, share of
  * clipped samples for noise-like signals, RMS compressed under full scale when it clips).
  */
+/**
+ * The model of these tests puts the ADC's own floor at -55 dBFS, under what the engine can read
+ * ([AutoGain.ADC_FLOOR_DBFS], -45.12): the control is told so. The engine's floor and the real gain
+ * per step are modelled in [AutoGainStickTest].
+ */
+internal const val MODEL_FLOOR_DBFS = -55.0
+
 class AutoGainTest {
     /** R820T/R828D (librtlsdr). */
     private val gains = listOf(0, 9, 14, 27, 37, 77, 87, 125, 144, 157, 166, 197, 207, 229, 254, 280, 297, 328, 338, 364, 372, 386, 402, 421, 434, 439, 445, 480, 496)
@@ -51,7 +58,7 @@ class AutoGainTest {
 
     /** The control and the gain it set, one reading every 150 ms. */
     private class Sim(profile: AutoGain.Profile, val gains: List<Int>, var gain: Int) {
-        val ag = AutoGain(profile).also { it.acquire(0) }
+        val ag = AutoGain(profile, adcFloorDbfs = MODEL_FLOOR_DBFS).also { it.acquire(0) }
         var t = 0L
         val changes = mutableListOf<Pair<Long, Int>>()
         var maxGain = gain
@@ -149,7 +156,7 @@ class AutoGainTest {
     /** The engine reading that may hold samples from before a change is dropped; nothing is decided before the window is full. */
     @Test
     fun waitsForAFullWindow() {
-        val ag = AutoGain(AutoGain.ANALOG)
+        val ag = AutoGain(AutoGain.ANALOG, adcFloorDbfs = MODEL_FLOOR_DBFS)
         ag.acquire(0)
         assertNull(ag.step(doubleArrayOf(0.0, -60.0, 0.0), 150, gains, 300))     // no samples yet (engine skips the old ones)
         assertNull(ag.step(doubleArrayOf(0.4, -1.0, 1e5), 300, gains, 300))      // first one with samples: dropped
@@ -293,8 +300,8 @@ class AutoGainTest {
 
     /**
      * Up only slowly: after a strong signal ends the gain rises during the hold only as far as the
-     * signal's readings would stay inside the window, the rest after the hold; beyond that at most
-     * one step per settle + interval.
+     * signal's readings would stay inside the window, the rest after the hold (from the floor: one
+     * probe, no blind single steps).
      */
     @Test
     fun upIsSlowAndHeld() {
@@ -307,10 +314,11 @@ class AutoGainTest {
         assertTrue(ups.isNotEmpty())
         val early = ups.filter { it.first - end < p.holdMs }
         assertTrue("$ups", early.all { reading(it.second, -90.0, -40.0)[1] <= p.highDbfs })
-        // the band was acquired during the signal: corrections (at most two jumps within 1.5 s each), then single slow steps
+        // after the hold the band reads the ADC's floor: no single steps from there, one probe to the
+        // top and its check (one step down and back, the noise answers cleanly)
         val late = ups.filter { it.first - end >= p.holdMs }
-        val slow = late.dropWhile { it.first - late.first().first <= 1_500 }
-        assertTrue("$ups", late.size - slow.size in 1..2 && slow.zipWithNext().all { (a, b) -> b.first - a.first >= p.settleMs + p.intervalMs })
+        assertTrue("$ups", late.size == 3 && late[0].second == gains.last() && late[1].second < gains.last() && late[2].second == gains.last())
+        assertTrue("$ups", late[2].first - late[0].first <= 2 * (p.settleMs + AutoGain.CHECK_MS + 300))
     }
 
     /**
@@ -677,7 +685,8 @@ class AutoGainTest {
 
     /**
      * Acquisition during an over: the band's gain is corrected at once as far as the over's
-     * readings stay inside the window, and the rest in one jump after the hold.
+     * readings stay inside the window, and the rest after the hold (the band at the floor there: by
+     * the probe to the top).
      */
     @Test
     fun acquisitionDuringAnOverIsCorrectedOnce() {
@@ -690,11 +699,11 @@ class AutoGainTest {
         val ups = s.changes.filter { it.second > acquired }
         val early = ups.filter { it.first < AutoGain.ANALOG.holdMs }
         assertTrue("ups $ups", early.all { reading(it.second, -80.0, -40.0)[1] <= AutoGain.ANALOG.highDbfs })
-        // after the hold, at most two jumps a round apart (the ADC's own noise hides how quiet the band is at a low gain)
+        // after the hold the band reads the ADC's floor (it hides how quiet the band is at a low gain):
+        // one probe to the top and its check (one step down and back), within 20 s of the hold
         val late = ups.filter { it.first >= AutoGain.ANALOG.holdMs }
-        val jump = late.dropWhile { it.second < late.last().second - 100 }
-        assertTrue("ups $ups", jump.size in 1..2 && late.last().second >= 480 && late.size - jump.size <= 1)
-        assertTrue("ups at ${ups.map { it.first }} ms", jump.last().first - jump.first().first <= 1_500 && late.last().first <= AutoGain.ANALOG.holdMs + 20_000)
+        assertTrue("ups $ups", late.size == 3 && late.first().second == gains.last() && late.last().second == gains.last())
+        assertTrue("ups at ${ups.map { it.first }} ms", late.last().first <= AutoGain.ANALOG.holdMs + 20_000)
     }
 
     /** The memory's lifetime falls smoothly with the cost of protecting against the signal. */

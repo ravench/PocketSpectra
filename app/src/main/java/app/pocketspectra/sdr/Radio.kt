@@ -2064,8 +2064,10 @@ object Radio : UsbConnector.Listener {
         gainEffective = GainMode.APP
         _gainStick.value = false
         val where = autoGainWhere(f)
-        if (autoGain?.profile == profile && autoGainWhere == where) { Engine.setGain(autoGainTenth); return }
-        autoGain = AutoGain(profile).also { it.acquire(gainClock()) }
+        // what the tuner's steps really give (measured for the R820T), for every rule that reasons in dB
+        val scale = GainScale.forTuner((_device.value as? DeviceState.Connected)?.info.orEmpty(), gains)
+        if (autoGain?.profile == profile && autoGain?.scale == scale && autoGainWhere == where) { Engine.setGain(autoGainTenth); return }
+        autoGain = AutoGain(profile, scale).also { it.acquire(gainClock()) }
         autoGainWhere = where
         val stored = deviceKey?.let { prefs.autoGainFor(it, where) }
         autoGainStored = stored
@@ -2142,12 +2144,14 @@ object Radio : UsbConnector.Listener {
         if (lvl.size >= 3 && lvl[2] > 0) _inputLevel.value = lvl
         val g = ag.step(lvl, now, controlGains(), autoGainTenth)
         if (g != null) {
-            AppLog.i("Gain auto ${ag.profile.name}: ${autoGainTenth / 10.0} -> ${g / 10.0} dB" + if (ag.acquiring) " (Einmessen)" else "")
+            AppLog.i("Gain auto ${ag.profile.name}: ${autoGainTenth / 10.0} -> ${g / 10.0} dB" + (ag.note?.let { " ($it)" } ?: if (ag.acquiring) " (Einmessen)" else ""))
             if (g > autoGainTenth) autoGainFilterTop = filter  // found at this width: a wider one is news again
             autoGainTenth = g
             Engine.setGain(g)
             Engine.takeLevel()
             _autoGainDb.value = g / 10f
+        } else if (ag.note != null) {
+            AppLog.i("Gain auto ${ag.profile.name}: ${autoGainTenth / 10.0} dB (${ag.note})")  // e.g. an overload locked where the check stands
         }
         storeAutoGain(ag, f, dabScan)
     }
@@ -2261,7 +2265,7 @@ object Radio : UsbConnector.Listener {
         val before = synchronized(autoGainLock) {
             val ag = autoGain ?: return false
             dabScanHold = false
-            ag.acquire(gainClock())
+            ag.acquire(gainClock(), judge = false)  // no probe or overload check while the decoder looks for an ensemble
             Engine.takeLevel()
             autoGainTenth
         }

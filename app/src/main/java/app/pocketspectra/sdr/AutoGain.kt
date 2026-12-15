@@ -74,9 +74,41 @@ import app.pocketspectra.data.Demod
  * up move it, transmissions do not, so a session with strong traffic does not hand a low gain to
  * the next one.
  *
+ * **Real gain per step.** Every rule that reasons in dB (the jumps of acquisition, "to the
+ * window's middle", where a strong signal fits, the hold's levels referred to the antenna, the
+ * cost of a remembered signal, the overload check) uses what the steps really give ([scale],
+ * measured for the R820T), and the control moves only on steps that add gain ([GainScale.ladder]).
+ *
+ * **The ADC's floor.** The engine reads each sample as (v - 127.5) / 127.5, so its level cannot go
+ * under [ADC_FLOOR_DBFS]; a reading within [FLOOR_EXCESS_DB] of it says nothing about the antenna
+ * (on a quiet channel at 240 kS/s the level sits there up to 25-36 dB on a stick). From it the
+ * gain climbs by the level only as far as a signal of the hold that was measured allows ([reach]);
+ * beyond that **one probe to the top step** per acquisition, once the hold allows the top: if the
+ * level stays at the floor even there, the gain does not matter and it goes back where it started
+ * (at most the profile's start); if it lifts, the top is checked for overload as below and the
+ * gain settles from the top's reading. No blind single steps up from the floor.
+ *
+ * **Overload is judged by one step down.** At the step under test, then one step at least
+ * [CHECK_DROP_TENTH] (real) lower, both measured after the settle time and only from steady
+ * readings ([overloadAnswer]). An overloaded front end answers by more than the step: third-order
+ * products fall 3 dB per dB, so the level falls by more than the step plus [OVER_EXCESS_DB], or
+ * clipping goes away. A clean signal falls by the step, noise on a quiet channel by less (part of
+ * it arises behind the gain; measured 0.6-0.8 dB per nominal dB), which is why "falls by less than
+ * the step" is not taken as compression. A check runs after the probe and after a rise whose level
+ * answered with more than the step plus [OVER_EXCESS_DB] (a rise from the floor cannot be judged;
+ * the probe covers it); after a check that locked nothing, the next waits a hold.
+ *
+ * **A confirmed overload locks the gain** at the lower step ([lockTenth]), and the check goes on one
+ * step further down while the answer stays overloaded (at most [CHECK_RUN] steps). The lock
+ * expires after [LOCK_MS]: then the step that overloaded is checked once more; overloaded again,
+ * it is locked twice as long (up to [LOCK_MAX_MS]); clean, the gain stays there and the lock time
+ * starts again at [LOCK_MS]. A new acquisition forgets the lock (another band).
+ *
  * A pure state machine: one [step] per reading, no clock and no engine; the caller sets the gain.
+ * [adcFloorDbfs]: the lowest level the source can read (the engine's [ADC_FLOOR_DBFS]; a test
+ * whose model has another floor passes it).
  */
-class AutoGain(val profile: Profile) {
+class AutoGain(val profile: Profile, val scale: GainScale = GainScale.NOMINAL, private val adcFloorDbfs: Double = ADC_FLOOR_DBFS) {
     /**
      * [startTenthDb]: first gain without a stored value. The input level is kept between
      * [lowDbfs] and [highDbfs] (RMS of the samples, full scale = 0 dBFS); [clipDown] is the share
@@ -211,6 +243,60 @@ class AutoGain(val profile: Profile) {
         /** Acquisition from below puts the level this far above [Profile.lowDbfs], where the slow control would leave it too. */
         const val ACQUIRE_ABOVE_LOW_DB = 1.0
 
+        /**
+         * The lowest level the engine can read (-45.12 dBFS): it takes each sample as
+         * (v - 127.5) / 127.5 (engine.cpp), so I and Q are at least half a step from zero.
+         */
+        val ADC_FLOOR_DBFS = 10 * kotlin.math.log10(2 * (0.5 / 127.5) * (0.5 / 127.5))
+
+        /** A reading less than this over [ADC_FLOOR_DBFS] is the floor: it says nothing about the antenna. */
+        const val FLOOR_EXCESS_DB = 3.0
+
+        /** A reading at least this over [ADC_FLOOR_DBFS] is measured well enough to judge its answer to a step (the floor taken out costs 1.3 dB there). */
+        const val JUDGE_EXCESS_DB = 6.0
+
+        /** Overload: the level answers a step by more than the step plus this (absolute, not a ratio: real steps are 1-4 dB). */
+        const val OVER_EXCESS_DB = 3.0
+
+        /** The overload check steps down at least this far (real gain, 0.1 dB): a clean answer is 3 dB, third-order products 9 dB. */
+        const val CHECK_DROP_TENTH = 30
+
+        /** One measurement of the overload check, after the profile's settle time. */
+        const val CHECK_MS = 1_500L
+
+        /** Readings whose middle half spreads by more than this are not steady: a transmission started or ended, nothing is judged. */
+        const val STEADY_DB = 2.0
+
+        /** Steps the check goes down in a row while each answers overloaded. */
+        const val CHECK_RUN = 3
+
+        /** A confirmed overload holds the gain this long, then the step that overloaded is checked again. */
+        const val LOCK_MS = 600_000L
+
+        /** Overloaded again at each check: the lock doubles up to this. */
+        const val LOCK_MAX_MS = 3_600_000L
+
+        /** [levelDbfs] without the ADC's floor [floorDbfs] (powers subtracted); far under the floor for a reading at it. */
+        fun antennaDbfs(levelDbfs: Double, floorDbfs: Double = ADC_FLOOR_DBFS): Double {
+            val floor = Math.pow(10.0, floorDbfs / 10)
+            val p = Math.pow(10.0, levelDbfs / 10) - floor
+            return if (p <= floor * 1e-3) floorDbfs - 30 else 10 * kotlin.math.log10(p)
+        }
+
+        /**
+         * The answer of the level to one step down by [stepDb] (real gain), from [upperDbfs] /
+         * [upperClip] at the step under test to [lowerDbfs] / [lowerClip] one step lower: true if
+         * the front end is overloaded there (clipping went away, or the level fell by more than the
+         * step plus [OVER_EXCESS_DB]: products), false if it answered like a clean signal or noise,
+         * null if it cannot tell (the upper level at the floor, or it clips at both steps: the
+         * clipping rules take care of that).
+         */
+        fun overloadAnswer(p: Profile, upperDbfs: Double, upperClip: Double, lowerDbfs: Double, lowerClip: Double, stepDb: Double, floorDbfs: Double = ADC_FLOOR_DBFS): Boolean? {
+            if (upperClip > p.clipDown && lowerClip <= p.clipUpMax) return true
+            if (upperClip > p.clipDown || upperDbfs < floorDbfs + JUDGE_EXCESS_DB) return null
+            return antennaDbfs(upperDbfs, floorDbfs) - antennaDbfs(lowerDbfs, floorDbfs) > stepDb + OVER_EXCESS_DB
+        }
+
         /** [Profile.name] for the screen. */
         fun label(name: String): String = when (name) {
             "Pakete" -> tr("Pakete")
@@ -237,34 +323,36 @@ class AutoGain(val profile: Profile) {
         /** The tuner step nearest to [tenthDb]. */
         fun nearest(gains: List<Int>, tenthDb: Int): Int = gains.minByOrNull { kotlin.math.abs(it - tenthDb) } ?: tenthDb
 
-        /** The highest step at or below [tenthDb], [Int.MAX_VALUE] staying unlimited. */
-        private fun floorStepOrMin(sorted: List<Int>, tenthDb: Int): Int = if (tenthDb == Int.MAX_VALUE) tenthDb else floorStep(sorted, tenthDb)
-
         /** The highest step at or below [tenthDb], the lowest step if there is none. */
         private fun floorStep(sorted: List<Int>, tenthDb: Int): Int = sorted.lastOrNull { it <= tenthDb } ?: sorted.first()
+
+        /** The next step under [step], the lowest step if there is none. */
+        private fun below(sorted: List<Int>, step: Int): Int = sorted.lastOrNull { it < step } ?: sorted.first()
+
+        /** The next step over [step], null if there is none. */
+        private fun above(sorted: List<Int>, step: Int): Int? = sorted.firstOrNull { it > step }
 
         /**
          * One slow decision from a window: down on clipping (one step, two on heavy clipping) or a
          * level over the window (to the window's middle, at least one step), down to [limit] (where the remembered strong signal fits) when above it.
          * Up only when nothing clips. Back to the band's own gain [band] in one step, but not above
          * [reach] (where every reading of the hold stays inside the window); beyond it one step and only when
-         * [quiet] (no strong reading during the hold); never above [limit].
+         * [quiet] (no strong reading during the hold); never above [limit]. dB by the real gain of [scale], on its steps.
          */
-        fun decide(p: Profile, clip: Double, levelDbfs: Double, gains: List<Int>, current: Int, quiet: Boolean, limit: Int = Int.MAX_VALUE, band: Int = current, reach: Int = if (quiet) Int.MAX_VALUE else current): Int {
+        fun decide(p: Profile, clip: Double, levelDbfs: Double, gains: List<Int>, current: Int, quiet: Boolean, limit: Int = Int.MAX_VALUE, band: Int = current, reach: Int = if (quiet) Int.MAX_VALUE else current, scale: GainScale = GainScale.NOMINAL): Int {
             if (gains.isEmpty()) return current
-            val sorted = gains.sorted()
-            val i = sorted.indexOf(nearest(sorted, current))
+            val sorted = scale.ladder(gains)
+            val down = below(sorted, current)
             return when {
-                clip > p.clipDown * 10 -> minOf(sorted[maxOf(0, i - 2)], floorStep(sorted, limit))
-                clip > p.clipDown -> minOf(sorted[maxOf(0, i - 1)], floorStep(sorted, limit))
+                clip > p.clipDown * 10 -> minOf(below(sorted, down), floorStep(sorted, limit))
+                clip > p.clipDown -> minOf(down, floorStep(sorted, limit))
                 // a level over the window long enough to count is measured well: to the middle
-                levelDbfs > p.highDbfs -> minOf(sorted[maxOf(0, i - 1)], floorStep(sorted, current + Math.round(((p.lowDbfs + p.highDbfs) / 2 - levelDbfs) * 10).toInt()), floorStep(sorted, limit))
+                levelDbfs > p.highDbfs -> minOf(down, scale.atOrBelow(sorted, scale.real(current) + Math.round(((p.lowDbfs + p.highDbfs) / 2 - levelDbfs) * 10).toInt()), floorStep(sorted, limit))
                 current > limit -> floorStep(sorted, limit)
                 clip > p.clipUpMax -> current
                 current < minOf(band, limit) -> maxOf(current, floorStep(sorted, minOf(band, limit, reach)))
                 !quiet -> current
-                i + 1 < sorted.size && sorted[i + 1] <= limit -> sorted[i + 1]
-                else -> current
+                else -> above(sorted, current)?.takeIf { it <= limit } ?: current
             }
         }
 
@@ -274,16 +362,16 @@ class AutoGain(val profile: Profile) {
          * little). Light clipping or too loud: to the window's middle, on clipping at least two
          * steps. Too quiet: up to [ACQUIRE_ABOVE_LOW_DB] over the lower edge, but the loudest
          * reading ([peakDbfs]) must stay under the upper edge. Never above the step that does it.
+         * dB by the real gain of [scale], on its steps.
          */
-        fun acquireStep(p: Profile, clip: Double, levelDbfs: Double, peakDbfs: Double, gains: List<Int>, current: Int): Int {
+        fun acquireStep(p: Profile, clip: Double, levelDbfs: Double, peakDbfs: Double, gains: List<Int>, current: Int, scale: GainScale = GainScale.NOMINAL): Int {
             if (gains.isEmpty()) return current
-            val sorted = gains.sorted()
-            val i = sorted.indexOf(nearest(sorted, current))
+            val sorted = scale.ladder(gains)
             val mid = (p.lowDbfs + p.highDbfs) / 2
-            fun by(db: Double) = floorStep(sorted, current + Math.round(db * 10).toInt())
+            fun by(db: Double) = scale.atOrBelow(sorted, scale.real(current) + Math.round(db * 10).toInt())
             return when {
-                clip > p.clipDown * 10 -> floorStep(sorted, current - ACQUIRE_CLIP_DROP_TENTH)
-                clip > p.clipDown -> minOf(by(mid - levelDbfs), sorted[maxOf(0, i - 2)])
+                clip > p.clipDown * 10 -> by(-ACQUIRE_CLIP_DROP_TENTH / 10.0)
+                clip > p.clipDown -> minOf(by(mid - levelDbfs), below(sorted, below(sorted, current)))
                 levelDbfs > p.highDbfs -> by(mid - levelDbfs)
                 levelDbfs < p.lowDbfs && clip <= p.clipUpMax -> {
                     val up = minOf(p.lowDbfs + ACQUIRE_ABOVE_LOW_DB - levelDbfs, p.highDbfs - peakDbfs)
@@ -300,6 +388,7 @@ class AutoGain(val profile: Profile) {
     private var round = 0
     private var rounds = ACQUIRE_ROUNDS
     private var downOnly = false  // a re-check after a wider front end: may only go down
+    private var judge = true      // probe and overload check allowed for this acquisition (not in the DAB+ search)
 
     private var since = 0L           // last event or gain change
     private var measuring = false    // a reading with samples has come since then (it was dropped)
@@ -323,32 +412,67 @@ class AutoGain(val profile: Profile) {
     var bandTenth: Int? = null
         private set
 
-    /** A remembered transmission: the highest step (0.1 dB) at which it fits, and when it was last seen. */
+    /** A remembered transmission: the highest real gain (0.1 dB, a step's) at which it fits, and when it was last seen. */
     private class Signal(var fitTenth: Int, var seen: Long, var renewed: Long)
     private val memory = ArrayList<Signal>()
 
-    /** A reading of the last [Profile.holdMs]: when, at which gain, its RMS, whether it clipped. */
+    /** A reading of the last [Profile.holdMs]: when, at which real gain, its RMS, whether it clipped. */
     private class Reading(val t: Long, val gain: Int, val rms: Double, val clipped: Boolean)
     private val recent = ArrayDeque<Reading>()
     private var heldFrom = 0L         // readings are kept since then (the last acquisition)
     private var floorDbfs = 0.0       // the quietest reading since acquisition
 
-    /** The strongest remembered signal's step, none = [Int.MAX_VALUE]. */
+    /** The strongest remembered signal's fit (real gain, 0.1 dB), none = [Int.MAX_VALUE]. */
     val memoryTenth: Int get() = memory.minOfOrNull { it.fitTenth } ?: Int.MAX_VALUE
     private var lastLoud = Long.MIN_VALUE / 2
     private var correctionDue = false  // the one upward correction after an acquisition
     private var correctionAt = 0L      // not before then
     private var corrections = 0        // corrections since the acquisition
     private var upOnly = false         // that correction runs: a short acquisition that may only go up
-    private var upTo = Int.MAX_VALUE   // ... and not above this (where every reading of the hold stays in the window)
+    private var upTo = Int.MAX_VALUE   // ... and not above this real gain (where every reading of the hold stays in the window)
     private var overshootCheck = false // a blind 20 dB step down: the first clean reading of the same transmission may correct it
+
+    /** The probe and the overload check: what is being measured now. */
+    private enum class Check { NONE, PROBE, ABOVE, BELOW }
+    private var check = Check.NONE
+    private var probed = false         // the one probe of this acquisition is done or running
+    private var probeFrom = 0          // where the probe started
+    private var checkProbe = false     // the running check follows the probe: a clean answer settles the gain from the top's reading
+    private var checkUpper = 0         // the step under test and its reading
+    private var checkUpperDbfs = 0.0
+    private var checkUpperClip = 0.0
+    private var checkUpperPeak = -200.0
+    private var checkLower = 0         // one step down
+    private var checkRun = 0           // checks in a row that found an overload
+    private var aboveTries = 0         // unsteady measurements at the step under test (lock expired)
+    private var rechecking = false     // the check after a lock expired
+    private var nextCheckAt = 0L       // a check that locked nothing: the next not before then
+    private var pendingReturn: Int? = null  // a check broken off by a change of the front end: back there
+    private var pendingDown = false    // ... only downwards (the probe's way back)
+    private var riseFrom = NO_RISE     // the last rise, its step and level (NaN: not judged), for its answer
+    private var riseFromDbfs = Double.NaN
+
+    /** The gain may not go over this while a confirmed overload is locked ([Int.MAX_VALUE]: no lock). */
+    var lockTenth = Int.MAX_VALUE
+        private set
+    private var lockedFrom = 0         // the step that overloaded
+    private var lockUntil = 0L
+    private var lockMs = LOCK_MS
+
+    /** Why the last change of [step] was made, for the log (null: an ordinary decision). */
+    var note: String? = null
+        private set
+
+    private fun real(step: Int) = scale.real(step)
 
     /**
      * The old gain says nothing about what comes now (another function, band, sample rate, stick,
      * a channel of the DAB+ scan): find the gain anew, quickly, in at most [maxRounds] rounds.
-     * Forgets the strong signal's memory: it belonged to the old situation.
+     * Forgets the strong signal's memory and a lock: they belonged to the old situation. [judge]
+     * false (the DAB+ search): no probe and no overload check, the decoder must not see the gain
+     * move while it looks for an ensemble.
      */
-    fun acquire(now: Long, maxRounds: Int = ACQUIRE_ROUNDS) {
+    fun acquire(now: Long, maxRounds: Int = ACQUIRE_ROUNDS, judge: Boolean = true) {
         acquiring = true
         downOnly = false
         upOnly = false
@@ -360,6 +484,18 @@ class AutoGain(val profile: Profile) {
         round = 0
         rounds = maxRounds
         bandTenth = null
+        this.judge = judge
+        check = Check.NONE
+        probed = false
+        checkProbe = false
+        checkRun = 0
+        rechecking = false
+        nextCheckAt = 0L
+        pendingReturn = null
+        pendingDown = false
+        riseFrom = NO_RISE
+        lockTenth = Int.MAX_VALUE
+        lockMs = LOCK_MS
         forget(now)
         restart(now)
     }
@@ -367,9 +503,21 @@ class AutoGain(val profile: Profile) {
     /**
      * The receiver's front end changed (e.g. the tuner's filter width). Narrower: the level can only
      * fall, the measurement starts again. [widened]: the level may rise, one quick measurement
-     * that may only step down. The memory and the band's own gain are kept either way.
+     * that may only step down. The memory, the band's own gain and a lock are kept; a check that
+     * runs is broken off (its two readings would not compare), the gain goes back to the step
+     * under test (the probe: where it started).
      */
     fun frontEndChanged(now: Long, widened: Boolean) {
+        // back up to the step under test only where the level cannot have risen; the probe always back down
+        pendingReturn = when (check) {
+            Check.BELOW -> if (widened) null else checkUpper
+            Check.PROBE -> probeFrom.also { probed = false; pendingDown = true }
+            else -> null
+        }
+        check = Check.NONE
+        rechecking = false
+        checkProbe = false
+        riseFrom = NO_RISE
         if (widened && !acquiring) {
             acquiring = true
             downOnly = true
@@ -398,13 +546,13 @@ class AutoGain(val profile: Profile) {
     }
 
     /**
-     * How far the gain may go back up towards the band's own gain: the highest gain at which every
-     * reading of the last hold would stay at or under the window's upper edge [Profile.highDbfs]
-     * (its level referred to the antenna, reading minus gain), where the slow decision leaves it:
-     * a rise never lands where the "too loud" rule takes it back. [Int.MIN_VALUE] if a reading of
-     * the hold clipped (its level is unknown). Readings within [NEAR_FLOOR_DB] of the quietest one
-     * since acquisition are the floor (at a low gain the ADC's own), which says nothing about the
-     * antenna.
+     * How far the gain may go back up towards the band's own gain: the highest real gain at which
+     * every reading of the last hold would stay at or under the window's upper edge
+     * [Profile.highDbfs] (its level referred to the antenna, reading minus real gain), where the
+     * slow decision leaves it: a rise never lands where the "too loud" rule takes it back.
+     * [Int.MIN_VALUE] if a reading of the hold clipped (its level is unknown). Readings within
+     * [NEAR_FLOOR_DB] of the quietest one since acquisition are the floor (at a low gain the ADC's
+     * own), which says nothing about the antenna.
      */
     private fun reach(): Int {
         if (recent.any { it.clipped }) return Int.MIN_VALUE
@@ -412,6 +560,10 @@ class AutoGain(val profile: Profile) {
         return recent.filter { it.rms > quiet }.maxOfOrNull { it.rms - it.gain / 10.0 }
             ?.let { Math.floor((profile.highDbfs - it) * 10).toInt() } ?: Int.MAX_VALUE
     }
+
+    /** A real gain bound (0.1 dB) as the highest step under it; [Int.MIN_VALUE] and [Int.MAX_VALUE] stay. */
+    private fun stepUnder(sorted: List<Int>, realTenth: Int): Int =
+        if (realTenth == Int.MIN_VALUE || realTenth == Int.MAX_VALUE) realTenth else scale.atOrBelow(sorted, realTenth)
 
     /**
      * The band's own level at [gainTenth] (dBFS): the readings of the hold referred to the antenna,
@@ -421,7 +573,7 @@ class AutoGain(val profile: Profile) {
     private fun quietDbfs(gainTenth: Int): Double? {
         if (recent.isEmpty()) return null
         val v = recent.map { it.rms - it.gain / 10.0 }.sorted()
-        return v[((v.size - 1) * QUIET_SHARE).toInt()] + gainTenth / 10.0
+        return v[((v.size - 1) * QUIET_SHARE).toInt()] + real(gainTenth) / 10.0
     }
 
     /**
@@ -434,44 +586,45 @@ class AutoGain(val profile: Profile) {
         if (now - heldFrom < profile.holdMs || recent.isEmpty()) return false
         val v = recent.sortedBy { it.rms - it.gain / 10.0 }[((recent.size - 1) * QUIET_SHARE).toInt()]
         if (v.rms <= floorDbfs + NEAR_FLOOR_DB) return false
-        return v.rms - v.gain / 10.0 + band / 10.0 > profile.highDbfs
+        return v.rms - v.gain / 10.0 + real(band) / 10.0 > profile.highDbfs
     }
 
     /**
-     * How long a signal that fits at [fitTenth] is kept after its last sighting: [MEMORY_MS] while
-     * protecting against it costs at most [COST_FULL_TENTH] under the band's own gain, then falling
-     * smoothly (geometrically) to the profile's hold at [COST_HOLD_TENTH]; the hold for a signal
-     * that fits on no step. Never shorter than the hold.
+     * How long a signal that fits at [fitTenth] (real gain) is kept after its last sighting:
+     * [MEMORY_MS] while protecting against it costs at most [COST_FULL_TENTH] under the band's own
+     * gain, then falling smoothly (geometrically) to the profile's hold at [COST_HOLD_TENTH]; the
+     * hold for a signal that fits on no step. Never shorter than the hold.
      */
     fun lifetimeMs(fitTenth: Int, sorted: List<Int>): Long {
         val hold = profile.holdMs
-        if (fitTenth < sorted.first()) return hold
-        val cost = (bandTenth ?: return MEMORY_MS) - floorStep(sorted, fitTenth)
+        if (fitTenth < real(sorted.first())) return hold
+        val cost = real(bandTenth ?: return MEMORY_MS) - real(scale.atOrBelow(sorted, fitTenth))
         if (cost <= COST_FULL_TENTH) return MEMORY_MS
         if (cost >= COST_HOLD_TENTH) return hold
         val x = (cost - COST_FULL_TENTH).toDouble() / (COST_HOLD_TENTH - COST_FULL_TENTH)
         return maxOf(hold, (MEMORY_MS * Math.pow(hold.toDouble() / MEMORY_MS, x)).toLong())
     }
 
-    /** The step the remembered signals limit the gain to (the lowest step for one that fits nowhere), [Int.MAX_VALUE] if none. */
-    private fun limit(sorted: List<Int>): Int = memoryTenth.let { if (it == Int.MAX_VALUE) it else floorStep(sorted, it) }
+    /** The step the remembered signals and a lock limit the gain to (the lowest step for a signal that fits nowhere), [Int.MAX_VALUE] if none. */
+    private fun limit(sorted: List<Int>): Int = minOf(memoryTenth.let { if (it == Int.MAX_VALUE) it else scale.atOrBelow(sorted, it) }, lockTenth)
 
     /** A strong signal seen at [current]: remember where it fits. */
     private fun sight(clip: Double, rms: Double, current: Int, sorted: List<Int>, now: Long) {
         val clipped = clip > profile.clipDown
         if (!clipped && rms <= profile.highDbfs) return
         lastLoud = now
-        remember(current + Math.round((FIT_DBFS - rms) * 10).toInt(), now, sorted)
+        remember(real(current) + Math.round((FIT_DBFS - rms) * 10).toInt(), now, sorted)
     }
 
     /**
-     * A strong signal fits at most at [fitTenth] (seen at [now]), kept as the step at or under it.
-     * Within one transmission (one seen less than [PRESENT_MS] ago) it is that transmission, its
-     * estimate refined (a clipped reading's bound tightens as the gain comes down); else a new one.
-     * Each transmission keeps its own fit: a later, weaker over does not inherit an earlier extreme.
+     * A strong signal fits at most at the real gain [fitTenth] (seen at [now]), kept as the real
+     * gain of the step at or under it. Within one transmission (one seen less than [PRESENT_MS]
+     * ago) it is that transmission, its estimate refined (a clipped reading's bound tightens as the
+     * gain comes down); else a new one. Each transmission keeps its own fit: a later, weaker over
+     * does not inherit an earlier extreme.
      */
     private fun remember(fitTenth: Int, now: Long, sorted: List<Int>) {
-        val fit = if (fitTenth < sorted.first()) fitTenth else floorStep(sorted, fitTenth)
+        val fit = if (fitTenth < real(sorted.first())) fitTenth else real(scale.atOrBelow(sorted, fitTenth))
         val same = memory.filter { now - it.seen < PRESENT_MS }.maxByOrNull { it.seen }
         if (same != null) {
             same.fitTenth = minOf(same.fitTenth, fit)
@@ -484,11 +637,167 @@ class AutoGain(val profile: Profile) {
         if (memory.size > MEMORY_SIGNALS) memory.remove(memory.maxBy { it.fitTenth })
     }
 
+    /** The level is at the ADC's floor: nothing to measure the antenna by. */
+    private fun atFloor(levelDbfs: Double, clip: Double) = levelDbfs < adcFloorDbfs + FLOOR_EXCESS_DB && clip <= profile.clipUpMax
+
+    /** The level lies far enough over the ADC's floor to judge its answer to a step. */
+    private fun measurable(levelDbfs: Double) = levelDbfs >= adcFloorDbfs + JUDGE_EXCESS_DB
+
+    /** The readings of the window are steady: their middle half within [STEADY_DB] (all of them with fewer than four). */
+    private fun steady(): Boolean {
+        if (levels.size < 2) return false
+        val v = levels.sorted()
+        val spread = if (v.size < 4) v.last() - v.first() else v[(v.size * 3) / 4] - v[v.size / 4]
+        return spread <= STEADY_DB
+    }
+
+    /** Notes a rise from [from] whose level was [levelDbfs] (judged only from a steady, measurable, unclipped window). */
+    private fun noteRise(from: Int, levelDbfs: Double, clip: Double) {
+        riseFrom = from
+        riseFromDbfs = if (steady() && measurable(levelDbfs) && clip <= profile.clipUpMax) levelDbfs else Double.NaN
+    }
+
+    /**
+     * The answer to the last rise, now at [current] with [levelDbfs]: true if the level rose by more
+     * than the real gain plus [OVER_EXCESS_DB] (products, 3 dB per dB), from steady, measurable,
+     * unclipped windows at both ends. Forgets the rise either way.
+     */
+    private fun roseTooMuch(current: Int, levelDbfs: Double, clip: Double): Boolean {
+        val from = riseFrom
+        val fromDbfs = riseFromDbfs
+        riseFrom = NO_RISE
+        if (from == NO_RISE || current <= from || fromDbfs.isNaN()) return false
+        if (!steady() || !measurable(levelDbfs) || clip > profile.clipUpMax) return false
+        return antennaDbfs(levelDbfs, adcFloorDbfs) - antennaDbfs(fromDbfs, adcFloorDbfs) > (real(current) - real(from)) / 10.0 + OVER_EXCESS_DB
+    }
+
+    /** [g] with [why] for the log, null if it is [current]. */
+    private fun say(g: Int, current: Int, why: String): Int? {
+        note = why
+        return g.takeIf { it != current }
+    }
+
+    /**
+     * Probes the top step (at most [limit], where a remembered signal fits) once: at the floor
+     * nothing tells whether more gain helps. Already at the top: the gain does not matter at the
+     * floor, back to the profile's start at most (headroom for what comes). Not while a reading of
+     * the hold would lie over the window at the top ([reach]): null then, it waits.
+     */
+    private fun probe(sorted: List<Int>, current: Int, limit: Int): Int? {
+        if (current >= sorted.last()) {
+            probed = true
+            val g = minOf(current, floorStep(sorted, profile.startTenthDb))
+            bandTenth = g
+            return say(g, current, "Probe: am Boden")
+        }
+        val top = probeTop(sorted, limit) ?: return null
+        if (top <= current) return null
+        probed = true
+        probeFrom = current
+        check = Check.PROBE
+        riseFrom = NO_RISE
+        return say(top, current, "Probe: höchste Stufe")
+    }
+
+    /** Where the probe would go: the top step under [limit], null while a reading of the hold would lie over the window there. */
+    private fun probeTop(sorted: List<Int>, limit: Int): Int? = floorStep(sorted, limit).takeIf { reach() >= real(it) }
+
+    /**
+     * How far a climb from the floor may go: where a signal of the hold that was measured (over the
+     * floor) would reach the window's upper edge; [current] if there is none (only the probe goes
+     * further) or one clipped.
+     */
+    private fun floorReach(sorted: List<Int>, current: Int): Int =
+        reach().let { if (it == Int.MIN_VALUE || it == Int.MAX_VALUE) current else maxOf(current, scale.atOrBelow(sorted, it)) }
+
+    /** Starts the step down of the check at [current] (its reading [levelDbfs], [clip], [pk]); null where no step is low enough. */
+    private fun stepDown(sorted: List<Int>, current: Int, levelDbfs: Double, clip: Double, pk: Double): Int? {
+        val lower = scale.atOrBelow(sorted, real(current) - CHECK_DROP_TENTH)
+        if (lower >= current) return null
+        check = Check.BELOW
+        checkUpper = current
+        checkLower = lower
+        checkUpperDbfs = levelDbfs
+        checkUpperClip = clip
+        checkUpperPeak = pk
+        return say(lower, current, "Prüfung: eine Stufe tiefer")
+    }
+
+    /** Where the probe settles from the top's reading: as acquisition would from there, never higher. */
+    private fun settleFromTop(sorted: List<Int>, top: Int, levelDbfs: Double, clip: Double, pk: Double): Int =
+        minOf(top, acquireStep(profile, clip, antennaDbfs(levelDbfs, adcFloorDbfs), pk, sorted, top, scale))
+
+    /** One finished measurement of the probe or the check, at [current]. */
+    private fun checkStep(now: Long, sorted: List<Int>, current: Int): Int? {
+        val p = profile
+        val lvl = level()
+        val clip = clipSum / samples
+        val pk = peak
+        val steady = steady()
+        val phase = check
+        check = Check.NONE
+        restart(now)
+        when (phase) {
+            Check.PROBE -> {
+                if (atFloor(lvl, clip)) {
+                    // even the top lifts nothing over the floor: the gain does not matter for what is received here
+                    val g = minOf(probeFrom, floorStep(sorted, p.startTenthDb))
+                    bandTenth = g
+                    return say(g, current, "Probe: hebt nichts")
+                }
+                checkProbe = true
+                checkRun = 0
+                if (steady && measurable(lvl) && clip <= p.clipDown) stepDown(sorted, current, lvl, clip, pk)?.let { return it }
+                // lifted, but nothing to judge an overload by: settles from the top's reading
+                checkProbe = false
+                val g = settleFromTop(sorted, current, lvl, clip, pk)
+                bandTenth = g
+                return say(g, current, "Probe: hebt")
+            }
+            Check.ABOVE -> {
+                if (steady && measurable(lvl)) stepDown(sorted, current, lvl, clip, pk)?.let { return it }
+                if (!steady && ++aboveTries < CHECK_RUN) { check = Check.ABOVE; return null }
+                // nothing to judge: stays without a lock
+                rechecking = false
+                nextCheckAt = now + p.holdMs
+                return null
+            }
+            Check.BELOW -> {
+                val answer = if (steady) overloadAnswer(p, checkUpperDbfs, checkUpperClip, lvl, clip, (real(checkUpper) - real(checkLower)) / 10.0, adcFloorDbfs) else null
+                if (answer == true) {
+                    // overloaded: held at the lower step, and one step further down while the answer stays so
+                    lockTenth = checkLower
+                    lockedFrom = checkUpper
+                    lockUntil = now + lockMs
+                    bandTenth = if (checkProbe) checkLower else minOf(bandTenth ?: checkLower, checkLower)
+                    rechecking = false
+                    val locked = "übersteuert: gehalten ${lockMs / 60_000} min"
+                    note = locked
+                    if (++checkRun < CHECK_RUN && measurable(lvl) && clip <= p.clipDown) stepDown(sorted, current, lvl, clip, pk)?.let { note = "$locked, Prüfung eine Stufe tiefer"; return it }
+                    checkProbe = false
+                    nextCheckAt = now + p.holdMs
+                    return null
+                }
+                // clean, or it cannot tell: back to the step under test
+                if (answer == false && rechecking) lockMs = LOCK_MS
+                rechecking = false
+                nextCheckAt = now + p.holdMs
+                var g = minOf(checkUpper, limit(sorted))
+                if (checkProbe) g = minOf(g, settleFromTop(sorted, checkUpper, checkUpperDbfs, checkUpperClip, checkUpperPeak))
+                checkProbe = false
+                bandTenth = maxOf(bandTenth ?: g, g)
+                return say(g, current, if (answer == false) "Prüfung: sauber" else "Prüfung: unklar")
+            }
+            Check.NONE -> return null
+        }
+    }
+
     /**
      * One reading of the engine ([clipped share, RMS dBFS, samples]) at [now], with the tuner at
      * [current] (one of [gains]): the gain to set now, or null to stay.
      */
     fun step(level: DoubleArray, now: Long, gains: List<Int>, current: Int): Int? {
+        note = null
         if (gains.isEmpty() || level.size < 3 || level[2] <= 0) return null
         if (!measuring) {  // may still hold samples from before the change
             measuring = true
@@ -497,18 +806,17 @@ class AutoGain(val profile: Profile) {
             return null
         }
         val p = profile
-        val sorted = gains.sorted()
-        val i = sorted.indexOf(nearest(sorted, current))
+        val sorted = scale.ladder(gains)
         val band = bandTenth ?: current
         bandTenth = band
         val clip = level[0]
         val rms = level[1]
         val n = level[2]
-        recent.addLast(Reading(now, current, rms, clip > p.clipUpMax))
+        recent.addLast(Reading(now, real(current), rms, clip > p.clipUpMax))
         floorDbfs = minOf(floorDbfs, rms)
         while (now - recent.first().t >= p.holdMs) recent.removeFirst()
         // a reading at most RENEW_DB weaker than a kept transmission: that traffic goes on
-        val heard = rms - current / 10.0
+        val heard = rms - real(current) / 10.0
         for (r in memory) if (heard >= FIT_DBFS - r.fitTenth / 10.0 - RENEW_DB) r.renewed = now
         if (memory.isNotEmpty()) memory.removeAll { now - it.seen >= MEMORY_MS || now - it.renewed >= lifetimeMs(it.fitTenth, sorted) }
 
@@ -520,14 +828,40 @@ class AutoGain(val profile: Profile) {
         }
         if (acquiring) {
             if (now - firstAt < p.acquireMs) return null
-            var g = acquireStep(p, clipSum / samples, level(), peak, sorted, current)
+            val lvl = level()
+            val clipped = clipSum / samples
+            val floorNow = judge && atFloor(lvl, clipped)
+            if (floorNow && lvl < p.lowDbfs && !probed && !downOnly && !upOnly && (current >= sorted.last() || (probeTop(sorted, limit(sorted)) ?: current) > current)) {
+                // at the floor the level says nothing: acquisition ends here, one probe tells the rest
+                acquiring = false
+                correctionDue = true
+                bandTenth = current
+                restart(now)
+                return probe(sorted, current, limit(sorted))
+            }
+            if (judge && !downOnly && roseTooMuch(current, lvl, clipped)) {
+                // the last jump lifted the level by more than the gain: products, or something
+                // that started; one step down tells which
+                acquiring = false
+                if (!upOnly) correctionDue = true
+                bandTenth = if (upOnly) maxOf(band, current) else current
+                upOnly = false
+                val pk = peak
+                restart(now)
+                checkProbe = false
+                checkRun = 0
+                return stepDown(sorted, current, lvl, clipped, pk)
+            }
+            var g = acquireStep(p, clipped, if (judge) antennaDbfs(lvl, adcFloorDbfs) else lvl, peak, sorted, current, scale)
+            if (floorNow) g = minOf(g, floorReach(sorted, current))  // from the floor by the level only as far as a measured signal allows
             if (downOnly) g = minOf(g, current)
             if (upOnly) {
                 val free = maxOf(current, minOf(g, limit(sorted)))
-                g = maxOf(current, minOf(free, floorStepOrMin(sorted, upTo)))
+                g = maxOf(current, minOf(free, stepUnder(sorted, upTo)))
                 // held under what it measured by traffic of the hold: once more when that has left the hold
                 if (g < free && corrections < CORRECTION_TRIES) { correctionDue = true; correctionAt = now + p.holdMs }
             }
+            if (g > current) noteRise(current, lvl, clipped)
             round++
             if (g == current || round >= rounds) {
                 acquiring = false
@@ -542,6 +876,15 @@ class AutoGain(val profile: Profile) {
 
         sight(clip, rms, current, sorted, now)
         val limit = limit(sorted)
+        pendingReturn?.let { r ->
+            pendingReturn = null
+            val g = if (pendingDown) minOf(r, current) else minOf(r, limit)
+            pendingDown = false
+            if (g != current) {
+                restart(now)
+                return say(g, current, "Prüfung abgebrochen")
+            }
+        }
         if (overshootCheck) {
             // after a blind step: the first reading of the same transmission that does not clip
             // measures it; if it fits higher, go there once (never above the band's own gain)
@@ -550,6 +893,8 @@ class AutoGain(val profile: Profile) {
                 overshootCheck = false
                 val fit = minOf(limit, floorStep(sorted, band))
                 if (fit > current) {
+                    check = Check.NONE
+                    riseFrom = NO_RISE
                     restart(now)
                     return fit
                 }
@@ -570,20 +915,55 @@ class AutoGain(val profile: Profile) {
                 // level is only a lower bound). Where the level is compressed near full scale it
                 // says little about how far: at least [ACQUIRE_CLIP_DROP_TENTH] down then, so a very
                 // strong signal is measured within seconds
-                remember(if (i == 0) current - 1 else sorted[i - 1], now, sorted)
-                var g = minOf(sorted[maxOf(0, i - 1)], floorStep(sorted, memoryTenth))
+                remember(if (current <= sorted.first()) real(current) - 1 else real(below(sorted, current)), now, sorted)
+                var g = minOf(below(sorted, current), limit(sorted))
                 val partsDbfs = 10 * Math.log10(parts.sumOf { it[1] } / CLIP_PARTS + 1e-12)
                 if (partsDbfs >= COMPRESSED_DBFS) {
-                    g = minOf(g, floorStep(sorted, current - ACQUIRE_CLIP_DROP_TENTH))
+                    g = minOf(g, scale.atOrBelow(sorted, real(current) - ACQUIRE_CLIP_DROP_TENTH))
                     overshootCheck = true
                 }
+                check = Check.NONE
+                checkProbe = false
+                riseFrom = NO_RISE
                 restart(now)
                 return g.takeIf { it != current }
             }
         }
 
+        // the probe or the overload check measures: nothing else moves the gain meanwhile
+        if (check != Check.NONE) {
+            if (now - since < p.settleMs + CHECK_MS || samples <= 0) return null
+            return checkStep(now, sorted, current)
+        }
+
+        // a lock expires: the step that overloaded is checked once more (twice as long if it still does)
+        if (lockTenth != Int.MAX_VALUE && now >= lockUntil) {
+            val up = lockedFrom
+            lockTenth = Int.MAX_VALUE
+            if (judge && current < up && up <= limit(sorted) && recent.none { it.clipped }) {
+                lockMs = minOf(lockMs * 2, LOCK_MAX_MS)
+                rechecking = true
+                aboveTries = 0
+                checkProbe = false
+                checkRun = 0
+                check = Check.ABOVE
+                riseFrom = NO_RISE
+                restart(now)
+                return say(up, current, "Sperre abgelaufen: Prüfung")
+            }
+        }
+
         if (now - since < p.settleMs + p.intervalMs || samples <= 0) return null
         val clipped = clipSum / samples
+        // the answer to the last rise: more than the gain, one step down tells whether it is an overload
+        if (roseTooMuch(current, level(), clipped) && judge && now >= nextCheckAt) {
+            checkProbe = false
+            checkRun = 0
+            val g = stepDown(sorted, current, level(), clipped, peak)
+            restart(now)
+            if (g != null) return g
+            return null
+        }
         // too loud by level only for LOUD_WINDOWS windows in a row: an over of a few seconds that
         // fills one window is not the band's level (it would pump down and up again)
         loudWindows = if (level() > p.highDbfs) loudWindows + 1 else 0
@@ -592,8 +972,8 @@ class AutoGain(val profile: Profile) {
         // the hold is over for a step up when no reading of it clipped or would lie over the window
         // one step higher; traffic inside the window does not count against it
         val reach = reach()
-        val next = if (i + 1 < sorted.size) sorted[i + 1] else current
-        val held = reach >= next
+        val next = above(sorted, current) ?: current
+        val held = reach >= real(next)
         if (correctionDue && held && now >= correctionAt) {
             // once after an acquisition: the band is quieter than measured (an over during the
             // measurement): measure it again as acquisition does, upwards only, at most
@@ -611,20 +991,27 @@ class AutoGain(val profile: Profile) {
                 return null
             }
         }
+        // at the floor no step up beyond the band's own gain can be judged: once, the probe tells
+        val floorNow = atFloor(level(), clipped)
+        if (judge && floorNow && held && !probed && current >= minOf(band, limit) && next > current && next <= limit) {
+            probe(sorted, current, limit)?.let { restart(now); return it }
+        }
         // beyond the band's own gain the band itself (its quieter readings, not the traffic) must
         // also stay under the window's lower edge one step up
-        val quiet = held && (quietDbfs(next)?.let { it < p.lowDbfs } ?: true)
-        val g = decide(p, clipped, lvl, sorted, current, quiet = quiet, limit = limit, band = band, reach = reach)
+        // at the floor single steps only as far as a measured signal of the hold allows ([reach]); past that only the probe
+        val quiet = held && (!floorNow || reach != Int.MAX_VALUE) && (quietDbfs(next)?.let { it < p.lowDbfs } ?: true)
+        val g = decide(p, clipped, lvl, sorted, current, quiet = quiet, limit = limit, band = band, reach = stepUnder(sorted, reach), scale = scale)
         // the band's own gain moves with what the band asks for, not with a strong signal: down
         // only when the band stayed over the window for a whole hold, between the overs too
         if (g < current && clipped <= p.clipDown && lvl > p.highDbfs) {
             // too loud by level: the band itself when it stayed so for a whole hold, else a
             // transmission, kept as one that fits here (while its traffic goes on and its lifetime
             // after that), so its next over is not let back up to the edge of the window
-            if (bandLoud(now, band)) bandTenth = g else remember(g, now, sorted)
+            if (bandLoud(now, band)) bandTenth = g else remember(real(g), now, sorted)
         }
         if (g > band) bandTenth = g
-        if (g < current && clipped > p.clipDown) remember(g, now, sorted)  // it clipped here
+        if (g < current && clipped > p.clipDown) remember(real(g), now, sorted)  // it clipped here
+        if (g > current) noteRise(current, level(), clipped)
         restart(now)
         return g.takeIf { it != current }
     }
@@ -640,3 +1027,6 @@ class AutoGain(val profile: Profile) {
         return if (v.size % 2 == 1) v[v.size / 2] else (v[v.size / 2 - 1] + v[v.size / 2]) / 2
     }
 }
+
+/** No rise waiting for its answer. */
+private const val NO_RISE = Int.MIN_VALUE

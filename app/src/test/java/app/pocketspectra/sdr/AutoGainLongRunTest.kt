@@ -51,7 +51,7 @@ class AutoGainLongRunTest {
         weakFrom: Long = Long.MAX_VALUE, recoverTo: Int = Int.MAX_VALUE, noiseAt: (Long) -> Double = { noise },
         scene: (t: Long) -> List<Double>,
     ): Result {
-        val ag = AutoGain(p).also { it.acquire(0) }
+        val ag = AutoGain(p, adcFloorDbfs = MODEL_FLOOR_DBFS).also { it.acquire(0) }
         var gain = AutoGain.nearest(gains, startGain)
         var t = 0L
         val end = (hours * 3_600_000).toLong()
@@ -78,7 +78,7 @@ class AutoGainLongRunTest {
 
     /** The gain acquisition finds for the quiet band of [p]: the band's own gain. */
     private fun quietGain(p: AutoGain.Profile): Int {
-        val ag = AutoGain(p).also { it.acquire(0) }
+        val ag = AutoGain(p, adcFloorDbfs = MODEL_FLOOR_DBFS).also { it.acquire(0) }
         var gain = AutoGain.nearest(gains, p.startTenthDb)
         var t = 0L
         while (t < 30_000) { t += 150; ag.step(reading(gain, emptyList()), t, gains, gain)?.let { gain = it } }
