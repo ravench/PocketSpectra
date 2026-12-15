@@ -316,7 +316,7 @@ class SignalSearchTest {
     @Test fun stickLinesLeftOut() {
         for (profile in listOf(SearchProfile.DMR, SearchProfile.AM, SearchProfile.NFM)) {
             val s = Spectra(15)
-            s.carrier(240_000.0, 30.0)                 // the stick's line
+            s.carrier(240_000.0, 18.0)                 // the stick's line
             s.signal(240_000.0 + 1_500.0, 3_000.0, 6.0)  // and its skirt
             s.signal(260_000.0, 8_500.0, 15.0)         // a station 20 kHz beside it
             s.carrier(-360_000.0, 30.0)                // a carrier off the comb
@@ -325,7 +325,7 @@ class SignalSearchTest {
             assertEquals("$profile: $f", 1, near(f, 260_000.0).size)
             assertEquals("$profile: $f", 1, near(f, -360_000.0, 200.0).size)
             // without the table the line is found
-            assertTrue("$profile", near(find(s, profile), 240_000.0, 500.0).isNotEmpty())
+            assertTrue("$profile", near(find(s, profile), 240_000.0, STICK_LINE_HZ.toDouble()).isNotEmpty())
         }
     }
 
@@ -372,5 +372,20 @@ class SignalSearchTest {
         // the 70 cm amateur band stays quick
         assertTrue(SearchProfile.DMR.passMs(430_000_000, 439_000_000, rate, 10) < 2_000)
         println("146-174 MHz: DMR $long ms, short dwell $short ms per pass")
+    }
+
+    /** A station on a line's frequency, far stronger than the stick's lines, is reported (an airband channel on the comb). */
+    @Test fun strongStationOnAStickLine() {
+        for (profile in listOf(SearchProfile.AM, SearchProfile.NFM, SearchProfile.DMR)) {
+            val s = Spectra(18)
+            s.signal(240_000.0, 6_000.0, 20.0)     // speech
+            s.carrier(240_000.0, 45.0)             // the station's carrier on the stick's line
+            s.carrier(-360_000.0, 15.0)            // a weak line of the stick
+            val f = find(s, profile, lines = listOf(240_000.0, -360_000.0))
+            val on = near(f, 240_000.0, STICK_LINE_HZ.toDouble())
+            assertTrue("$profile: $f", on.isNotEmpty())
+            assertTrue("$profile: $f", on.maxOf { it.snrDb } > STICK_LINE_MAX_DB)
+            assertEquals("$profile: $f", 0, near(f, -360_000.0, STICK_LINE_HZ.toDouble()).size)
+        }
     }
 }

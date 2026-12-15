@@ -156,6 +156,14 @@ val STICK_COMBS: List<StickComb> = listOf(
 const val STICK_LINE_HZ = 3_000
 
 /**
+ * A signal on one of the stick's lines is taken for the line only up to this far over the floor;
+ * stronger, it is a station on the line's frequency (airband channels fall on the 600 kHz comb).
+ * Measured with an R820T at 29.7 dB gain: the 600 kHz lines 5 to 21 dB over the floor (one, on a
+ * 24 MHz multiple too, 26 to 32 dB), the 14.4 MHz line 30 dB; AM stations on lines 31 and 54 dB.
+ */
+const val STICK_LINE_MAX_DB = 25f
+
+/**
  * The stick's lines in a window centred on [centerHz], [halfSpanHz] to each side, as offsets from
  * the centre in Hz (the input of [findSignals]). [ppm] is the correction set on the stick: like
  * SpurDetector::crystalHarmonic, the lines sit on the comb in the stick's own frequency frame, so
@@ -212,8 +220,8 @@ private const val WIDTH_DB = 10f
  *    the trace rises again (a neighbour). Centre and width are measured on the unsmoothed spectrum.
  * 3. The same on [max]: what only the maximum over the dwell shows is [FoundSignal.peakOnly].
  * 4. Nothing within [STICK_LINE_HZ] of one of [stickLines] (offsets from the window centre, from
- *    the function stickLines) is returned: the stick's own lines and their skirts. A station right
- *    on such a line is lost with it.
+ *    the function stickLines) and at most [STICK_LINE_MAX_DB] over the floor is returned: the
+ *    stick's own lines and their skirts. A station that weak right on such a line is lost with it.
  */
 fun findSignals(mean: FloatArray, max: FloatArray, binHz: Double, profile: SearchProfile, stickLines: List<Double> = emptyList()): List<FoundSignal> {
     val n = mean.size
@@ -256,7 +264,7 @@ fun findSignals(mean: FloatArray, max: FloatArray, binHz: Double, profile: Searc
     // 2. and 3.
     val steady = wide(lin, w, binHz, profile, inSpan, false, emptyList(), out)
     wide(linMax, w, binHz, profile, inSpan, true, steady + lines, out)
-    return out.filter { usable(it.centreHz) && !stick(it.centreHz) }.sortedBy { it.centreHz }
+    return out.filter { usable(it.centreHz) && (!stick(it.centreHz) || it.snrDb > STICK_LINE_MAX_DB) }.sortedBy { it.centreHz }
 }
 
 /** Modulated signals in [lin] (one of the two spectra, lines taken out); returns their extents. */
