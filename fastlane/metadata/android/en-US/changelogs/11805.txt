@@ -1,0 +1,3 @@
+• Bottom bar: only Analogue, Digital and Extras; DAB+ and ADS-B are now under Digital.
+• Digital: frequency and spectrum on top for every decoder, the row of decoders below.
+• Star next to the frequency: pin a decoder to the bottom bar (at most 3).

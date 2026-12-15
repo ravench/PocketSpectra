@@ -15,6 +15,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -43,6 +44,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -67,6 +69,8 @@ import kotlinx.coroutines.launch
 private const val N = NativeSdr.SPECTRUM_BINS
 private const val WF_ROWS = 200
 private const val DB_RANGE = 50f
+/** Test tag of every spectrum (the tests tap and drag on it). */
+const val SPECTRUM_TAG = "spectrum"
 /** Largest zoom: 1.92 MHz / 16 = 120 kHz visible. */
 const val MAX_ZOOM = 16f
 
@@ -97,6 +101,8 @@ private val PALETTE: IntArray = IntArray(256) { i ->
  * @param onZoom called with the new zoom while two fingers pinch (1 ... [MAX_ZOOM]); null = no pinch
  * @param snapToSignal a tap next to a signal tunes to the signal's channel (strongest peak
  *   within one channel width around the tap, at least 8 dB above the noise)
+ * @param snapFromHz a tap lands on the [snapHz] raster through this frequency (0: multiples of
+ *   [snapHz]), for carriers whose raster is offset, e.g. TETRA on 25 kHz steps at 12.5 kHz
  *
  * Every spectrum is drawn at the frequency it was really taken at (tag from the engine), not at
  * [centerHz]: after a retune the old picture would otherwise jump to the new centre for a moment.
@@ -119,6 +125,7 @@ fun SpectrumWaterfall(
     onDrag: ((Long) -> Unit)? = null,
     onZoom: ((Float) -> Unit)? = null,
     snapToSignal: Boolean = false,
+    snapFromHz: Long = 0,
 ) {
     val bins = remember { FloatArray(N) }
     val smooth = remember { FloatArray(N) { -120f } }
@@ -190,6 +197,7 @@ fun SpectrumWaterfall(
     val curZoom by rememberUpdatedState(zoom)
     val curSnap by rememberUpdatedState(snapHz)
     val curSnapSignal by rememberUpdatedState(snapToSignal)
+    val curSnapFrom by rememberUpdatedState(snapFromHz)
     val curSnapRange by rememberUpdatedState(max(markerWidthHz, snapHz).toLong())
 
     // visible window: normally inside the tuned band, centred on the marker if zoomed in
@@ -218,7 +226,9 @@ fun SpectrumWaterfall(
     val visHi = minOf(viewStart + viewSpan, dataStart + spanHz)
 
     Box(
-        modifier
+        // a height chosen with the handle below (SpectrumSizer) wins over the caller's
+        (LocalSpectrumHeight.current?.let { Modifier.height(it) } ?: Modifier).then(modifier)
+            .testTag(SPECTRUM_TAG)
             .clip(RoundedCornerShape(Corner.M))
             .background(CanvasBg)
             .pointerInput(Unit) {
@@ -226,7 +236,7 @@ fun SpectrumWaterfall(
                     val (vs, span) = curView
                     var hz = vs + (pos.x / size.width * span).toLong()
                     if (curSnapSignal) peakNear(hz, curSnapRange, curDataStart, curSpan, smooth, floor)?.let { hz = it }
-                    curOnTap?.invoke(snap(hz, curSnap))
+                    curOnTap?.invoke(snap(hz - curSnapFrom, curSnap) + curSnapFrom)
                 }
             }
             .pointerInput(Unit) {
@@ -281,7 +291,7 @@ fun SpectrumWaterfall(
         Canvas(Modifier.matchParentSize()) {
             if (frame < 0) return@Canvas  // reading `frame` makes this redraw on every new spectrum
             val w = size.width
-            val specH = size.height * 0.45f
+            val specH = size.height * 2f / 3f  // spectrum 2 : waterfall 1
             val wfTop = specH
             val wfH = size.height - specH
 
@@ -314,6 +324,24 @@ fun SpectrumWaterfall(
                 val lx = (x - layout.size.width / 2f).coerceIn(0f, max(0f, w - layout.size.width))
                 drawText(layout, topLeft = Offset(lx, specH - layout.size.height - 2f))
                 t += tick
+            }
+
+            // level scale (dB of the FFT, relative to full scale): it follows the noise floor, so
+            // the numbers move with it; a line every 10 dB (20 dB in a low view), labels on the right
+            if (active) {
+                val lo = floor - 5f
+                val top = if (showBands) 17.dp.toPx() else 2.dp.toPx()
+                val stepDb = if (specH < 90.dp.toPx()) 20 else 10
+                var db = (kotlin.math.ceil(lo / stepDb) * stepDb).toInt()
+                while (db <= lo + DB_RANGE + 10f) {
+                    val y = specH - 14f - (db - lo) / (DB_RANGE + 10f) * (specH - 18f)
+                    if (y > top + 4f && y < specH - 16f) {
+                        drawLine(GridLine, Offset(0f, y), Offset(w, y), 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx())))
+                        val layout = measurer.measure("$db dB", labelStyle)
+                        drawText(layout, topLeft = Offset(w - layout.size.width - 2f, y - layout.size.height))
+                    }
+                    db += stepDb
+                }
             }
 
             // spectrum line
@@ -421,6 +449,38 @@ fun SpectrumWaterfall(
             )
         }
     }
+}
+
+/**
+ * Spectrum and waterfall of a network display on the analog receiver (TETRA, Tetrapol, P25): 240 kHz
+ * around the carrier, as in the pager. While the function runs, a tap tunes to the channel there (a
+ * tap within one channel width of a carrier takes the carrier's strongest bin first) and
+ * a drag moves the carrier along, both in steps of [rasterHz] from the tuned carrier (as the step
+ * buttons and the search do) and through the function's own [tune], which
+ * also ends a running search (as a tap in the radio's spectrum ends its scanner). [current] is read
+ * at each drag step, so quick steps add up before the screen recomposes.
+ */
+@Composable
+fun NetworkSpectrum(active: Boolean, freq: Long, channelHz: Int, rasterHz: Int, current: () -> Long, tune: (Long) -> Unit) {
+    val a by Radio.analog.collectAsState()
+    val span = a.sampleRate.takeIf { it > 0 } ?: NativeSdr.RATE_ANALOG
+    // the stick's centre as the function's start stored it; a centre whose band does not hold the
+    // carrier (not started yet) is not used, the carrier stands in
+    val center = a.center.takeIf { active && it > 0 && abs(freq - it) < span / 2 } ?: freq
+    SpectrumWaterfall(
+        modifier = Modifier.fillMaxWidth().height(130.dp),
+        active = active,
+        centerHz = center,
+        spanHz = span,
+        markerHz = freq,
+        markerWidthHz = channelHz,
+        zoom = 8f,
+        snapToSignal = true,
+        snapHz = rasterHz,
+        snapFromHz = freq,
+        onTap = if (active) tune else null,
+        onDrag = if (active) ({ d -> tune(current() + d) }) else null,
+    )
 }
 
 /**

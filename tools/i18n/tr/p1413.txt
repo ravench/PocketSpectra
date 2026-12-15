@@ -10,12 +10,6 @@ es FM con RDS, banda aérea, radioaficionados, onda corta, memorias, escáner, C
 fr FM avec RDS, bande aviation, radioamateur, ondes courtes, mémoires, scanner, CTCSS/DCS
 pt FM com RDS, banda aérea, radioamador, ondas curtas, memórias, scanner, CTCSS/DCS
 zh 带 RDS 的调频广播、航空频段、业余无线电、短波、存储、扫描、CTCSS/DCS
-#1415
-en Radio sensors (433/868 MHz), DMR, dPMR and M17, pagers, SSTV images, weather satellites, ships (AIS), ACARS, VDL2, APRS, weather balloons
-es Sensores de radio (433/868 MHz), DMR, dPMR y M17, buscapersonas, imágenes SSTV, satélites meteorológicos, barcos (AIS), ACARS, VDL2, APRS, globos meteorológicos
-fr Capteurs radio (433/868 MHz), DMR, dPMR et M17, pagers, images SSTV, satellites météo, navires (AIS), ACARS, VDL2, APRS, ballons-sondes
-pt Sensores de rádio (433/868 MHz), DMR, dPMR e M17, pagers, imagens SSTV, satélites meteorológicos, navios (AIS), ACARS, VDL2, APRS, balões meteorológicos
-zh 无线传感器（433/868 MHz）、DMR、dPMR 和 M17、寻呼、SSTV 图像、气象卫星、船舶（AIS）、ACARS、VDL2、APRS、气象气球
 #1416
 en Start a function first (Analogue, Sensors, DAB+, ADS-B …), then you can record it here.
 es Inicia primero una función (Analógico, Sensores, DAB+, ADS-B …) y luego podrás grabarla aquí.

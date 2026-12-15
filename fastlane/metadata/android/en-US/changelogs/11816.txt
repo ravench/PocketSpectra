@@ -1,0 +1,1 @@
+• Quick select for digital decoders too: your own frequency entries for Pager, DMR/dPMR/M17, sondes, TETRA, Tetrapol, P25, SSTV, Fax, RTTY and FT8, as chips above the spectrum.

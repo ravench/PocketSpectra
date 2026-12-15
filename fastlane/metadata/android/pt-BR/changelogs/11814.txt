@@ -1,0 +1,1 @@
+• Linux: linha de comando e modo sem janela (pocketspectra run …), compilação Linux corrigida.

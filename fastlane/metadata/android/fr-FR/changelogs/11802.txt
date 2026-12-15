@@ -1,0 +1,2 @@
+• Le gain « Automatique » utilise de nouveau la régulation de la clé pour FM, DAB+, voix numérique, TETRA/Tetrapol/P25, satellites météo et sondes (comme jusqu’à 1.15). DMR, RDS et la recherche DAB+ reçoivent de nouveau.
+• Nouveau : gain « Clé » ou « Appli » au choix.

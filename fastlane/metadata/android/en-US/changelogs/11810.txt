@@ -1,0 +1,4 @@
+• Pager: several channels at once (e.g. F1–F4), level per channel.
+• APRS: map fills the screen, list as a sheet below.
+• ADS-B/APRS: list can be pulled all the way up.
+• Closed spectrum as a bar; Analog spectrum at most half the height.

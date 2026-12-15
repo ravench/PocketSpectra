@@ -82,6 +82,7 @@ internal class AircraftOverlay(private val density: Float) : Overlay() {
     var aircraft: List<Aircraft> = emptyList()
     var tracks: Map<String, List<Pair<Double, Double>>> = emptyMap()
     var home: Pair<Double, Double>? = null
+    var me: app.pocketspectra.data.OwnFix? = null   // own position after a tap on the button (OwnPosition)
     var rings = intArrayOf(50, 100, 200)
     var selected: String? = null
     var onSelect: (String?) -> Unit = {}
@@ -95,6 +96,8 @@ internal class AircraftOverlay(private val density: Float) : Overlay() {
         lineTo(-0.95f, 0.25f); lineTo(-0.12f, -0.2f); lineTo(-0.12f, -0.55f); close()
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val meFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val meRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = 0xFF1B2330.toInt() }
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -121,6 +124,21 @@ internal class AircraftOverlay(private val density: Float) : Overlay() {
             }
             fill.color = Accent.toArgb()
             c.drawCircle(pt.x.toFloat(), pt.y.toFloat(), 5 * density, fill)
+        }
+        // own position: blue dot with a white edge, the accuracy as a light circle around it
+        // (only for a recent fix: an old one would claim a position that may be gone)
+        me?.takeIf { ownFixFresh(it, System.currentTimeMillis()) }?.let { f ->
+            proj.toPixels(GeoPoint(f.lat, f.lon), pt)
+            val x = pt.x.toFloat(); val y = pt.y.toFloat()
+            f.accuracyM?.let { acc ->
+                val r = proj.metersToPixels(acc, f.lat, mv.zoomLevelDouble)
+                if (r > 8 * density) {
+                    meFill.color = 0x261A73E8; c.drawCircle(x, y, r, meFill)
+                    meRing.color = 0x661A73E8; meRing.strokeWidth = 1f * density; c.drawCircle(x, y, r, meRing)
+                }
+            }
+            meFill.color = 0xFFFFFFFF.toInt(); c.drawCircle(x, y, 7.5f * density, meFill)
+            meFill.color = 0xFF1A73E8.toInt(); c.drawCircle(x, y, 5.5f * density, meFill)
         }
         // tracks: all faint, the selected one bright
         for ((hex, t) in tracks) {

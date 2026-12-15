@@ -115,7 +115,7 @@ fun RecordingsScreen() {
         }
         item {
             Text(
-                tr("Rohsignale (.cu8) lassen sich in der App abspielen, als wäre ein Stick angeschlossen – ideal zum Vorführen ohne Antenne – und auch mit rtl_433, SDR++ oder SDR# öffnen. Sie sind groß: Radio etwa 230 MB pro Minute, 433 MHz etwa 30 MB pro Minute."),
+                tr("Rohsignale (.cu8) spielt die App ab wie einen Stick; auch für rtl_433, SDR++, SDR#. Analog ca. 230 MB/min, Sensoren ca. 30 MB/min."),
                 color = TextDim, fontSize = Type.Caption, modifier = Modifier.padding(vertical = 12.dp),
             )
         }

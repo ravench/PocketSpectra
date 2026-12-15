@@ -29,8 +29,9 @@ import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material3.AssistChip
@@ -131,11 +132,10 @@ fun RadioScreen() {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     StepSelector(a.step)
-                    // status badges; on a narrow phone they scroll sideways instead of pushing out the star
-                    Row(
-                        Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    // status badges; on a narrow phone they wrap to a second line instead of being cut off
+                    Box(Modifier.weight(1f)) { FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Badge(a.demod.label, Accent)
                         if (rec.audio != null || rec.raw != null) Badge("● REC", Bad)
@@ -145,10 +145,10 @@ fun RadioScreen() {
                         if (active && a.demod == Demod.NFM) heardLabel(toneHeard)?.let { Badge(it, Accent) }
                         if (active && a.afc && a.demod in AFC_DEMODS && sig.afcHz != 0f) Badge(afcLabel(sig.afcHz), Accent)
                         if (scan.running) Badge("SCAN", Warn)
-                    }
+                    } }
                     IconButton(onClick = { if (stored != null) memSheet = true else saveDialog = true }) {
                         Icon(
-                            if (stored != null) Icons.Default.Star else Icons.Default.StarBorder,
+                            if (stored != null) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
                             tr("Kanal speichern"),
                             tint = if (stored != null) Warn else TextDim,
                         )
@@ -179,7 +179,7 @@ fun RadioScreen() {
                 }
                 if (a.freq < 24_000_000 && !hfCapable()) {
                     Text(
-                        tr("Unter 24 MHz empfängt nur ein RTL-SDR Blog V4 oder ein V3 mit Direct Sampling (Einstellungen)."),
+                        tr("Unter 24 MHz nur mit V4 oder V3 mit Direct Sampling."),
                         color = Warn,
                         fontSize = Type.Hint,
                         modifier = Modifier.padding(horizontal = 12.dp),
@@ -198,7 +198,9 @@ fun RadioScreen() {
 
         PpmSuggestionCard()
         // ---------------------------------------------------------------- spectrum
-        Box(Modifier.padding(top = 12.dp)) {
+        val defaultH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.3f).coerceIn(230f, 440f).toInt()
+        Box(Modifier.padding(top = 12.dp)) { SpectrumSizer("analog", defaultH, closedLabel = app.pocketspectra.data.formatFreq(a.freq) + " · " + a.demod.label, maxFraction = 0.45f) {
+        Box {
             val markerW = if (a.bandwidth <= 0 && active && sig.wfmWidth > 0) sig.wfmWidth else app.pocketspectra.data.channelWidth(a.bandwidth)
             // Fokus: the view closes around the channel (the tuner filter follows the input, not the view)
             val shownZoom = if (focus) focusZoom(a.sampleRate, markerW) else zoom
@@ -237,6 +239,7 @@ fun RadioScreen() {
                 }
             }
         }
+        } }
 
         if (a.demod == Demod.CW) CwPanel(Modifier.padding(top = 8.dp))
 
@@ -257,7 +260,7 @@ fun RadioScreen() {
                 Icon(if (active) Icons.Default.Stop else Icons.Default.PlayArrow, if (active) tr("Stopp") else tr("Start"), Modifier.size(32.dp))
             }
             FilledTonalButton(onClick = { memSheet = true }, modifier = Modifier.weight(1f).height(48.dp), contentPadding = PaddingValues(horizontal = 10.dp)) {
-                Icon(Icons.Default.Star, null, Modifier.size(18.dp))
+                Icon(Icons.Default.Bookmarks, null, Modifier.size(18.dp))
                 FitText(tr("Speicher"), Modifier.padding(start = 6.dp), maxSize = 15.sp)
             }
             FilledTonalButton(
@@ -300,7 +303,7 @@ fun RadioScreen() {
             }
             if (a.demod == Demod.WFM) {
                 Text(
-                    if (a.bandwidth <= 0) tr("Auto wird bei einem starken Nachbarsender oder sehr schwachem Empfang schmaler und blendet bei Störungen weich auf Mono.")
+                    if (a.bandwidth <= 0) tr("Auto wird bei starkem Nachbarn oder schwachem Signal schmaler und blendet weich auf Mono.")
                     else tr("Schmale Filter unterdrücken Nachbarsender, verzerren aber laute Stellen. 110 und 80 kHz sind Mono."),
                     color = TextDim, fontSize = Type.Caption, modifier = Modifier.padding(top = 2.dp),
                 )
@@ -324,7 +327,7 @@ fun RadioScreen() {
         }
         if (a.demod == Demod.WFM) {
             Text(
-                tr("Stummt schwache oder verrauschte Sender, z. B. beim Durchstimmen. UKW hat einen eigenen Wert."),
+                tr("Schaltet schwache oder verrauschte Sender stumm, z. B. beim Durchstimmen. UKW hat einen eigenen Wert."),
                 color = TextDim, fontSize = Type.Caption,
             )
         }
@@ -349,25 +352,32 @@ fun RadioScreen() {
         }
 
         // ---------------------------------------------------------------- presets
+        val own = Radio.userPresets.collectAsState().value.filter { it.decoder == null }
         SectionTitle(tr("Schnellwahl"))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            BAND_PRESETS.forEach { p ->
+            (BAND_PRESETS + own).forEach { p ->
                 Surface(
                     onClick = { Radio.applyPreset(p.freq, p.demod, p.step, p.bandwidth) },
                     color = Surface1,
                     shape = RoundedCornerShape(Corner.M),
                 ) {
-                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp)) {
                         Text(p.name, fontWeight = FontWeight.SemiBold, fontSize = Type.Body)
                         Text(
-                            "${p.hint} · ${p.demod.label}" + if (p.hf && !hfCapable()) tr(" · KW-Stick") else "",
+                            listOf(p.hint, p.demod.label).filter { it.isNotBlank() }.joinToString(" · ") + if (p.hf && !hfCapable()) tr(" · KW-Stick") else "",
                             color = if (p.hf && !hfCapable()) Warn else TextDim,
                             fontSize = Type.Hint,
                         )
                     }
+                    // as its own entry in the navigation, like a digital decoder
+                    FavoriteStar(bandFavoriteKey(p))
+                    }
                 }
             }
         }
+
+        Text(tr("Eigene Einträge: Extras → Schnellwahl"), color = TextDim, fontSize = Type.Hint, modifier = Modifier.padding(top = 4.dp))
 
         // ---------------------------------------------------------------- memories
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -461,7 +471,7 @@ internal fun PpmSuggestionCard() {
     Surface(color = Selected, shape = RoundedCornerShape(Corner.M), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Column(Modifier.padding(12.dp)) {
             Text(
-                tr("Dein Stick liegt etwa {0} ppm daneben (gemessen an {1} Sendern). Korrektur übernehmen? Dann stimmen alle Frequenzen genauer.", kotlin.math.abs(sug.deltaPpm), sug.stations),
+                tr("Dein Stick liegt ca. {0} ppm daneben ({1} Sender). Korrektur übernehmen?", kotlin.math.abs(sug.deltaPpm), sug.stations),
                 fontSize = Type.Label,
             )
             Row(Modifier.padding(top = 4.dp)) {

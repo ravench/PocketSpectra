@@ -1,0 +1,1 @@
+• rtl_tcp : nouveau bouton « Déconnecter » dans les réglages, libère la clé sur le serveur.

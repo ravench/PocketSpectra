@@ -67,8 +67,16 @@ jobs:
           name: jniLibs-rebuilt
           path: app/src/main/jniLibs
           retention-days: 7
+      # Maven Central and the plugin portal answer bursts from shared runners with 429 (Too Many
+      # Requests): as in the Linux build, only a failed download is tried again after a pause
       - name: JUnit, Lint, Release-Build
-        run: ./gradlew --no-daemon lintDebug testDebugUnitTest assembleRelease
+        run: |
+          for i in 1 2 3; do
+            ./gradlew --no-daemon lintDebug testDebugUnitTest assembleRelease 2>&1 | tee gradle.log; [ "${PIPESTATUS[0]}" = 0 ] && exit 0
+            grep -qiE "Could not (resolve|GET|download)|status code 429|Too Many Requests|Read timed out" gradle.log || exit 1
+            [ $i = 3 ] && exit 1
+            echo "Download fehlgeschlagen (Versuch $i), neuer Versuch in $((i * 60)) s"; sleep $((i * 60))
+          done
       # The unsigned release build of this commit, to compare with a build made elsewhere
       # (reproducibility, docs/RELEASE.md).
       - name: Release-APK hochladen
@@ -79,3 +87,19 @@ jobs:
           retention-days: 7
       - name: Signaltests
         run: PERF_SECS=60 bash tests/run_all.sh
+
+  # The Linux edition (desktop/) is its own Gradle project: its tests (command line, network,
+  # service discovery) run here, with the JDK the Linux build uses.
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - name: Tests der Linux-Ausgabe
+        # desktop/ has no gradle.properties of its own: the same memory as the app build
+        run: cd desktop && ../gradlew --no-daemon -p . -Dorg.gradle.jvmargs=-Xmx4g -Pkotlin.daemon.jvmargs=-Xmx3g test

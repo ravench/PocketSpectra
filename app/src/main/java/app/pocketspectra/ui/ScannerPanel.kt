@@ -197,7 +197,7 @@ fun ScannerPanel() {
                     Text(String.format(app.pocketspectra.i18n.I18n.locale, "%.1f s", hang), color = TextDim, fontSize = Type.Caption, modifier = Modifier.width(48.dp))
                 }
                 Text(
-                    if (autoSq) tr("Auto: Die Schwelle folgt dem Rauschen. Bei NFM und AM prüft der Scanner jeden Fund wie ein Funkgerät (Rauschsperre) und lernt unmodulierte Störträger.")
+                    if (autoSq) tr("Auto: Schwelle folgt dem Rauschen. Bei NFM/AM prüft der Scanner jeden Fund per Rauschsperre und lernt Störträger.")
                     else tr("Schwelle = wie weit ein Signal über dem Rauschen liegen muss. Kleiner = empfindlicher, aber mehr Fehlalarme."),
                     color = TextDim,
                     fontSize = Type.Hint,
@@ -352,5 +352,5 @@ fun SkippedChannels(st: app.pocketspectra.sdr.ScanState, onRelease: () -> Unit, 
 
 /** One sentence per number: the languages inflect the whole sentence, not only the noun. */
 internal fun skippedText(n: Int): String =
-    if (n == 1) tr("1 Kanal vorübergehend übersprungen: die Prüfung scheiterte mehrmals, nach einigen Minuten wird er wieder geprüft")
-    else tr("{0} Kanäle vorübergehend übersprungen: die Prüfung scheiterte mehrmals, nach einigen Minuten werden sie wieder geprüft", n)
+    if (n == 1) tr("1 Kanal vorübergehend übersprungen, wird in einigen Minuten neu geprüft")
+    else tr("{0} Kanäle vorübergehend übersprungen, werden in einigen Minuten neu geprüft", n)

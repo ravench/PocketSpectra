@@ -1,0 +1,2 @@
+• Le réglage « Qui régule » s'appelle désormais « Contrôle du gain ».
+• Manuel : liste des profils de gain et texte du focus corrigés.

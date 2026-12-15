@@ -1,0 +1,5 @@
+• Texts much shorter and clearer, in all languages.
+• Small texts with normal line spacing instead of double.
+• Radio: status badges (STEREO, AFC …) are no longer cut off; in landscape the station box no longer covers the buttons.
+• TETRA/Tetrapol: long values no longer overwrite their labels.
+• Large font: app name and sensor buttons fit.

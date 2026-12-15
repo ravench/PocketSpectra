@@ -1,0 +1,474 @@
+#1620
+en Analog radio
+es Radio analógica
+fr Radio analogique
+pt Rádio analógico
+zh 模拟收音
+#1621
+en Passes need your location (in the satellite screen).
+es Para los pasos se necesita la ubicación (en la pantalla de satélites).
+fr Les passages nécessitent la position (dans l’écran Satellites).
+pt As passagens precisam da localização (na tela de satélites).
+zh 过境预测需要位置（在卫星界面中设置）。
+#1622
+en No suitable pass in the next 3 days.
+es Ningún paso adecuado en los próximos 3 días.
+fr Aucun passage adapté dans les 3 prochains jours.
+pt Nenhuma passagem adequada nos próximos 3 dias.
+zh 未来 3 天内没有合适的过境。
+#1623
+en The start time has passed.
+es La hora de inicio ya pasó.
+fr L’heure de début est passée.
+pt O horário de início já passou.
+zh 开始时间已过。
+#1624
+en A “Manual” program starts with the start button.
+es Un programa «Manual» se inicia con el botón de inicio.
+fr Un programme « Manuel » démarre avec le bouton de lancement.
+pt Um programa “Manual” inicia com o botão de iniciar.
+zh “手动”程序通过开始按钮启动。
+#1625
+en Program finished
+es Programa terminado
+fr Programme terminé
+pt Programa concluído
+zh 程序已完成
+#1626
+en Aborted: another function was started by hand
+es Interrumpido: se inició otra función a mano
+fr Interrompu : une autre fonction a été lancée manuellement
+pt Interrompido: outra função foi iniciada manualmente
+zh 已中止：手动启动了其他功能
+#1627
+en Stopped by hand
+es Detenido a mano
+fr Arrêté manuellement
+pt Parado manualmente
+zh 已手动停止
+#1628
+en Error: {0}
+es Error: {0}
+fr Erreur : {0}
+pt Erro: {0}
+zh 错误：{0}
+#1629
+en Interrupted by hand
+es Interrumpido a mano
+fr Interrompu manuellement
+pt Interrompido manualmente
+zh 已手动中断
+#1630
+en Stick error: {0}
+es Error del stick: {0}
+fr Erreur de la clé : {0}
+pt Erro do stick: {0}
+zh 接收棒错误：{0}
+#1631
+en Stick not connected
+es Stick no conectado
+fr Clé non connectée
+pt Stick não conectado
+zh 接收棒未连接
+#1632
+en The function did not start (stick?)
+es La función no se inició (¿stick?)
+fr La fonction n’a pas démarré (clé ?)
+pt A função não iniciou (stick?)
+zh 功能未启动（接收棒？）
+#1633
+en , phone differs by {0} ms
+es , el teléfono difiere {0} ms
+fr , le téléphone diffère de {0} ms
+pt , o telefone difere {0} ms
+zh ，手机偏差 {0} ms
+#1634
+en Time received: {0} UTC
+es Hora recibida: {0} UTC
+fr Heure reçue : {0} UTC
+pt Hora recebida: {0} UTC
+zh 收到时间：{0} UTC
+#1635
+en Scan did not finish
+es La búsqueda no terminó
+fr La recherche n’a pas abouti
+pt A busca não terminou
+zh 扫描未完成
+#1636
+en Control channel: {0}, system {1}, codewords good {2}, bad {3}
+es Canal de control: {0}, sistema {1}, palabras código buenas {2}, malas {3}
+fr Canal de contrôle : {0}, système {1}, mots de code bons {2}, mauvais {3}
+pt Canal de controle: {0}, sistema {1}, palavras-código boas {2}, ruins {3}
+zh 控制信道：{0}，系统 {1}，码字正确 {2}，错误 {3}
+#1637
+en No carrier found
+es No se encontró portadora
+fr Aucune porteuse trouvée
+pt Nenhuma portadora encontrada
+zh 未找到载波
+#1638
+en frames
+es tramas
+fr trames
+pt quadros
+zh 帧
+#1639
+en colour
+es color
+fr couleur
+pt cor
+zh 色码
+#1640
+en Country {0} network {1} BS {2}
+es País {0} red {1} BS {2}
+fr Pays {0} réseau {1} BS {2}
+pt País {0} rede {1} BS {2}
+zh 国家 {0} 网络 {1} 基站 {2}
+#1641
+en Auto recorder: {0}, {1}
+es Grabador automático: {0}, {1}
+fr Enregistreur auto : {0}, {1}
+pt Gravador automático: {0}, {1}
+zh 自动录制：{0}，{1}
+#1642
+en Start {0}, end {1}, duration {2}
+es Inicio {0}, fin {1}, duración {2}
+fr Début {0}, fin {1}, durée {2}
+pt Início {0}, fim {1}, duração {2}
+zh 开始 {0}，结束 {1}，时长 {2}
+#1643
+en Source: {0}
+es Fuente: {0}
+fr Source : {0}
+pt Fonte: {0}
+zh 信号源：{0}
+#1644
+en Overview
+es Resumen
+fr Aperçu
+pt Visão geral
+zh 概览
+#1645
+en Results
+es Resultados
+fr Résultats
+pt Resultados
+zh 结果
+#1646
+en SNR avg / max
+es SNR prom. / máx.
+fr SNR moy. / max
+pt SNR méd. / máx.
+zh SNR 平均 / 最大
+#1647
+en Level avg
+es Nivel prom.
+fr Niveau moy.
+pt Nível méd.
+zh 电平平均
+#1648
+en {0} results in total
+es {0} resultados en total
+fr {0} résultats au total
+pt {0} resultados no total
+zh 共 {0} 条结果
+#1649
+en Overload up to {0} %
+es Saturación hasta {0} %
+fr Saturation jusqu’à {0} %
+pt Saturação até {0} %
+zh 过载最高 {0} %
+#1650
+en Nothing received
+es No se recibió nada
+fr Rien reçu
+pt Nada recebido
+zh 未收到任何内容
+#1651
+en Time
+es Hora
+fr Heure
+pt Hora
+zh 时间
+#1652
+en Content
+es Contenido
+fr Contenu
+pt Conteúdo
+zh 内容
+#1653
+en … and {0} more
+es … y {0} más
+fr … et {0} de plus
+pt … e mais {0}
+zh … 以及另外 {0} 条
+#1654
+en USB stick
+es Stick USB
+fr Clé USB
+pt Stick USB
+zh USB 接收棒
+#1655
+en every pass
+es cada paso
+fr chaque passage
+pt cada passagem
+zh 每次过境
+#1656
+en daily
+es diario
+fr quotidien
+pt diário
+zh 每天
+#1657
+en Started by hand
+es Inicio manual
+fr Lancement manuel
+pt Início manual
+zh 手动启动
+#1658
+en Start {0}
+es Inicio {0}
+fr Début {0}
+pt Início {0}
+zh 开始 {0}
+#1659
+en Time {0} (not planned)
+es Hora {0} (no programado)
+fr Heure {0} (non planifié)
+pt Horário {0} (não agendado)
+zh 时间 {0}（未计划）
+#1660
+en Pass {0}: start {1}
+es Paso {0}: inicio {1}
+fr Passage {0} : début {1}
+pt Passagem {0}: início {1}
+zh 过境 {0}：开始 {1}
+#1661
+en Pass {0} (not planned)
+es Paso {0} (no programado)
+fr Passage {0} (non planifié)
+pt Passagem {0} (não agendada)
+zh 过境 {0}（未计划）
+#1662
+en endless
+es sin fin
+fr sans fin
+pt sem fim
+zh 无限
+#1663
+en {0} runs
+es {0} pasadas
+fr {0} passes
+pt {0} execuções
+zh {0} 轮
+#1664
+en A program records one step after the other with analog or decoders, also with the screen off, and writes a report with all results at the end (HTML, printable as PDF).
+es Un programa graba paso a paso con analógico o decodificadores, también con la pantalla apagada, y al final escribe un informe con todos los resultados (HTML, imprimible como PDF).
+fr Un programme enregistre étape par étape en analogique ou avec des décodeurs, même écran éteint, et rédige à la fin un rapport avec tous les résultats (HTML, imprimable en PDF).
+pt Um programa grava passo a passo com analógico ou decodificadores, também com a tela desligada, e no fim gera um relatório com todos os resultados (HTML, imprimível como PDF).
+zh 程序依次使用模拟或解码器录制（屏幕关闭时也可），结束时生成包含全部结果的报告（HTML，可打印为 PDF）。
+#1665
+en Running: {0}
+es En curso: {0}
+fr En cours : {0}
+pt Em execução: {0}
+zh 运行中：{0}
+#1666
+en Run {0}
+es Pasada {0}
+fr Passe {0}
+pt Execução {0}
+zh 第 {0} 轮
+#1667
+en Step {0}/{1}
+es Paso {0}/{1}
+fr Étape {0}/{1}
+pt Etapa {0}/{1}
+zh 步骤 {0}/{1}
+#1668
+en {0} left · {1} results
+es quedan {0} · {1} resultados
+fr reste {0} · {1} résultats
+pt faltam {0} · {1} resultados
+zh 剩余 {0} · {1} 条结果
+#1669
+en Android does not allow exact start times: planned programs can start a few minutes late.
+es Android no permite horas de inicio exactas: los programas planificados pueden empezar unos minutos tarde.
+fr Android n’autorise pas d’heures de début exactes : les programmes planifiés peuvent démarrer quelques minutes en retard.
+pt O Android não permite horários exatos: programas agendados podem começar alguns minutos atrasados.
+zh Android 不允许精确的开始时间：计划的程序可能会晚几分钟开始。
+#1670
+en Allow exact start time
+es Permitir hora de inicio exacta
+fr Autoriser l’heure de début exacte
+pt Permitir horário exato
+zh 允许精确开始时间
+#1671
+en Programs
+es Programas
+fr Programmes
+pt Programas
+zh 程序
+#1672
+en New program
+es Nuevo programa
+fr Nouveau programme
+pt Novo programa
+zh 新建程序
+#1673
+en No programs yet.
+es Todavía no hay programas.
+fr Aucun programme pour l’instant.
+pt Ainda não há programas.
+zh 暂无程序。
+#1674
+en planned
+es planificado
+fr planifié
+pt agendado
+zh 已计划
+#1675
+en Reports
+es Informes
+fr Rapports
+pt Relatórios
+zh 报告
+#1676
+en No reports yet.
+es Todavía no hay informes.
+fr Aucun rapport pour l’instant.
+pt Ainda não há relatórios.
+zh 暂无报告。
+#1677
+en Delete program?
+es ¿Eliminar programa?
+fr Supprimer le programme ?
+pt Excluir programa?
+zh 删除程序？
+#1678
+en Open
+es Abrir
+fr Ouvrir
+pt Abrir
+zh 打开
+#1679
+en Delete report?
+es ¿Eliminar informe?
+fr Supprimer le rapport ?
+pt Excluir relatório?
+zh 删除报告？
+#1680
+en Edit program
+es Editar programa
+fr Modifier le programme
+pt Editar programa
+zh 编辑程序
+#1681
+en Steps
+es Pasos
+fr Étapes
+pt Etapas
+zh 步骤
+#1682
+en whole pass
+es paso completo
+fr passage entier
+pt passagem inteira
+zh 整个过境
+#1683
+en Add step
+es Añadir paso
+fr Ajouter une étape
+pt Adicionar etapa
+zh 添加步骤
+#1684
+en Runs
+es Pasadas
+fr Passes
+pt Execuções
+zh 轮数
+#1685
+en Time
+es Hora
+fr Heure
+pt Horário
+zh 定时
+#1686
+en Satellite pass
+es Paso de satélite
+fr Passage de satellite
+pt Passagem de satélite
+zh 卫星过境
+#1687
+en Today
+es Hoy
+fr Aujourd’hui
+pt Hoje
+zh 今天
+#1688
+en Tomorrow
+es Mañana
+fr Demain
+pt Amanhã
+zh 明天
+#1689
+en Day after tomorrow
+es Pasado mañana
+fr Après-demain
+pt Depois de amanhã
+zh 后天
+#1690
+en Time (HH:MM)
+es Hora (HH:MM)
+fr Heure (HH:MM)
+pt Horário (HH:MM)
+zh 时间（HH:MM）
+#1691
+en Repeat every day
+es Repetir cada día
+fr Répéter chaque jour
+pt Repetir todos os dias
+zh 每天重复
+#1692
+en Minimum elevation above the horizon
+es Elevación mínima sobre el horizonte
+fr Élévation minimale au-dessus de l’horizon
+pt Elevação mínima acima do horizonte
+zh 最低仰角
+#1693
+en Next pass: {0}, {1}° high, {2} min
+es Próximo paso: {0}, {1}° de altura, {2} min
+fr Prochain passage : {0}, {1}° de haut, {2} min
+pt Próxima passagem: {0}, {1}° de altura, {2} min
+zh 下次过境：{0}，最高 {1}°，{2} 分钟
+#1694
+en Record every pass
+es Grabar cada paso
+fr Enregistrer chaque passage
+pt Gravar cada passagem
+zh 录制每次过境
+#1695
+en For planned starts the stick must stay plugged in (or the rtl_tcp server running).
+es Para inicios planificados el stick debe seguir conectado (o el servidor rtl_tcp en marcha).
+fr Pour les lancements planifiés, la clé doit rester branchée (ou le serveur rtl_tcp actif).
+pt Para inícios agendados o stick deve ficar conectado (ou o servidor rtl_tcp em execução).
+zh 计划启动时接收棒必须保持插入（或 rtl_tcp 服务器保持运行）。
+#1696
+en Duration (minutes)
+es Duración (minutos)
+fr Durée (minutes)
+pt Duração (minutos)
+zh 时长（分钟）
+#1697
+en In a “Satellite pass” program the step lasts the whole pass.
+es En un programa «Paso de satélite» el paso dura todo el paso del satélite.
+fr Dans un programme « Passage de satellite », l’étape dure tout le passage.
+pt Num programa “Passagem de satélite” a etapa dura a passagem inteira.
+zh 在“卫星过境”程序中，该步骤持续整个过境。
+#1698
+en Auto recorder
+es Grabador automático
+fr Enregistreur auto
+pt Gravador automático
+zh 自动录制

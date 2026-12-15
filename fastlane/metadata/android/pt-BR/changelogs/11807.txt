@@ -1,0 +1,4 @@
+• Barra superior fixa: nome, SNR e um pequeno ícone do stick, nada mais pula.
+• A alça do espectro fica sempre acessível (ADS-B).
+• DAB+: imagem da estação só quando ela envia uma; o nome não aparece mais duas vezes.
+• Pager: canais F1–F5 (147,300–147,400 e 169,700 MHz).

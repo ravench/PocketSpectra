@@ -1,0 +1,4 @@
+• Kopfzeile fest: Name, SNR und ein kleines Stick-Symbol, nichts springt mehr.
+• Spektrum-Griff bleibt immer erreichbar (ADS-B).
+• DAB+: Senderbild nur, wenn der Sender eins schickt; Name nicht mehr doppelt.
+• Pager: Kanäle F1–F5 (147,300–147,400 und 169,700 MHz).

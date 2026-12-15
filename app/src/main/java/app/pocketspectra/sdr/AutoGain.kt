@@ -2,6 +2,7 @@
 package app.pocketspectra.sdr
 
 import app.pocketspectra.i18n.tr
+import app.pocketspectra.data.Demod
 
 /**
  * The app's own gain control with "Automatisch", one profile per kind of signal. The tuner's AGC is made
@@ -73,28 +74,6 @@ import app.pocketspectra.i18n.tr
  * up move it, transmissions do not, so a session with strong traffic does not hand a low gain to
  * the next one.
  *
- * Limits on every way up:
- * - **The whole band** ([capTenth]): behind a narrowed tuner filter the level measured is only what
- *   passes it, while the tuner's LNA and mixer see the whole band. Acquisition measures with the
- *   filter opened ([wantsWide]; Radio opens it only where it is narrowed), and no rise takes the
- *   gain over the step at which the loudest reading of that measurement reaches the window's upper
- *   edge. Held under that cap for a hold, the whole band is measured again after [CAP_RECHECK_MS],
- *   then twice as long each time it did not rise; after a retune beyond the sampled half-width
- *   ([retuned]) again, only down. Without a narrowed filter (240 kS/s, the switch off, rtl_tcp,
- *   other tuners) the readings are the whole sampled band and the cap does not apply.
- * - **The profile's ceiling** ([Profile.ceilTenth], UKW: [WFM]): stations beyond the sampled band
- *   are seen by no measurement; lifted only when the whole sampled band reads
- *   [QUIET_AT_CEILING_DB] under the window there.
- * - **The answer of the level** ([response]): every step up is judged by how the level moved.
- *   Less than half the step: the noise lies at the engine's floor ([ENGINE_FLOOR_DBFS], 8-bit
- *   samples read with no zero), where more gain shows nothing; until a step has lifted the level,
- *   a level near the floor takes the gain at most [FLOOR_RISE_TENTH] over the profile's start
- *   ([floorTenth]; one probe beyond, taken back if it lifts nothing). More than [OVERLOAD_RATIO]
- *   times the step (third-order products rise 3 dB per dB): the front end is overloaded; back
- *   under where the step started, and no way up over that ([overloadTenth]) until the next
- *   acquisition. Judged from steady measurements only, and while tracking only on a band without
- *   strong traffic, so a transmission that starts at the same time is not taken for overload.
- *
  * A pure state machine: one [step] per reading, no clock and no engine; the caller sets the gain.
  */
 class AutoGain(val profile: Profile) {
@@ -117,8 +96,6 @@ class AutoGain(val profile: Profile) {
         val settleMs: Long,
         val holdMs: Long = 60_000,
         val acquireMs: Long = 600,
-        /** No way up goes over this (0.1 dB) unless the whole band measured quiet even there ([Int.MAX_VALUE]: none). */
-        val ceilTenth: Int = Int.MAX_VALUE,
     )
 
     companion object {
@@ -146,7 +123,7 @@ class AutoGain(val profile: Profile) {
          */
         val PACKET = Profile("Pakete", startTenthDb = 330, lowDbfs = -32.0, highDbfs = -25.0, clipDown = 5e-4, clipUpMax = 5e-5, intervalMs = 8_000, settleMs = 1_500)
 
-        /** Continuous digital channels (TETRA, TETRAPOL, P25): like DAB+, a little more headroom. */
+        /** Continuous digital channels (TETRA, TETRAPOL, P25, an MPT1327 control channel): like DAB+, a little more headroom. */
         val DIGITAL = Profile("Digital", startTenthDb = 330, lowDbfs = -26.0, highDbfs = -18.0, clipDown = 2e-4, clipUpMax = 2e-5, intervalMs = 4_000, settleMs = 1_500)
 
         /**
@@ -171,15 +148,12 @@ class AutoGain(val profile: Profile) {
         val ANALOG = Profile("Analog", startTenthDb = 300, lowDbfs = -30.0, highDbfs = -17.0, clipDown = 3e-4, clipUpMax = 3e-5, intervalMs = 5_000, settleMs = 1_500)
 
         /**
-         * UKW (WFM): [ANALOG] with a hard ceiling of 29.7 dB. The FM band is full of strong stations,
-         * many beyond what the stick samples (±0.96 MHz), where no measurement of the app can see
-         * them while they drive the tuner's LNA and mixer into intermodulation. On an R820T 29.7 dB
-         * is LNA step 8 (19.2 dB) with mixer step 8 (10.5 dB) in librtlsdr's r82xx tables; the LNA
-         * goes up to 33.5 dB, so it keeps 14 dB of headroom. Lifted only when the measurement of the
-         * whole band shows it quiet even there. The default for UKW is the tuner's own AGC anyway
-         * (the gain-mode switch); this protects "App".
+         * FM broadcast (WFM): a band of strong stations next to each other. Measured on the stick
+         * (#76): RDS decodes best with the level well under [ANALOG]'s window, at -32 to -28 dBFS
+         * (about 76 % good blocks against 70 % at -21 dBFS, where the tuner's AGC sat); more gain
+         * only adds the neighbours' intermodulation. Starts lower and keeps the level there.
          */
-        val WFM = ANALOG.copy(ceilTenth = 297)
+        val WFM = ANALOG.copy(name = "UKW", startTenthDb = 229, lowDbfs = -34.0, highDbfs = -25.0)
 
         /** Prompt step down: so many consecutive parts of [CLIP_PART_MS] must each clip more than [Profile.clipDown]. */
         const val CLIP_PARTS = 3
@@ -216,48 +190,6 @@ class AutoGain(val profile: Profile) {
         /** A clipping level at or over this is compressed by the ADC: it says little about the true level. */
         const val COMPRESSED_DBFS = -3.0
 
-        /**
-         * Until a jump up has lifted the level visibly, no rise goes further than this over the
-         * profile's start (0.1 dB): on a narrow input the noise may lie under the ADC's floor at
-         * every gain, and erring low costs a good signal nothing.
-         */
-        const val FLOOR_RISE_TENTH = 60
-
-        /**
-         * The lowest reading the engine can give: it takes each 8-bit sample v as (v - 127.5) / 127.5
-         * (engine.cpp, the level), so no sample is 0 and the smallest power of a complex sample is
-         * 2 * (0.5 / 127.5)^2: -45.12 dBFS. Noise under about half a step reads this whatever its
-         * level. (Quiet 240 kS/s recordings read -48.1 dBFS when averaged per axis, 3 dB less.)
-         */
-        val ENGINE_FLOOR_DBFS = 10 * Math.log10(2 * (0.5 / 127.5) * (0.5 / 127.5))
-
-        /**
-         * A step up that lifts the level by less than this share of the step: the level does not
-         * follow the gain (the noise lies at the ADC's floor). From half on it follows.
-         */
-        const val FOLLOW_MIN = 0.5
-
-        /**
-         * A step up that lifts the level by more than this many times the step (third-order
-         * intermodulation rises 3 dB per dB): the front end is overloaded by something the level
-         * shows only as its products. From a level at the floor (its true value unknown): by more
-         * than the step plus [OVERLOAD_MARGIN_DB].
-         */
-        const val OVERLOAD_RATIO = 1.8
-
-        /** The profile's ceiling is lifted only when the whole sampled band would read this far under the window there. */
-        const val QUIET_AT_CEILING_DB = 10.0
-        const val OVERLOAD_MARGIN_DB = 3.0
-
-        /** The wide-band cap is measured again at most this often, and only after the gain was held under it for a hold. */
-        const val CAP_RECHECK_MS = 600_000L
-
-        /** ... and each re-measurement that did not raise the cap doubles the wait (10, 20, 40 … minutes) until the next acquisition. */
-        const val CAP_RECHECK_MAX_MS = 3_600_000L
-
-        /** A re-measurement of the whole band waits this long for the opened filter, then is given up. */
-        const val WIDE_WAIT_MS = 2_000L
-
         /** Corrections after an acquisition at most: one, and one more if traffic of the hold held the first under what it measured. */
         const val CORRECTION_TRIES = 2
 
@@ -285,23 +217,21 @@ class AutoGain(val profile: Profile) {
             "Digital" -> tr("Digital")
             "Satellit" -> tr("Satellit")
             "Analog" -> tr("Analog")
+            "UKW" -> tr("UKW")
             else -> name
         }
 
-        /** Profile of [f], null where nothing is received. */
-        fun profileFor(f: Function, demod: app.pocketspectra.data.Demod): Profile? =
-            if (f == Function.RADIO && demod == app.pocketspectra.data.Demod.WFM) WFM else profileFor(f)
-
-        /** Profile of [f] without the radio's demodulator (UKW: [profileFor] with it). */
-        fun profileFor(f: Function): Profile? = when (f) {
+        /** Profile of [f] (the radio by its demodulator [demod]), null where nothing is received. */
+        fun profileFor(f: Function, demod: Demod? = null): Profile? = when (f) {
+            Function.RADIO -> if (demod == Demod.WFM) WFM else ANALOG
             Function.IDLE -> null
             Function.ADSB -> ADSB
             Function.DAB -> DAB
             Function.ISM, Function.AIS, Function.ACARS, Function.APRS, Function.VDL2, Function.PAGER, Function.SONDE -> PACKET
-            Function.TETRA, Function.TETRAPOL, Function.P25 -> DIGITAL
+            Function.TETRA, Function.TETRAPOL, Function.P25, Function.MPT1327 -> DIGITAL
             Function.DIGIVOICE -> DIGITAL_VOICE
             Function.WXSAT, Function.LRPT -> SAT
-            Function.RADIO, Function.SSTV, Function.FAX, Function.RTTY, Function.FT8, Function.DCF77 -> ANALOG
+            Function.SSTV, Function.FAX, Function.RTTY, Function.FT8, Function.DCF77 -> ANALOG
         }
 
         /** The tuner step nearest to [tenthDb]. */
@@ -364,92 +294,6 @@ class AutoGain(val profile: Profile) {
         }
     }
 
-    /**
-     * The gain at which the whole band (what the tuner's LNA and mixer see, measured with its
-     * filter opened) reaches the window's upper edge with its loudest reading of the last wide
-     * measurement; [Int.MAX_VALUE] while unknown. Behind a narrowed filter the gain never rises
-     * above it: strong stations outside the filter overload the front end where the measured
-     * level still looks quiet.
-     */
-    var capTenth = Int.MAX_VALUE
-        private set
-    private var narrowed = false       // the last reading passed a narrowed filter
-    private var measureNarrowed = false  // a reading of the running measurement did
-    private var capCheck = false       // the whole band is being measured again (no gain change meanwhile)
-    private var capCheckedAt = Long.MIN_VALUE / 2
-    private var cappedSince = -1L      // the gain is held under the cap only, since then
-
-    /**
-     * The control wants the tuner filter opened to the whole band for its measurement now: during
-     * an acquisition (not its up-only correction, not the down-only check), and for the rare
-     * re-measurement of the wide-band cap. Radio opens it, then narrows it again.
-     */
-    val wantsWide: Boolean get() = (acquiring && !upOnly && !downOnly) || capCheck
-
-    /** A step up lifted the level by at least [FOLLOW_MIN] of the step: the level is not at the ADC's floor. */
-    private var follows = false
-
-    /**
-     * A step up lifted the level by far more than the step (front-end overload, intermodulation):
-     * no way up goes over the step under where it started until the next acquisition.
-     */
-    var overloadTenth = Int.MAX_VALUE
-        private set
-    private var riseFrom = Int.MIN_VALUE  // a rise while tracking: from this gain ...
-    private var riseQuiet = 0.0           // ... where the window's quieter readings lay here
-    private var riseSteady = false        // ... and that window was steady
-    private var capRecheckMs = CAP_RECHECK_MS
-    private var capDownOnly = false     // the running re-measurement may only lower the cap (after a retune)
-    private var wholeQuietAtCeiling = false  // the last measurement of the whole band showed it quiet even at the profile's ceiling
-    private var probed = false         // the one probe beyond the floor bound was made (per acquisition)
-    private var probing = false        // ... and is being measured now
-    private var probeFrom = Int.MIN_VALUE  // the acquisition's last step up: from this gain
-    private var probeLevel = 0.0       // ... where it measured this level
-    private var probeSteady = false    // ... in a steady measurement
-
-    /**
-     * No way up goes above this until a jump up has lifted the level visibly ([follows]): the
-     * profile's start plus [FLOOR_RISE_TENTH]. [Int.MAX_VALUE] once it has.
-     */
-    val floorTenth: Int get() = if (follows) Int.MAX_VALUE else profile.startTenthDb + FLOOR_RISE_TENTH
-
-    /** [dbfs] may lie at the ADC's floor: within [NEAR_FLOOR_DB] of [ENGINE_FLOOR_DBFS]. */
-    private fun atFloor(dbfs: Double) = dbfs < ENGINE_FLOOR_DBFS + NEAR_FLOOR_DB
-
-    /**
-     * How the level answered a step up from [fromTenth] (level [fromDbfs]) to [toTenth] (level
-     * [toDbfs]): 1 overload (far more than the step), 0 follows, -1 does not follow (floor).
-     */
-    private fun response(fromTenth: Int, fromDbfs: Double, toTenth: Int, toDbfs: Double): Int {
-        val dg = (toTenth - fromTenth) / 10.0
-        val lift = toDbfs - fromDbfs
-        val over = if (atFloor(fromDbfs)) lift > dg + OVERLOAD_MARGIN_DB else lift > OVERLOAD_RATIO * dg && lift > dg + 1.0
-        return if (over) 1 else if (lift >= FOLLOW_MIN * dg) 0 else -1
-    }
-
-    /** The step under [tenth] (the lowest step if there is none). */
-    private fun stepUnder(sorted: List<Int>, tenth: Int): Int = sorted.lastOrNull { it < tenth } ?: sorted.first()
-
-    /**
-     * The gain to store for the next start: the band's own gain, but not one reached beyond the
-     * floor bound without a step that lifted the level ([follows]), so a gain that only the floor
-     * pushed up is never carried into the next start. Null while acquiring.
-     */
-    val storeTenth: Int? get() = bandTenth?.takeIf { !acquiring && it <= floorTenth }
-
-    /**
-     * The receiver was retuned by more than the sampled half-width without an acquisition (a UKW
-     * station change under 5 MHz): behind a narrowed filter the whole band is measured again, and
-     * the cap may only come down.
-     */
-    fun retuned(now: Long) {
-        if (acquiring || capCheck) return
-        capCheck = true
-        capDownOnly = true
-        capCheckedAt = now
-        restart(now)
-    }
-
     /** True while the gain for a new situation is being found (quickly); false while tracking (slowly). */
     var acquiring = true
         private set
@@ -483,8 +327,8 @@ class AutoGain(val profile: Profile) {
     private class Signal(var fitTenth: Int, var seen: Long, var renewed: Long)
     private val memory = ArrayList<Signal>()
 
-    /** A reading of the last [Profile.holdMs]: when, at which gain, its RMS, whether it clipped, whether it passed a narrowed filter. */
-    private class Reading(val t: Long, val gain: Int, val rms: Double, val clipped: Boolean, val narrowed: Boolean)
+    /** A reading of the last [Profile.holdMs]: when, at which gain, its RMS, whether it clipped. */
+    private class Reading(val t: Long, val gain: Int, val rms: Double, val clipped: Boolean)
     private val recent = ArrayDeque<Reading>()
     private var heldFrom = 0L         // readings are kept since then (the last acquisition)
     private var floorDbfs = 0.0       // the quietest reading since acquisition
@@ -515,18 +359,6 @@ class AutoGain(val profile: Profile) {
         overshootCheck = false
         round = 0
         rounds = maxRounds
-        capTenth = Int.MAX_VALUE
-        overloadTenth = Int.MAX_VALUE
-        riseFrom = Int.MIN_VALUE
-        capRecheckMs = CAP_RECHECK_MS
-        capDownOnly = false
-        wholeQuietAtCeiling = false
-        follows = false
-        probed = false
-        probing = false
-        probeFrom = Int.MIN_VALUE
-        capCheck = false
-        cappedSince = -1
         bandTenth = null
         forget(now)
         restart(now)
@@ -552,7 +384,6 @@ class AutoGain(val profile: Profile) {
         since = now
         measuring = false
         clipSum = 0.0; samples = 0.0; peak = -200.0
-        measureNarrowed = false
         levels.clear()
         partClip = 0.0; partPow = 0.0; partN = 0.0
         parts.clear()
@@ -622,63 +453,6 @@ class AutoGain(val profile: Profile) {
         return maxOf(hold, (MEMORY_MS * Math.pow(hold.toDouble() / MEMORY_MS, x)).toLong())
     }
 
-    /**
-     * The end of a wide measurement (an acquisition round or a re-measurement) at [current]: the
-     * cap from its loudest reading, a step under [current] if it clipped (its level is only a lower
-     * bound). Nothing if a reading of it passed the narrowed filter (it could not be opened).
-     */
-    private fun measuredWhole(sorted: List<Int>, current: Int) {
-        if (measureNarrowed || samples <= 0) return
-        val clippedNow = clipSum / samples > profile.clipDown
-        val cap = if (clippedNow) {
-            val i = sorted.indexOf(nearest(sorted, current))
-            if (i > 0) sorted[i - 1] else current - 1
-        } else current + Math.floor((profile.highDbfs - peak) * 10).toInt()
-        capTenth = if (capDownOnly) minOf(capTenth, cap) else cap
-        // quiet even at the ceiling: its loudest reading there would stay [QUIET_AT_CEILING_DB] under
-        // the window (no strong station anywhere in the sampled band), and it is not the floor
-        wholeQuietAtCeiling = profile.ceilTenth != Int.MAX_VALUE && !clippedNow && !atFloor(peak) &&
-            peak + (profile.ceilTenth - current) / 10.0 < profile.lowDbfs - QUIET_AT_CEILING_DB
-    }
-
-    /**
-     * A reading of the re-measurement of the whole band: after [Profile.acquireMs] the new cap,
-     * and down to it if the gain lies above. Readings still behind the narrowed filter wait (the
-     * filter is being opened), at most [WIDE_WAIT_MS], then the check is given up.
-     */
-    private fun capCheckStep(clip: Double, rms: Double, n: Double, now: Long, sorted: List<Int>, current: Int): Int? {
-        if (narrowed) {
-            if (now - capCheckedAt >= WIDE_WAIT_MS) capCheck = false
-            restart(now)
-            return null
-        }
-        clipSum += clip * n
-        samples += n
-        peak = maxOf(peak, rms)
-        if (now - firstAt < profile.acquireMs) return null
-        val before = capTenth
-        measuredWhole(sorted, current)
-        // a re-measurement that did not raise the cap: the next one waits twice as long
-        if (!capDownOnly) capRecheckMs = if (capTenth > before) CAP_RECHECK_MS else minOf(CAP_RECHECK_MAX_MS, capRecheckMs * 2)
-        capCheck = false
-        capDownOnly = false
-        restart(now)
-        val cap = floorStepOrMin(sorted, capTenth)
-        return if (narrowed && current > cap) cap else null
-    }
-
-    /**
-     * The highest gain allowed now: the remembered signals' step, the step under an overload a
-     * rise showed ([overloadTenth]), the profile's hard ceiling unless the whole band measured
-     * quiet there, and behind a narrowed filter the wide-band cap.
-     */
-    private fun ceiling(sorted: List<Int>): Int {
-        var c = minOf(limit(sorted), overloadTenth)
-        if (!wholeQuietAtCeiling) c = minOf(c, floorStepOrMin(sorted, profile.ceilTenth))
-        if (narrowed) c = minOf(c, floorStepOrMin(sorted, capTenth))
-        return c
-    }
-
     /** The step the remembered signals limit the gain to (the lowest step for one that fits nowhere), [Int.MAX_VALUE] if none. */
     private fun limit(sorted: List<Int>): Int = memoryTenth.let { if (it == Int.MAX_VALUE) it else floorStep(sorted, it) }
 
@@ -712,13 +486,10 @@ class AutoGain(val profile: Profile) {
 
     /**
      * One reading of the engine ([clipped share, RMS dBFS, samples]) at [now], with the tuner at
-     * [current] (one of [gains]): the gain to set now, or null to stay. [narrowed]: the reading
-     * passed a tuner filter narrower than what the front end sees (the whole band is wider); the
-     * wide-band cap applies then, and the reading tells nothing about the whole band.
+     * [current] (one of [gains]): the gain to set now, or null to stay.
      */
-    fun step(level: DoubleArray, now: Long, gains: List<Int>, current: Int, narrowed: Boolean = false): Int? {
+    fun step(level: DoubleArray, now: Long, gains: List<Int>, current: Int): Int? {
         if (gains.isEmpty() || level.size < 3 || level[2] <= 0) return null
-        this.narrowed = narrowed
         if (!measuring) {  // may still hold samples from before the change
             measuring = true
             firstAt = now
@@ -733,12 +504,7 @@ class AutoGain(val profile: Profile) {
         val clip = level[0]
         val rms = level[1]
         val n = level[2]
-        if (narrowed) measureNarrowed = true
-        if (capCheck) return capCheckStep(clip, rms, n, now, sorted, current)
-        // the whole band's readings (the acquisition's, with the filter opened) say nothing about
-        // what passes the narrowed filter: the hold starts again with the first narrowed one
-        if (narrowed && recent.any { !it.narrowed }) recent.removeAll { !it.narrowed }
-        recent.addLast(Reading(now, current, rms, clip > p.clipUpMax, narrowed))
+        recent.addLast(Reading(now, current, rms, clip > p.clipUpMax))
         floorDbfs = minOf(floorDbfs, rms)
         while (now - recent.first().t >= p.holdMs) recent.removeFirst()
         // a reading at most RENEW_DB weaker than a kept transmission: that traffic goes on
@@ -754,54 +520,17 @@ class AutoGain(val profile: Profile) {
         }
         if (acquiring) {
             if (now - firstAt < p.acquireMs) return null
-            if (!downOnly && !upOnly) measuredWhole(sorted, current)
             var g = acquireStep(p, clipSum / samples, level(), peak, sorted, current)
             if (downOnly) g = minOf(g, current)
             if (upOnly) {
-                val free = maxOf(current, minOf(g, ceiling(sorted)))
+                val free = maxOf(current, minOf(g, limit(sorted)))
                 g = maxOf(current, minOf(free, floorStepOrMin(sorted, upTo)))
                 // held under what it measured by traffic of the hold: once more when that has left the hold
                 if (g < free && corrections < CORRECTION_TRIES) { correctionDue = true; correctionAt = now + p.holdMs }
             }
-            val lvlNow = level()
-            // how the level answered the last round's jump up
-            val answer = if (probeFrom != Int.MIN_VALUE && current > probeFrom) response(probeFrom, probeLevel, current, lvlNow) else null
-            if (answer == 0) follows = true
-            // overload only from steady measurements: a transmission that starts during the
-            // round lifts the level as well, but within the round, not with the gain
-            if (answer == 1 && probeSteady && windowSteady()) {
-                // far more than the jump: the front end is overloaded (intermodulation). Under where
-                // it started, and no way up over that until the next acquisition
-                overloadTenth = stepUnder(sorted, probeFrom)
-                g = overloadTenth
-                round = rounds
-                probing = false
-            } else if (!follows && atFloor(lvlNow)) {
-                // until then a level near the ADC's floor (a narrow input: the noise under what 8
-                // bits resolve) says nothing about how much gain helps, and the top step only brings
-                // the front end nearer to overload: up to the profile's start plus
-                // [FLOOR_RISE_TENTH], beyond that one probe of as much (not in the last round: it
-                // must be measured), taken back if it lifts nothing
-                val bound = floorStep(sorted, floorTenth)
-                if (probing) {
-                    g = probeFrom
-                    round = rounds
-                } else if (g > current) {
-                    g = if (current < bound) minOf(g, bound)
-                    else if (!probed && round + 1 < rounds) { probed = true; probing = true; minOf(g, floorStep(sorted, current + FLOOR_RISE_TENTH)) }
-                    else current
-                }
-            }
-            if (g <= current) probing = false
-            if (g > current) g = maxOf(current, minOf(g, ceiling(sorted)))
-            probeFrom = if (g > current) current else Int.MIN_VALUE
-            probeLevel = lvlNow
-            probeSteady = windowSteady()
             round++
             if (g == current || round >= rounds) {
                 acquiring = false
-                // a last jump up is judged by the first window after it
-                if (g > current) { riseFrom = current; riseQuiet = lvlNow; riseSteady = windowSteady() }
                 if (!downOnly && !upOnly) correctionDue = true
                 bandTenth = if (downOnly) minOf(band, g) else if (upOnly) maxOf(band, g) else g
                 downOnly = false
@@ -812,7 +541,7 @@ class AutoGain(val profile: Profile) {
         }
 
         sight(clip, rms, current, sorted, now)
-        val limit = ceiling(sorted)
+        val limit = limit(sorted)
         if (overshootCheck) {
             // after a blind step: the first reading of the same transmission that does not clip
             // measures it; if it fits higher, go there once (never above the band's own gain)
@@ -860,24 +589,6 @@ class AutoGain(val profile: Profile) {
         loudWindows = if (level() > p.highDbfs) loudWindows + 1 else 0
         val lvl = if (loudWindows >= LOUD_WINDOWS) level() else minOf(level(), p.highDbfs)
         if (loudWindows >= LOUD_WINDOWS) loudWindows = 0
-        // the first window after a rise: did the level follow, or rise far more (overload)?
-        val quietNow = windowQuiet()
-        if (riseFrom != Int.MIN_VALUE) {
-            val from = riseFrom
-            riseFrom = Int.MIN_VALUE
-            // judged only on a band without strong traffic (no remembered transmission, nothing loud
-            // for a hold) and steady in both windows: a station that starts right after the rise
-            // lifts the level as well, but within the window, not with the gain
-            val steady = riseSteady && windowSteady()
-            val answer = if (current > from && steady && memory.isEmpty() && now - lastLoud >= p.holdMs) response(from, riseQuiet, current, quietNow) else null
-            if (answer == 0) follows = true
-            if (answer == 1) {
-                // far more than the step: the front end is overloaded; under where the rise started
-                overloadTenth = stepUnder(sorted, from)
-                restart(now)
-                return overloadTenth.takeIf { it != current }
-            }
-        }
         // the hold is over for a step up when no reading of it clipped or would lie over the window
         // one step higher; traffic inside the window does not count against it
         val reach = reach()
@@ -902,21 +613,8 @@ class AutoGain(val profile: Profile) {
         }
         // beyond the band's own gain the band itself (its quieter readings, not the traffic) must
         // also stay under the window's lower edge one step up
-        val quiet = held && (quietDbfs(next)?.let { it < p.lowDbfs } ?: true) &&
-            (next <= floorTenth || !atFloor(quietDbfs(current) ?: lvl))
+        val quiet = held && (quietDbfs(next)?.let { it < p.lowDbfs } ?: true)
         val g = decide(p, clipped, lvl, sorted, current, quiet = quiet, limit = limit, band = band, reach = reach)
-        if (narrowed && g >= current && decide(p, clipped, lvl, sorted, current, quiet = quiet, limit = limit(sorted), band = band, reach = reach) > g) {
-            // held under the wide-band cap only: the whole band is measured again when that lasts a
-            // hold, at most every [CAP_RECHECK_MS] (the cap goes stale when a neighbour goes off)
-            if (cappedSince < 0) cappedSince = now
-            if (now - cappedSince >= p.holdMs && now - capCheckedAt >= capRecheckMs) {
-                cappedSince = -1
-                capCheck = true
-                capCheckedAt = now
-                restart(now)
-                return null
-            }
-        } else cappedSince = -1
         // the band's own gain moves with what the band asks for, not with a strong signal: down
         // only when the band stayed over the window for a whole hold, between the overs too
         if (g < current && clipped <= p.clipDown && lvl > p.highDbfs) {
@@ -927,19 +625,8 @@ class AutoGain(val profile: Profile) {
         }
         if (g > band) bandTenth = g
         if (g < current && clipped > p.clipDown) remember(g, now, sorted)  // it clipped here
-        if (g > current) { riseFrom = current; riseQuiet = quietNow; riseSteady = windowSteady() }
         restart(now)
         return g.takeIf { it != current }
-    }
-
-    /** The window's readings lie within [NEAR_FLOOR_DB] of each other: nothing started or ended in it. */
-    private fun windowSteady(): Boolean = levels.isNotEmpty() && levels.max() - levels.min() <= NEAR_FLOOR_DB
-
-    /** The window's quieter readings (the quietest quarter): the band between the traffic. */
-    private fun windowQuiet(): Double {
-        if (levels.isEmpty()) return -200.0
-        val v = levels.sorted()
-        return v[((v.size - 1) * QUIET_SHARE).toInt()]
     }
 
     /**

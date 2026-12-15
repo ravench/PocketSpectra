@@ -35,6 +35,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Flight
+import androidx.compose.material.icons.filled.Usb
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Settings
@@ -88,17 +91,23 @@ import app.pocketspectra.ui.TextMain
 import app.pocketspectra.ui.Warn
 
 /** One main area: title, icon and the functions that count as "running in this tab" (for the dot). */
-private data class Tab(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val fns: Set<Function>)
+private data class Tab(val key: String, val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val fns: Set<Function>)
 
-private val TABS get() = listOf(
-    Tab(tr("Analog"), Icons.Default.Tune, setOf(Function.RADIO)),
-    Tab(tr("Digital"), Icons.Default.Sms, setOf(Function.ISM, Function.DIGIVOICE, Function.PAGER, Function.SSTV, Function.FAX, Function.RTTY, Function.WXSAT, Function.LRPT, Function.AIS, Function.ACARS, Function.APRS, Function.SONDE, Function.VDL2, Function.FT8, Function.DCF77, Function.TETRA, Function.TETRAPOL, Function.P25)),
-    Tab("DAB+", Icons.Default.Radio, setOf(Function.DAB)),
-    Tab("ADS-B", Icons.Default.Flight, setOf(Function.ADSB)),
-    Tab(tr("Extras"), Icons.Default.Build, emptySet()),
-)
-/** Index of the Extras tab, which works without a stick. */
-private const val TAB_EXTRAS = 4
+/** Analog, Digital, the favourite decoders (Prefs.digitalFavorites), Extras. */
+private fun tabs(favorites: List<String>): List<Tab> = buildList {
+    add(Tab(TAB_ANALOG, tr("Analog"), Icons.Default.Tune, setOf(Function.RADIO)))
+    add(Tab(TAB_DIGITAL, tr("Digital"), Icons.Default.Sms, app.pocketspectra.ui.DIGITAL_MODES.flatMap { it.fns }.toSet()))
+    favorites.forEach { id ->
+        app.pocketspectra.ui.digitalMode(id)?.let { add(Tab(TAB_FAV + id, it.title, it.icon, it.fns)) }
+        app.pocketspectra.ui.bandFavorite(id)?.let { add(Tab(TAB_FAV + id, it.name, Icons.Default.GraphicEq, emptySet())) }
+    }
+    add(Tab(TAB_EXTRAS, tr("Extras"), Icons.Default.Build, emptySet()))
+}
+private const val TAB_ANALOG = "analog"
+private const val TAB_DIGITAL = "digital"
+private const val TAB_FAV = "fav:"
+/** The Extras tab, which works without a stick. */
+private const val TAB_EXTRAS = "extras"
 
 /** Screen classes: the layout adapts to the window, from a small phone up to a tablet in landscape. */
 internal enum class Layout { PHONE, PHONE_LANDSCAPE, TABLET }
@@ -110,13 +119,33 @@ internal enum class Layout { PHONE, PHONE_LANDSCAPE, TABLET }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun App() {
-    var tab by rememberSaveable { mutableIntStateOf(Radio.prefs.lastTab.coerceIn(0, TABS.lastIndex)) }
+    // the stored decoder, favourites and developer mode load once, before the first read: the first
+    // frame already has the favourite tabs (a stored favourite tab opens directly, not Digital first)
+    val favorites by remember {
+        app.pocketspectra.ui.DigitalNav.load(Radio.function.value)
+        app.pocketspectra.ui.DevPanelState.load()
+        app.pocketspectra.ui.DigitalNav.favorites
+    }.collectAsState()
+    var tabKey by rememberSaveable { mutableStateOf(Radio.prefs.mainView) }
+    val tabs = tabs(favorites)
+    // a favourite taken out of the navigation: back to Digital
+    val tab = tabs.firstOrNull { it.key == tabKey }?.key ?: if (tabKey.startsWith(TAB_FAV)) TAB_DIGITAL else TAB_ANALOG
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var intro by rememberSaveable { mutableStateOf(!Radio.prefs.onboardingDone) }
     var lastExit by remember { mutableStateOf(Diagnostics.unseenAbnormalExit()) }
     val device by Radio.device.collectAsState()
     val fn by Radio.function.collectAsState()
-    val selectTab: (Int) -> Unit = { tab = it; Radio.prefs.lastTab = it }
+    val selectTab: (String) -> Unit = {
+        val again = it == tabKey
+        tabKey = it; Radio.prefs.mainView = it
+        // an analog band as favourite: the radio on that band, but only when nothing else is
+        // receiving (a decoder or a satellite pass is not ended by a look at the tab) and not on a
+        // second tap (that would throw away the tuning inside the band)
+        val running = Radio.function.value
+        if (!again && (running == app.pocketspectra.sdr.Function.IDLE || running == app.pocketspectra.sdr.Function.RADIO)) {
+            app.pocketspectra.ui.bandFavorite(it.removePrefix(TAB_FAV))?.let { p -> Radio.applyPreset(p.freq, p.demod, p.step, p.bandwidth) }
+        }
+    }
 
     val cfg = androidx.compose.ui.platform.LocalConfiguration.current
     val layout = when {
@@ -135,13 +164,13 @@ internal fun App() {
                 TopAppBar(
                     title = { AppTitle() },
                     actions = {
-                        DeviceChip(device, compact = snr != null && device is DeviceState.Connected)
+                        DeviceChip(device)
                         IconButton(onClick = { showSettings = true }) { Icon(Icons.Default.Settings, tr("Einstellungen")) }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Bg),
                 )
             },
-            bottomBar = { BottomBar(tab, fn, selectTab) },
+            bottomBar = { BottomBar(tabs, tab, fn, selectTab) },
         ) { pad ->
             Column(Modifier.fillMaxSize().padding(pad)) {
                 AppContent(tab, wide, lastExit, introOpen = intro, onTab = selectTab, onSettings = { showSettings = true }) { lastExit = null }
@@ -157,10 +186,10 @@ internal fun App() {
                     },
                 ) {
                     Spacer(Modifier.weight(1f))
-                    TABS.forEachIndexed { i, t ->
+                    tabs.forEach { t ->
                         androidx.compose.material3.NavigationRailItem(
-                            selected = tab == i,
-                            onClick = { selectTab(i) },
+                            selected = tab == t.key,
+                            onClick = { selectTab(t.key) },
                             icon = { TabIcon(t, fn) },
                             label = { Text(t.title, maxLines = 1, fontSize = 12.sp) },
                         )
@@ -168,7 +197,7 @@ internal fun App() {
                     Spacer(Modifier.weight(1f))
                 }
             } else {
-                CompactRail(tab, fn, device is DeviceState.Connected, onSettings = { showSettings = true }, onSelect = selectTab)
+                CompactRail(tabs, tab, fn, device is DeviceState.Connected, onSettings = { showSettings = true }, onSelect = selectTab)
             }
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 if (labels) {
@@ -193,13 +222,22 @@ internal fun App() {
 @Composable
 private fun AppTitle() {
     val snr by Radio.snr.collectAsState()
+    // fixed layout: the name always the same size, the SNR always in its place ("–" without a
+    // value), so nothing in the bar moves when a function starts, stops or the stick reconnects
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            "Pocket Spectra", fontWeight = FontWeight.Bold, maxLines = 1,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
+        // shrinks rather than being cut where a theme's font is wider (Terminal)
+        app.pocketspectra.ui.FitText(
+            "Pocket Spectra", Modifier.weight(1f, fill = false),
+            maxSize = app.pocketspectra.ui.Type.Large, minSize = 12.sp, fontWeight = FontWeight.Bold,
         )
-        snr?.let { app.pocketspectra.ui.SnrBadge(it, Modifier.padding(start = 8.dp)) }
+        Box(Modifier.padding(start = 8.dp).widthIn(min = 92.dp)) {
+            val v = snr
+            if (v != null) app.pocketspectra.ui.SnrBadge(v)
+            else Text(
+                "SNR –", color = app.pocketspectra.ui.TextDim, fontSize = app.pocketspectra.ui.Type.Caption, fontWeight = FontWeight.Bold,
+                maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            )
+        }
     }
 }
 
@@ -214,7 +252,7 @@ private fun TabIcon(t: Tab, fn: Function) {
 
 /** Narrow side bar for phones held sideways: six tabs must fit into ~360 dp of height. */
 @Composable
-private fun CompactRail(tab: Int, fn: Function, connected: Boolean, onSettings: () -> Unit, onSelect: (Int) -> Unit) {
+private fun CompactRail(tabs: List<Tab>, tab: String, fn: Function, connected: Boolean, onSettings: () -> Unit, onSelect: (String) -> Unit) {
     Surface(color = Surface1, modifier = Modifier.fillMaxHeight()) {
         Column(
             Modifier.width(64.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 4.dp),
@@ -229,12 +267,12 @@ private fun CompactRail(tab: Int, fn: Function, connected: Boolean, onSettings: 
                 )
             }
             Radio.snr.collectAsState().value?.let { app.pocketspectra.ui.SnrBadgeCompact(it) }
-            TABS.forEachIndexed { i, t ->
-                val sel = tab == i
+            tabs.forEach { t ->
+                val sel = tab == t.key
                 Box(
                     Modifier.size(width = 52.dp, height = 44.dp).clip(RoundedCornerShape(14.dp))
                         .background(if (sel) AccentDim else Color.Transparent)
-                        .clickable(role = androidx.compose.ui.semantics.Role.Tab) { onSelect(i) },
+                        .clickable(role = androidx.compose.ui.semantics.Role.Tab) { onSelect(t.key) },
                     contentAlignment = Alignment.Center,
                 ) {
                     CompositionLocalProvider(LocalContentColor provides if (sel) TextMain else TextDim) { TabIcon(t, fn) }
@@ -250,21 +288,21 @@ private fun CompactRail(tab: Int, fn: Function, connected: Boolean, onSettings: 
  * which squeezed the icons and pushed labels off-centre.
  */
 @Composable
-private fun BottomBar(tab: Int, fn: Function, onSelect: (Int) -> Unit) {
+private fun BottomBar(tabs: List<Tab>, tab: String, fn: Function, onSelect: (String) -> Unit) {
     Surface(color = Surface1) {
         Row(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(68.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TABS.forEachIndexed { i, t ->
-                val sel = tab == i
+            tabs.forEach { t ->
+                val sel = tab == t.key
                 Column(
                     Modifier.weight(1f).fillMaxHeight()
                         .clickable(
                             interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                             indication = androidx.compose.material3.ripple(bounded = false, radius = 32.dp),
                             role = androidx.compose.ui.semantics.Role.Tab,
-                        ) { onSelect(i) },
+                        ) { onSelect(t.key) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
@@ -290,7 +328,7 @@ private fun BottomBar(tab: Int, fn: Function, onSelect: (Int) -> Unit) {
 
 /** Content of the selected tab with the crash hint and the stick connection hint on top. */
 @Composable
-private fun androidx.compose.foundation.layout.ColumnScope.AppContent(tab: Int, wide: Boolean, lastExit: String?, introOpen: Boolean, onTab: (Int) -> Unit, onSettings: () -> Unit, onExitSeen: () -> Unit) {
+private fun androidx.compose.foundation.layout.ColumnScope.AppContent(tab: String, wide: Boolean, lastExit: String?, introOpen: Boolean, onTab: (String) -> Unit, onSettings: () -> Unit, onExitSeen: () -> Unit) {
     val device by Radio.device.collectAsState()
     // the hints stacked above the screen take at most 40 % of the window height and scroll:
     // in a short window (phone landscape, car display) the screen below keeps its room
@@ -316,7 +354,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.AppContent(tab: Int, 
         if (tab != TAB_EXTRAS) when (val d = device) {
             is DeviceState.Connected -> {}
             DeviceState.NoDevice -> if (source.network) DeviceHint(
-                if (source.host.isBlank()) tr("Netzwerk-Stick gewählt: Trage in den Einstellungen die Adresse des rtl_tcp-Servers ein.")
+                if (source.host.isBlank()) tr("Netzwerk-Stick: rtl_tcp-Adresse in den Einstellungen eintragen.")
                 else tr("Nicht mit dem rtl_tcp-Server {0} verbunden.", source.address),
                 if (source.host.isBlank()) tr("Einstellungen") else tr("Verbinden"),
             ) { if (source.host.isBlank()) onSettings() else Radio.connect() }
@@ -328,7 +366,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.AppContent(tab: Int, 
                 tr("Bitte erlaube den Zugriff auf den USB-Stick im Systemdialog."),
                 tr("Zugriff anfragen"),
             ) { Radio.connect() }
-            is DeviceState.Error -> DeviceHint(d.message, tr("Erneut verbinden")) { Radio.connect() }
+            is DeviceState.Error -> DeviceHint(d.message, tr("Neu verbinden")) { Radio.connect() }
             is DeviceState.Reconnecting -> DeviceHint(
                 tr("{0} – verbinde automatisch neu", d.reason) + (if (d.attempt > 0) tr(" (Versuch {0})", d.attempt) else "") + " …",
                 tr("Abbrechen"),
@@ -346,7 +384,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.AppContent(tab: Int, 
             DeviceHint(
                 String.format(
                     app.pocketspectra.i18n.I18n.locale,
-                    tr("WLAN zu langsam: %.0f von %.0f Mbit/s kommen an, Ton und Daten setzen aus. Näher an den Router gehen oder den Server per Kabel anschließen."),
+                    tr("WLAN zu langsam: %.0f von %.0f Mbit/s. Näher an den Router oder Server per Kabel."),
                     it.mbit, it.neededMbit,
                 ),
                 tr("Einstellungen"),
@@ -354,15 +392,19 @@ private fun androidx.compose.foundation.layout.ColumnScope.AppContent(tab: Int, 
         }
     }
     // maps and the spectrum use the full width; text screens stay readable on tablets
-    val fullWidth = tab == 3 || (tab == 0 && wide)
+    val digital by app.pocketspectra.ui.DigitalNav.mode.collectAsState()
+    val shownDigital = if (tab.startsWith(TAB_FAV) && !tab.startsWith(TAB_FAV + "band:")) tab.removePrefix(TAB_FAV) else if (tab == TAB_DIGITAL) digital else null
+    val bandTabs = if (tab.startsWith(TAB_FAV + "band:")) setOf(tab) else emptySet()
+    val fullWidth = shownDigital == "ADSB" || shownDigital == "APRS" || ((tab == TAB_ANALOG || tab in bandTabs) && wide)
+    // developer mode: the receiver's technical values, on every screen but the extras
+    if (tab != TAB_EXTRAS) app.pocketspectra.ui.DevPanel()
     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Box(if (fullWidth) Modifier.fillMaxSize() else Modifier.fillMaxHeight().widthIn(max = 760.dp).fillMaxWidth()) {
             when (tab) {
-                0 -> if (wide) app.pocketspectra.ui.RadioProScreen() else app.pocketspectra.ui.RadioScreen()
-                1 -> DigitalScreen()
-                2 -> DabScreen()
-                3 -> AdsbScreen()
-                else -> app.pocketspectra.ui.ExtrasScreen(onOpenRadio = { onTab(0) })
+                TAB_ANALOG, in bandTabs -> if (wide) app.pocketspectra.ui.RadioProScreen() else app.pocketspectra.ui.RadioScreen()
+                TAB_DIGITAL -> DigitalScreen()
+                TAB_EXTRAS -> app.pocketspectra.ui.ExtrasScreen(onOpenRadio = { onTab(TAB_ANALOG) })
+                else -> DigitalScreen(fixedId = tab.removePrefix(TAB_FAV))
             }
         }
     }
@@ -370,27 +412,23 @@ private fun androidx.compose.foundation.layout.ColumnScope.AppContent(tab: Int, 
 
 /** Small status chip in the top bar: stick connected / searching / error. */
 @Composable
-private fun DeviceChip(d: DeviceState, compact: Boolean = false) {
+private fun DeviceChip(d: DeviceState) {
     val (text, color) = when (d) {
         is DeviceState.Connected -> tr("Stick bereit") to Good
-        DeviceState.WaitingForPermission -> tr("Freigabe…") to Warn
-        is DeviceState.Reconnecting, is DeviceState.Connecting -> tr("Verbinde…") to Warn
+        DeviceState.WaitingForPermission -> tr("Freigabe …") to Warn
+        is DeviceState.Reconnecting, is DeviceState.Connecting -> tr("Verbinde …") to Warn
         else -> tr("Kein Stick") to Bad
     }
     val source by Radio.source.collectAsState()
     val noStick = d == DeviceState.NoDevice && !source.network
     var open by remember { mutableStateOf(false) }
     if (open && noStick) NoStickDialog { open = false }
-    Surface(
-        color = Surface1, shape = RoundedCornerShape(20.dp),
+    // one small icon of fixed size: USB or network, coloured by the state; the state in words for TalkBack
+    IconButton(
         onClick = { if (noStick) open = true else Radio.connect() },
-        modifier = Modifier.padding(start = 8.dp).semantics { contentDescription = text },
+        modifier = Modifier.semantics { contentDescription = text },
     ) {
-        Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(color))
-            // while a function receives, the SNR next to the name needs the room; the dot stays
-            if (!compact) Text(" $text", fontSize = 12.sp, color = TextDim)
-        }
+        Icon(if (source.network) Icons.Default.Wifi else Icons.Default.Usb, null, tint = color)
     }
 }
 
@@ -413,7 +451,7 @@ private fun NoStickDialog(onDismiss: () -> Unit) {
         title = { Text(tr("Kein Stick")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(tr("Kein RTL-SDR-Stick gefunden. Stecke den Stick an (am Handy über einen USB-OTG-Adapter)."), fontSize = 15.sp)
+                Text(tr("Kein Stick gefunden. Per USB-OTG-Adapter anstecken."), fontSize = 15.sp)
                 androidx.compose.material3.Button(onClick = { Radio.connect() }, modifier = Modifier.padding(top = 12.dp, bottom = 8.dp)) { Text(tr("Erneut suchen")) }
                 app.pocketspectra.ui.ServerSearch(Radio.prefs.netPort) { s -> Radio.setSource(true, s.host, s.port); onDismiss() }
             }

@@ -28,6 +28,7 @@ data class PagerMessage(
  */
 class PagerRunner(private val ctx: Context) {
     private val tool = ToolProcess(ctx, "multimon")
+    private val wide = mutableListOf<ToolProcess>()  // wideband: one multimon-ng per channel
     private val logFile = File(ctx.filesDir, "pager_log.jsonl")
     private val _messages = MutableStateFlow(loadLog())
     val messages: StateFlow<List<PagerMessage>> = _messages
@@ -52,21 +53,56 @@ class PagerRunner(private val ctx: Context) {
             return
         }
         _error.value = tool.start(
-            listOf(
-                "-q", "-t", "raw",
-                "-a", "POCSAG512", "-a", "POCSAG1200", "-a", "POCSAG2400", "-a", "FLEX",
-                "-e", "-u", "-C", pagerCharset(), fifo,
-            ),
-            onStdout = ::handleLine,
+            args(fifo),
+            onStdout = { handleLine(it) },
             onExit = { msg -> if (msg != null) _error.value = msg },
         )
         if (_error.value == null) Engine.setPcmTap(fifo)
     }
 
-    /** Ends multimon-ng. */
+    /**
+     * Wideband: decodes all [freqs] at once out of the one stick window (the engine's own NFM
+     * channels, pager_multi.h), each with its own multimon-ng. Messages carry their channel.
+     */
+    fun startWide(freqs: List<Long>) {
+        stop()
+        _error.value = null
+        val fifos = mutableListOf<String>()
+        for ((i, f) in freqs.withIndex()) {
+            val t = ToolProcess(ctx, "multimon")
+            val fifo = try {
+                t.makeFifo("pager$i.fifo")
+            } catch (e: Exception) {
+                _error.value = tr("FIFO konnte nicht angelegt werden: {0}", e.message)
+                stop()
+                return
+            }
+            val err = t.start(args(fifo), onStdout = { handleLine(it, f) }, onExit = { msg -> if (msg != null) _error.value = msg })
+            if (err != null) {
+                _error.value = err
+                stop()
+                return
+            }
+            wide += t
+            fifos += fifo
+        }
+        Engine.setPagerChannels(freqs.toLongArray(), fifos.toTypedArray())
+    }
+
+    /** POCSAG 512/1200/2400 and FLEX at once, reading [fifo]. */
+    private fun args(fifo: String) = listOf(
+        "-q", "-t", "raw",
+        "-a", "POCSAG512", "-a", "POCSAG1200", "-a", "POCSAG2400", "-a", "FLEX",
+        "-e", "-u", "-C", pagerCharset(), fifo,
+    )
+
+    /** Ends multimon-ng (all of them in wideband). */
     fun stop() {
         tool.stop()  // first: its end is then not taken for a crash
+        wide.forEach { it.stop() }
+        wide.clear()
         Engine.setPcmTap(null)
+        Engine.setPagerChannels(LongArray(0), emptyArray())
     }
 
     /** Deletes all messages including the local log. */
@@ -76,7 +112,7 @@ class PagerRunner(private val ctx: Context) {
     }
 
     /** Parses one output line of multimon-ng ("POCSAG1200: Address: ... Alpha: ..." or "FLEX|..."). */
-    private fun handleLine(raw: String) {
+    private fun handleLine(raw: String, freq: Long = this.freq) {
         val line = raw.trim()
         if (line.isEmpty()) return
         val msg = pocsag.find(line)?.let { m ->
@@ -96,7 +132,7 @@ class PagerRunner(private val ctx: Context) {
             )
         } else return
         _messages.update { (listOf(msg) + it).take(500) }
-        appendLog(msg)
+        synchronized(logFile) { appendLog(msg) }  // wideband: several multimon-ng threads
     }
 
     /** Removes the control character tags multimon-ng prints. */
@@ -129,6 +165,21 @@ class PagerRunner(private val ctx: Context) {
         }.reversed()
     }.getOrDefault(emptyList())
 }
+
+/** Paging channels of the known networks (the presets of the pager screen), for the wideband choice. */
+val PAGER_KNOWN_HZ = listOf(
+    439_987_500L, 465_970_000L, 466_075_000L, 466_230_000L, 169_650_000L,
+    147_400_000L, 147_375_000L, 147_325_000L, 147_300_000L, 169_700_000L,
+)
+
+/**
+ * Wideband pager: the channels decoded together with [hz]: the known ones (and [extra]) within
+ * 500 kHz of it, nearest first, at most 8. They all fit into the stick's band wherever the
+ * engine puts its centre (offset up to 300 kHz from [hz]).
+ */
+fun pagerWideChannels(hz: Long, extra: List<Long> = emptyList()): List<Long> =
+    (listOf(hz) + PAGER_KNOWN_HZ + extra).distinct().filter { kotlin.math.abs(it - hz) <= 500_000 }
+        .sortedBy { kotlin.math.abs(it - hz) }.take(8).sorted()
 
 /**
  * Character set of the 7-bit pager texts in multimon-ng: networks map [\]{|}~ to their national

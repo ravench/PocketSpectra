@@ -1,0 +1,2 @@
+• Gain "Automatic" again uses the stick's own control for FM, DAB+, digital voice, TETRA/Tetrapol/P25, weather satellites and sondes (as up to 1.15). DMR, RDS and the DAB+ search receive again.
+• New: "Who regulates" lets you fix "Stick" or "App".

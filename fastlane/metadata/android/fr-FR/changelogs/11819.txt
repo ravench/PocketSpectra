@@ -1,0 +1,2 @@
+• Nouveau : affichage de canal MPT1327 (Numérique) : canal de contrôle, identité du système et nombre de messages par type, sans contenu.
+• Corrections : glisser le spectre numérique en FT8/SSTV, noms en double dans la sélection rapide, recherche TETRA en fin de bande.

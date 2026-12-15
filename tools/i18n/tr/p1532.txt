@@ -1,0 +1,66 @@
+#1532
+en Stick AGC
+es AGC del stick
+fr CAG de la clé
+pt AGC do stick
+zh 接收器 AGC
+#1533
+en Function
+es Función
+fr Fonction
+pt Função
+zh 功能
+#1534
+en Stick centre
+es Centro del stick
+fr Centre de la clé
+pt Centro do stick
+zh 接收器中心
+#1535
+en Sample rate
+es Frecuencia de muestreo
+fr Taux d'échantillonnage
+pt Taxa de amostragem
+zh 采样率
+#1536
+en Tuner filter
+es Filtro del sintonizador
+fr Filtre du tuner
+pt Filtro do sintonizador
+zh 调谐器滤波器
+#1537
+en full
+es completo
+fr complet
+pt completo
+zh 全宽
+#1538
+en Overruns
+es Desbordamientos
+fr Débordements
+pt Estouros
+zh 溢出
+#1539
+en Network
+es Red
+fr Réseau
+pt Rede
+zh 网络
+#1540
+en Battery
+es Batería
+fr Batterie
+pt Bateria
+zh 电池
+#1541
+en Developer mode
+es Modo desarrollador
+fr Mode développeur
+pt Modo desenvolvedor
+zh 开发者模式
+#1542
+en Shows frequency, sample rate, filter, gain, level and more at the top.
+es Muestra arriba frecuencia, muestreo, filtro, ganancia, nivel y más.
+fr Affiche en haut fréquence, échantillonnage, filtre, gain, niveau et plus.
+pt Mostra em cima frequência, amostragem, filtro, ganho, nível e mais.
+zh 在顶部显示频率、采样率、滤波器、增益、电平等。

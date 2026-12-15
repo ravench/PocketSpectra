@@ -1,0 +1,60 @@
+#1495
+en Gain auto (stick)
+es Ganancia auto (stick)
+fr Gain auto (clé)
+pt Ganho auto (stick)
+zh 增益自动（接收器）
+#1496
+en Gain control
+es Control de ganancia
+fr Contrôle du gain
+pt Controle de ganho
+zh 增益控制
+#1497
+en Per function
+es Según la función
+fr Selon la fonction
+pt Por função
+zh 按功能
+#1498
+en Stick
+es Stick
+fr Clé
+pt Stick
+zh 接收器
+#1499
+en App
+es App
+fr Appli
+pt App
+zh 应用
+#1500
+en The right one per function: the stick for FM broadcast, DAB+, DMR/dPMR/M17, TETRA, Tetrapol, P25, radiosondes and weather satellites, the app for AM, short wave, voice traffic with pauses (NFM), data packets and ADS-B.
+es Lo adecuado para cada función: el stick en FM, DAB+, DMR/dPMR/M17, TETRA, Tetrapol, P25, radiosondas y satélites meteorológicos, la app en AM, onda corta, radio de voz con pausas (NFM), paquetes de datos y ADS-B.
+fr Le bon choix pour chaque fonction : la clé pour la FM, le DAB+, DMR/dPMR/M17, TETRA, Tetrapol, P25, les radiosondes et les satellites météo, l’appli pour l’AM, les ondes courtes, la phonie avec des pauses (NFM), les paquets de données et l’ADS-B.
+pt O adequado a cada função: o stick em FM, DAB+, DMR/dPMR/M17, TETRA, Tetrapol, P25, radiossondas e satélites meteorológicos, o app em AM, ondas curtas, rádio de voz com pausas (NFM), pacotes de dados e ADS-B.
+zh 按功能选择合适的方式：调频广播、DAB+、DMR/dPMR/M17、TETRA、Tetrapol、P25、探空仪和气象卫星由接收器调节，AM、短波、有间歇的语音通信（NFM）、数据包和 ADS-B 由应用调节。
+#1501
+en The tuner regulates its input stages itself, fast, as up to version 1.15.
+es El sintonizador regula sus etapas de entrada por sí mismo, rápido, como hasta la versión 1.15.
+fr Le tuner régule lui-même ses étages d’entrée, vite, comme jusqu’à la version 1.15.
+pt O sintonizador regula sozinho seus estágios de entrada, rápido, como até a versão 1.15.
+zh 调谐器自行快速调节其输入级，与 1.15 版之前相同。
+#1502
+en The app regulates slowly so that it neither follows the modulation of an AM station nor turns up in the pauses between overs.
+es La app regula despacio para no seguir la modulación de una emisora AM ni subir en las pausas entre transmisiones.
+fr L’appli régule lentement pour ne suivre ni la modulation d’un émetteur AM ni remonter pendant les pauses entre les passages.
+pt O app regula devagar para não seguir a modulação de uma emissora AM nem subir nas pausas entre transmissões.
+zh 应用缓慢调节，既不跟随 AM 电台的调制，也不会在通话间歇中调高。
+#1503
+en The stick regulates itself now (tuner AGC).
+es Ahora regula el propio stick (CAG del sintonizador).
+fr La clé régule elle-même en ce moment (CAG du tuner).
+pt Agora regula o próprio stick (CAG do sintonizador).
+zh 现在由接收器自行调节（调谐器 AGC）。
+#1504
+en This tuner has no regulation of its own: the app regulates.
+es Este sintonizador no tiene regulación propia: regula la app.
+fr Ce tuner n’a pas de régulation propre : l’appli régule.
+pt Este sintonizador não tem regulação própria: quem regula é o app.
+zh 此调谐器没有自身的调节功能：由应用调节。

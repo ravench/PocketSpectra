@@ -1,0 +1,2 @@
+• Setting “Who regulates” is now called “Gain control”.
+• Manual: list of gain profiles and focus text corrected.

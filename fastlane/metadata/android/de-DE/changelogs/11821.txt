@@ -1,0 +1,2 @@
+• Neu: Pegelskala in dB in allen Spektren.
+• Bedienung: Speicherkanäle mit Lesezeichen statt Stern (der Stern heißt nur noch „unten anzeigen“); Favoriten-Stern in Digital auch bei zugeklapptem Spektrum (z. B. ADS-B).

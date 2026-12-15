@@ -24,9 +24,9 @@ object I18n {
     val LANGUAGES = listOf(
         Language("en", "English", Locale.UK),
         Language("de", "Deutsch", Locale.GERMANY),
-        Language("es", "Español", Locale("es", "ES")),
+        Language("es", "Español", Locale.forLanguageTag("es-ES")),
         Language("fr", "Français", Locale.FRANCE),
-        Language("pt", "Português", Locale("pt", "BR")),
+        Language("pt", "Português", Locale.forLanguageTag("pt-BR")),
         Language("zh", "中文", Locale.SIMPLIFIED_CHINESE),
     )
     /** Language on the first start (the setup asks right away). */

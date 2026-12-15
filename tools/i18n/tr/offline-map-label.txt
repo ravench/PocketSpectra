@@ -1,0 +1,6 @@
+#1586
+en Offline base map
+es Mapa base sin conexión
+fr Fond de carte hors ligne
+pt Mapa base offline
+zh 离线底图

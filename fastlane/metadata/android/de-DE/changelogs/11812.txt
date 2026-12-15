@@ -1,0 +1,2 @@
+• Einstellung „Wer regelt“ heisst jetzt „Gain-Regelung“.
+• Anleitung: Liste der Gain-Profile und Fokus-Text korrigiert.

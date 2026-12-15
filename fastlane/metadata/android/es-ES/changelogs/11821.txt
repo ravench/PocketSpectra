@@ -1,0 +1,2 @@
+• Nuevo: escala de nivel en dB en todos los espectros.
+• Manejo: los canales de memoria usan un marcador en lugar de una estrella (la estrella solo significa «mostrar abajo»); estrella de favorito en Digital también con el espectro plegado (p. ej. ADS-B).

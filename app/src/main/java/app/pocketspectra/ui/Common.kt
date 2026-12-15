@@ -103,6 +103,8 @@ fun ListenSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
 /** Tappable frequency field inside a header. */
 @Composable
 fun FrequencyField(text: String, onClick: () -> Unit) {
+    // the digital frame above the decoder shows the frequency
+    if (LocalDigitalFrame.current) return
     Surface(onClick = onClick, color = Surface2, shape = RoundedCornerShape(Corner.M), modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(text, fontSize = Type.Display, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))

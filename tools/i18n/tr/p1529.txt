@@ -1,0 +1,18 @@
+#1529
+en Paging
+es Radiobúsqueda
+fr Radiomessagerie
+pt Radiochamada
+zh 寻呼
+#1530
+en Paging · incl. security services
+es Radiobúsqueda · entre otros, servicios de seguridad
+fr Radiomessagerie · entre autres services de sécurité
+pt Radiochamada · entre outros, serviços de segurança
+zh 寻呼 · 包括安保服务
+#1531
+en Paging · incl. TELEPAGE Security
+es Radiobúsqueda · entre otros, TELEPAGE Security
+fr Radiomessagerie · entre autres TELEPAGE Security
+pt Radiochamada · entre outros, TELEPAGE Security
+zh 寻呼 · 包括 TELEPAGE Security

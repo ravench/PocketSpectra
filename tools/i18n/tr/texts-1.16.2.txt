@@ -1,9 +1,3 @@
-#1356
-en Aircraft transponders (ADS-B tab)
-es Transpondedores de aviones (pestaña ADS-B)
-fr Transpondeurs d’avions (onglet ADS-B)
-pt Transponders de aviões (aba ADS-B)
-zh 飞机应答机（ADS-B 页）
 #1355
 en No RTL-SDR stick found. Plug the stick in (on a phone with a USB OTG adapter).
 es No se encontró ningún stick RTL-SDR. Conecta el stick (en el móvil, con un adaptador USB OTG).
@@ -52,12 +46,6 @@ es Decodificadores propios de la app: DSP de radio con RDS, ancho de banda FM au
 fr Décodeurs propres à l’application : DSP radio avec RDS, bande passante FM automatique, fondu stéréo, réduction du bruit, accord fin automatique et calibrage de la clé, AIS, ACARS, VDL2, analyse APRS, packet radio à 9600 Bd (G3RUH), radiosondes (RS41, DFM, M10, M20), DMR, dPMR, D-STAR, System Fusion, M17, les affichages réseau TETRA, Tetrapol et P25, NOAA APT, Morse, RTTY, fax météo, DCF77, connexion rtl_tcp et calculateur d’antenne. Les constantes et la structure des trames ont été vérifiées par rapport à dumpvdl2, dsd-fme, SDRTrunk, OP25, tetrapol-kit, MMDVM/MMDVMHost, ircDDBGateway, libm17 et aux décodeurs de sondes de rs1729 (seulement lus, aucun n’est inclus).
 pt Decodificadores próprios do app: DSP de rádio com RDS, largura de banda FM automática, transição estéreo, redução de ruído, sintonia fina automática e calibração do stick, AIS, ACARS, VDL2, análise APRS, packet radio a 9600 Bd (G3RUH), radiossondas (RS41, DFM, M10, M20), DMR, dPMR, D-STAR, System Fusion, M17, as exibições de rede TETRA, Tetrapol e P25, NOAA APT, Morse, RTTY, fax meteorológico, DCF77, conexão rtl_tcp e a calculadora de antenas. Constantes e estrutura de quadros foram conferidas com dumpvdl2, dsd-fme, SDRTrunk, OP25, tetrapol-kit, MMDVM/MMDVMHost, ircDDBGateway, libm17 e os decodificadores de sondas de rs1729 (apenas lidos, nenhum incluído).
 zh 应用自带解码器：带 RDS 的收音机 DSP、FM 自动带宽、立体声渐变、降噪、自动微调与接收器校准、AIS、ACARS、VDL2、APRS 解析、9600 Bd 分组无线电（G3RUH）、探空仪（RS41、DFM、M10、M20）、DMR、dPMR、D-STAR、System Fusion、M17、TETRA/Tetrapol/P25 网络显示、NOAA APT、莫尔斯、RTTY、气象传真、DCF77、rtl_tcp 连接以及天线计算器。常量和帧结构对照了 dumpvdl2、dsd-fme、SDRTrunk、OP25、tetrapol-kit、MMDVM/MMDVMHost、ircDDBGateway、libm17 以及 rs1729 的探空仪解码器（仅阅读，均未包含其代码）。
-#1364
-en The forecast needs your approximate location. “Locate” takes the last position the phone knows (approximate, works offline too; no new fix is taken), “Enter” lets you type coordinates.
-es La previsión necesita tu ubicación aproximada. «Determinar» toma la última posición que conoce el móvil (aproximada, también sin conexión; no se mide de nuevo), «Introducir» permite escribir coordenadas.
-fr La prévision a besoin de votre position approximative. « Déterminer » reprend la dernière position connue du téléphone (approximative, fonctionne aussi hors ligne ; aucune nouvelle mesure), « Saisir » permet d’entrer des coordonnées.
-pt A previsão precisa da sua localização aproximada. “Determinar” usa a última posição que o celular conhece (aproximada, funciona offline também; não é feita nova medição), “Digitar” permite inserir coordenadas.
-zh 预报需要你的大致位置。“定位”采用手机已知的最近一次位置（大致位置，离线也可用；不会重新定位），“输入”可手动填写坐标。
 #1371
 en Searching 400–406 MHz for a sonde; the search stops at the first one. Launches are mostly 30 to 45 minutes before 0 and 12 h UTC, at some stations also before 6 and 18 h.
 es Buscando una sonda en 400–406 MHz; la búsqueda se detiene en la primera. Los lanzamientos suelen ser de 30 a 45 minutos antes de las 0 y las 12 h UTC, en algunas estaciones también antes de las 6 y las 18 h.

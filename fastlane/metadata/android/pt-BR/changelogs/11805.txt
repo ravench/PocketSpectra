@@ -1,0 +1,3 @@
+• Embaixo só Analógico, Digital e Extras; DAB+ e ADS-B agora ficam em Digital.
+• Digital: em cima frequência e espectro para cada decodificador, embaixo a fileira de decodificadores.
+• Estrela ao lado da frequência: fixar um decodificador embaixo (no máximo 3).

@@ -1,0 +1,4 @@
+• Barre de titre fixe : nom, SNR et une petite icône de la clé, plus rien ne saute.
+• La poignée du spectre reste toujours accessible (ADS-B).
+• DAB+ : image de la station seulement si elle en envoie une ; le nom n’apparaît plus deux fois.
+• Pager : canaux F1–F5 (147,300–147,400 et 169,700 MHz).

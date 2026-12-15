@@ -1,0 +1,54 @@
+#1505
+en Own range
+es Rango propio
+fr Plage personnalisée
+pt Faixa própria
+zh 自定义范围
+#1506
+en Enter in MHz, e.g. 430.000.
+es Introducir en MHz, p. ej. 430,000.
+fr Saisir en MHz, p. ex. 430,000.
+pt Digitar em MHz, p. ex. 430,000.
+zh 以 MHz 输入，例如 430.000。
+#1507
+en Stick range: {0} to {1}.
+es Rango del stick: {0} a {1}.
+fr Plage de la clé : {0} à {1}.
+pt Faixa do stick: {0} a {1}.
+zh 接收器范围：{0} 至 {1}。
+#1508
+en End must be above the start.
+es El final debe estar por encima del inicio.
+fr La fin doit être au-dessus du début.
+pt O fim precisa ficar acima do início.
+zh 结束频率必须高于起始频率。
+#1509
+en Choose a channel spacing.
+es Elige una separación de canales.
+fr Choisissez un espacement des canaux.
+pt Escolha um espaçamento de canais.
+zh 请选择信道间隔。
+#1510
+en At most {0} channels: smaller range or wider spacing.
+es Como máximo {0} canales: rango menor o separación mayor.
+fr Au plus {0} canaux : plage plus petite ou espacement plus large.
+pt No máximo {0} canais: faixa menor ou espaçamento maior.
+zh 最多 {0} 个信道：缩小范围或加大间隔。
+#1511
+en {0} · {1} stick windows · pass without finds approx. {2} s
+es {0} · {1} ventanas del stick · pasada sin hallazgos aprox. {2} s
+fr {0} · {1} fenêtres de la clé · passage sans trouvaille env. {2} s
+pt {0} · {1} janelas do stick · passada sem achados aprox. {2} s
+zh {0} · {1} 个接收器窗口 · 无发现时一轮约 {2} 秒
+#1512
+en Spacing
+es Separación
+fr Espacement
+pt Espaçamento
+zh 间隔
+#1513
+en Busy channel: short check, a call as long as it lasts. The start sets the grid: put it on the first channel.
+es Canal ocupado: comprobación breve, una conversación lo que dure. El inicio fija la rejilla: ponerlo en el primer canal.
+fr Canal occupé : brève vérification, une conversation le temps qu’elle dure. Le début fixe la grille : le placer sur le premier canal.
+pt Canal ocupado: verificação breve, uma conversa o tempo que durar. O início define a grade: colocá-lo no primeiro canal.
+zh 占用信道：短暂检查，通话则持续多久就占多久。起始频率决定栅格：请设为第一个信道。

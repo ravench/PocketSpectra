@@ -1,15 +1,3 @@
-#130
-en 69 channels, handheld radios
-es 69 canales, radios portátiles
-fr 69 canaux, talkies-walkies
-pt 69 canais, rádios portáteis
-zh 69 个信道，对讲机
-#131
-en Weather sensors, remote controls (433 MHz tab)
-es Sensores meteorológicos, mandos a distancia (pestaña 433 MHz)
-fr Capteurs météo, télécommandes (onglet 433 MHz)
-pt Sensores meteorológicos, controles remotos (aba 433 MHz)
-zh 气象传感器、遥控器（433 MHz 页）
 #132
 en DAPNET paging
 es Radiobúsqueda DAPNET

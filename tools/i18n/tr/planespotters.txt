@@ -1,0 +1,20 @@
+#1589
+en Sends ICAO address and callsign to adsbdb.com (type, registration, route, photo); without a photo there, the ICAO address to planespotters.net
+es Envía la dirección ICAO y el indicativo a adsbdb.com (tipo, matrícula, ruta, foto); si allí no hay foto, la dirección ICAO a planespotters.net
+fr Envoie l’adresse OACI et l’indicatif à adsbdb.com (type, immatriculation, route, photo) ; sans photo là-bas, l’adresse OACI à planespotters.net
+pt Envia o endereço ICAO e o indicativo para adsbdb.com (tipo, matrícula, rota, foto); sem foto lá, o endereço ICAO para planespotters.net
+zh 将 ICAO 地址和呼号发送到 adsbdb.com（机型、注册号、航线、照片）；那里没有照片时，将 ICAO 地址发送到 planespotters.net
+
+#1590
+en Off: only what the aircraft transmit. On: ICAO address and callsign go to adsbdb.com for type, registration, route and photo; if adsbdb has no photo, the ICAO address goes to planespotters.net. Later: Radar → “Photos & details online”.
+es Apagado: solo lo que transmiten los aviones. Encendido: la dirección ICAO y el indicativo van a adsbdb.com para tipo, matrícula, ruta y foto; si adsbdb no tiene foto, la dirección ICAO va a planespotters.net. Más tarde: Radar → «Fotos y detalles en línea».
+fr Désactivé : seulement ce que les avions émettent. Activé : l’adresse OACI et l’indicatif vont à adsbdb.com pour le type, l’immatriculation, la route et la photo ; si adsbdb n’a pas de photo, l’adresse OACI va à planespotters.net. Plus tard : Radar → « Photos et détails en ligne ».
+pt Desligado: só o que as aeronaves transmitem. Ligado: o endereço ICAO e o indicativo vão para adsbdb.com para tipo, matrícula, rota e foto; se adsbdb não tiver foto, o endereço ICAO vai para planespotters.net. Depois: Radar → "Fotos e detalhes online".
+zh 关：只显示飞机发送的内容。开：ICAO 地址和呼号发送到 adsbdb.com 获取机型、注册号、航线和照片；adsbdb 没有照片时，ICAO 地址发送到 planespotters.net。之后：雷达 →“在线照片和详情”。
+
+#1591
+en Photo: {0} / planespotters.net
+es Foto: {0} / planespotters.net
+fr Photo : {0} / planespotters.net
+pt Foto: {0} / planespotters.net
+zh 照片：{0} / planespotters.net

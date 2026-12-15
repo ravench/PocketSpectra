@@ -46,12 +46,6 @@ es Inicia la recepción para ver texto.
 fr Lancez la réception pour voir du texte.
 pt Inicie a recepção para ver texto.
 zh 开始接收即可看到文本。
-#1088
-en Paused: reception goes on, the new text appears with “Continue”.
-es En pausa: la recepción sigue, el texto nuevo aparece con «Continuar».
-fr En pause : la réception continue, le nouveau texte apparaît avec « Continuer ».
-pt Em pausa: a recepção continua, o texto novo aparece com “Continuar”.
-zh 已暂停：接收继续进行，点“继续”后显示新文本。
 #1089
 en Baud
 es Baudios

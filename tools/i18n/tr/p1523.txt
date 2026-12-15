@@ -1,0 +1,24 @@
+#1523
+en fixed
+es fija
+fr fixe
+pt fixa
+zh 固定
+#1524
+en At most {0} favourites
+es Como máximo {0} favoritos
+fr Au plus {0} favoris
+pt No máximo {0} favoritos
+zh 最多 {0} 个收藏
+#1525
+en Remove favourite
+es Quitar favorito
+fr Retirer le favori
+pt Remover favorito
+zh 取消收藏
+#1526
+en Show as favourite below
+es Mostrar abajo como favorito
+fr Afficher en bas comme favori
+pt Mostrar embaixo como favorito
+zh 作为收藏显示在下方

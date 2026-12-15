@@ -22,8 +22,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
@@ -101,11 +102,13 @@ fun RadioProScreen() {
                 onTap = { Radio.tuneOrStart(it) },
                 onDrag = { Radio.tuneBy(it) },
             )
-            // top-left: what is tuned (readable over the spectrum)
+            // top-left: what is tuned (readable over the spectrum); on a phone held sideways the
+            // spectrum is too narrow for it and the buttons top right, so it goes below them
+            val narrowSpectrum = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 1000
             Surface(
                 color = Bg.copy(alpha = 0.72f),
                 shape = RoundedCornerShape(Corner.S),
-                modifier = Modifier.align(Alignment.TopStart).padding(start = 6.dp, top = 28.dp),
+                modifier = Modifier.align(Alignment.TopStart).padding(start = 6.dp, top = if (narrowSpectrum) 74.dp else 28.dp),
             ) {
                 Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -158,7 +161,7 @@ fun RadioProScreen() {
                         FilledTonalIconButton(onClick = { Radio.tuneBy(a.step.toLong()) }) { Icon(Icons.Default.ChevronRight, tr("Frequenz hoch")) }
                         IconButton(onClick = { if (stored != null) memSheet = true else saveDialog = true }) {
                             Icon(
-                                if (stored != null) Icons.Default.Star else Icons.Default.StarBorder,
+                                if (stored != null) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
                                 tr("Kanal speichern"),
                                 tint = if (stored != null) Warn else TextDim,
                             )
@@ -182,6 +185,17 @@ fun RadioProScreen() {
             }
             if (scan.running) ScanBar()
             PpmSuggestionCard()
+            val own = Radio.userPresets.collectAsState().value.filter { it.decoder == null }
+            Text(tr("Schnellwahl"), color = TextDim, fontSize = Type.Caption)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                (app.pocketspectra.data.BAND_PRESETS.filter { !it.hf || hfCapable() } + own).forEach { p ->
+                    FilterChip(
+                        selected = a.freq == p.freq && a.demod == p.demod,
+                        onClick = { Radio.applyPreset(p.freq, p.demod, p.step, p.bandwidth) },
+                        label = { Text(p.name, fontSize = Type.Caption, maxLines = 1, softWrap = false) },
+                    )
+                }
+            }
             Text(tr("Modulation"), color = TextDim, fontSize = Type.Caption)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Demod.entries.forEach { d ->

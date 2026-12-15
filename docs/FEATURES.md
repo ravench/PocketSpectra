@@ -2,7 +2,7 @@
 
 Pocket Spectra macht aus einem Android-Handy und einem RTL-SDR-Stick einen vollwertigen Funkempfänger. Empfang und Dekodierung laufen auf dem Handy und ohne Internet. Online geht die App nur für die Zugriffe, die unter *Einstellungen → Über* stehen: Kartenkacheln, solange eine Karte offen ist, Satelliten-Bahndaten beim Öffnen der Satellitenseite (höchstens alle 12 Stunden), Flugzeugfotos und -daten nur wenn eingeschaltet, Offline-Straßenkarten auf Wunsch, „Pulse online“ in der Signalanalyse nur auf Tipp (öffnet triq.org im Browser, die Pulsdaten stehen in der Adresse), der rtl_tcp-Server, den du einträgst oder in der Suche antippst (er kann auch außerhalb des eigenen Netzes stehen), Projektseiten unter „Lizenzen und Quellcode“ nur auf Tipp (im Browser) und – nur in der Testversion – die Update-Prüfung. Im eigenen lokalen Netz sucht die App einmal beim Start ohne Stick und auf Knopfdruck nach rtl_tcp-Servern.
 
-Auch für **Linux** (Debian, Ubuntu, Raspberry Pi) mit denselben Empfangsfunktionen; die Unterschiede stehen in [LINUX.md](LINUX.md)
+Auch für **Linux** (Debian, Ubuntu, Raspberry Pi) mit denselben Empfangsfunktionen; die Unterschiede stehen in [LINUX.md](LINUX.md); dort zusätzlich eine Kommandozeile und ein Headless-Betrieb ohne Fenster (Ergebnisse als Text oder JSON)
 
 Bedienung Schritt für Schritt: [BEDIENUNGSANLEITUNG.md](BEDIENUNGSANLEITUNG.md) · Technische Liste mit den zugehörigen Tests: [FUNKTIONSLISTE.md](FUNKTIONSLISTE.md)
 
@@ -12,13 +12,13 @@ Bedienung Schritt für Schritt: [BEDIENUNGSANLEITUNG.md](BEDIENUNGSANLEITUNG.md)
 
 ## Empfänger
 
-- **RTL-SDR-Stick am USB** (über OTG-Adapter): Erlaubnis einmal erteilen, danach verbindet die App selbst, auch nach kurzem Wackelkontakt.
+- **RTL-SDR-Stick am USB** (über OTG-Adapter): Erlaubnis einmal erteilen, danach verbindet die App selbst, auch nach kurzem Wackelkontakt. Liefert ein Stick keine Daten mehr und hilft neu Öffnen nicht, setzt die App ihn am USB zurück (wie Ab- und Anstecken, höchstens dreimal); hängt er innerhalb einer Minute wieder, gleich beim ersten Versuch.
 - **Stick im Netzwerk (rtl_tcp)**: Stick an einem Raspberry Pi, BeagleBone oder PC. Ohne angesteckten Stick sucht die App selbst nach Servern im eigenen WLAN (DNS-SD und Adressen des eigenen Netzes) und bietet sie an; verbunden wird erst auf Tipp. Anzeige der Datenrate und Warnung bei zu langsamer Verbindung.
 - **Kurzwelle**: Lang-, Mittel- und Kurzwelle mit RTL-SDR Blog V4 oder mit Direct Sampling (V3).
-- **Verstärkungsregelung, wählbar**: Bei Gain „Automatisch“ wählt die Einstellung „Wer regelt“: „Je Funktion“ (die Regelung des Tuners bei UKW, DAB+ (auch beim Suchlauf), DMR/dPMR/M17, TETRA, Tetrapol, P25, Sonden und Wettersatelliten; die eigene Regelung der App bei AM, Kurzwelle, analogem Sprechfunk mit Pausen (NFM: PMR, Flugfunk …), Datenpaketen und ADS-B), „Stick“ oder „App“ überall; ein fester Wert gilt immer; Tuner ohne eigene Regelung (FC0012, FC2580): immer die App.
-- **Eigene Verstärkungsregelung**: Regelt die App, tut sie es statt der Tuner-Automatik mit einem Profil je Signalart (ADS-B, DAB+, Datenpakete, Digitalfunk, digitaler Sprechfunk, Satelliten, Analog). Sie misst Pegel und Übersteuerung der Rohdaten. Nach einem Wechsel von Funktion, Band, Abtastrate oder Stick (und beim DAB+-Suchlauf auf jedem Kanal) misst sie kurz und stellt die Verstärkung in einem Sprung ein, meist in 1–2 s. Danach führt sie bewusst langsam nach, damit sie weder der AM-Modulation folgt noch in den Pausen zwischen Durchgängen (z. B. PMR) hochregelt: Starke Durchgänge merkt sie sich und regelt nicht über die Stufe, bei der der lauteste der letzten 10 Minuten nicht übersteuert; bei anhaltender Übersteuerung geht sie nach etwa 2 s auf diese Stufe herunter. Kommt danach nichts Ähnliches mehr (bis 15 dB schwächer), hängt die Zeit davon ab, was der Schutz kostet: bis 20 dB unter der Verstärkung, die das Band sonst hätte, 10 Minuten, bei mehr fließend weniger bis zur Haltezeit (meist 1 Minute, DAB+ 30 s, Satelliten 20 s). Hinauf geht es erst nach dieser Haltezeit, nie im Takt des Funkverkehrs: zurück zum Wert des Bandes, wenn in der Haltezeit nichts übersteuert hat, und nur so weit, dass alles in der Haltezeit Gehörte dort höchstens an den oberen Rand des Regelfensters reicht, wo die langsame Regelung es lässt (ein schwächerer Sender, der weiter sendet, hält sie nicht unten, und ein Anstieg wird nicht gleich wieder zurückgenommen); darüber hinaus nur, wenn das Band selbst (die leiseren Messungen der Haltezeit) eine Stufe höher noch unter dem Regelfenster läge. Ein starker, sauberer Durchgang senkt den Wert des Bandes nicht, nur ein Band, das eine ganze Haltezeit lang auch zwischen den Durchgängen zu laut ist. Hinter einem eng gestellten Tunerfilter misst sie beim Einmessen kurz das ganze Band mit offenem Filter und regelt nie über den Wert, bei dem das ganze Band den oberen Rand des Regelfensters erreicht (Verstärker und Mischer sehen auch die Sender außerhalb des Filters); hält diese Grenze sie eine Haltezeit lang unten, misst sie nach 10, 20, 40 … Minuten neu, nach einem Umstimmen um mehr als 0,9 MHz ebenfalls (nur nach unten); UKW höchstens 29,7 dB, außer das ganze Band ist dort weit unter dem Fenster. Jeder Schritt nach oben wird an der Antwort des Pegels gemessen: hebt er ihn kaum (Rauschen unter dem 8-Bit-Boden, schmale Eingänge), höchstens 6 dB über den Startwert; hebt er ihn weit mehr als den Schritt (Mischprodukte), zurück unter den Ausgangswert und nicht mehr darüber. Sie merkt sich den Wert des Bandes je Stick und Funktion (Werte von 1.17.1 werden nicht mehr gelesen). Mit „Direct Sampling“ regelt sie nur dort nicht, wo die Direktabtastung wirklich arbeitet (unter 24 MHz).
+- **Verstärkungsregelung, wählbar**: Bei Gain „Automatisch“ wählt die Einstellung „Gain-Regelung“: „App“ (Standard, die eigene Regelung der App) oder „Stick“ (die Regelung des Tuners, wie bis 1.15); ein fester Wert gilt immer; Tuner ohne eigene Regelung (FC0012, FC2580): immer die App.
+- **Eigene Verstärkungsregelung**: Regelt die App, tut sie es statt der Tuner-Automatik mit einem Profil je Signalart (ADS-B, DAB+, Pakete, Digital, Satellit, Analog, UKW; UKW-Rundfunk (WFM) wird tiefer gehalten als die anderen Analog-Arten, weil RDS dort am besten dekodiert; digitaler Sprechfunk wie DMR, dPMR und M17 unter „Digital“, mit dem Rauschen so tief gehalten wie bei Analog). Sie misst Pegel und Übersteuerung der Rohdaten. Im DAB+-Suchlauf regelt sie nicht, solange der Decoder auf einem Kanal nach einem Ensemble sucht: Jeder Kanal beginnt mit seinem eigenen gespeicherten Wert oder mit 40 dB (nicht mit dem, was der Kanal davor hinterlassen hat), und nur ein Kanal, der dabei übersteuert, wird eingemessen und dann noch einmal abgesucht, auch wenn der Decoder ihn schon gefunden hat. Nach einem Wechsel von Funktion, Band, Abtastrate oder Stick misst sie kurz und stellt die Verstärkung in einem Sprung ein, meist in 1–2 s. Danach führt sie bewusst langsam nach, damit sie weder der AM-Modulation folgt noch in den Pausen zwischen Durchgängen (z. B. PMR) hochregelt: Starke Durchgänge merkt sie sich und regelt nicht über die Stufe, bei der der lauteste der letzten 10 Minuten nicht übersteuert; bei anhaltender Übersteuerung geht sie nach etwa 2 s auf diese Stufe herunter. Kommt danach nichts Ähnliches mehr (bis 15 dB schwächer), hängt die Zeit davon ab, was der Schutz kostet: bis 20 dB unter der Verstärkung, die das Band sonst hätte, 10 Minuten, bei mehr fließend weniger bis zur Haltezeit (meist 1 Minute, DAB+ 30 s, Satelliten 20 s). Hinauf geht es erst nach dieser Haltezeit, nie im Takt des Funkverkehrs: zurück zum Wert des Bandes, wenn in der Haltezeit nichts übersteuert hat, und nur so weit, dass alles in der Haltezeit Gehörte dort höchstens an den oberen Rand des Regelfensters reicht, wo die langsame Regelung es lässt (ein schwächerer Sender, der weiter sendet, hält sie nicht unten, und ein Anstieg wird nicht gleich wieder zurückgenommen); darüber hinaus nur, wenn das Band selbst (die leiseren Messungen der Haltezeit) eine Stufe höher noch unter dem Regelfenster läge. Ein starker, sauberer Durchgang senkt den Wert des Bandes nicht, nur ein Band, das eine ganze Haltezeit lang auch zwischen den Durchgängen zu laut ist. Sie merkt sich den Wert je Stick und Funktion. Mit „Direct Sampling“ regelt sie nur dort nicht, wo die Direktabtastung wirklich arbeitet (unter 24 MHz).
 - **Frequenzkorrektur** je Stick, automatisch kalibriert an UKW-RDS- und DAB+-Sendern.
-- **Spektrum oder Fokus**: Ein Knopf über jedem Spektrum der Demodulatoren schaltet zwischen dem ganzen Band und dem Fokus auf das eingestellte Signal. Im Fokus nimmt der Stick nur noch den Kanal auf (schmale Abtastrate, engstes Tunerfilter), Störungen daneben werden in Hardware abgehalten.
+- **Spektrum oder Fokus**: Ein Knopf über jedem Spektrum der Demodulatoren schaltet zwischen dem ganzen Band und dem Fokus auf das eingestellte Signal. Im Fokus zeigt das Spektrum nur den Kanal und das Tunerfilter wird so eng wie möglich gestellt; Radio (außer WFM) und Pager (ohne Breitband) nehmen dann nur noch den Kanal auf (schmale Abtastrate, DMR/dPMR/M17 ohnehin), Störungen daneben werden in Hardware abgehalten.
 - **Tunerfilter**: Bei Sticks mit R820T/R828D (z. B. RTL-SDR Blog V3/V4) stellt die App das ZF-Filter im Tuner so eng, wie die laufende Funktion es braucht (350 kHz bis zur vollen Bandbreite). Es hält starke Signale außerhalb davon vom ZF-Verstärker und vom Wandler fern, nahe an seinen Rändern dämpft es nur wenig; was im Empfangskanal liegt, lässt es durch.
 - **Störlinien-Filter**: erkennt Störträger, die im Stick oder im Ladegerät entstehen, und zeigt sie an; einzelne Störungen per Knopf „Störung“ von Hand entfernen, nie auf dem Träger des Senders.
 - **Werksabgleich**: mit 50-Ω-Abschluss statt Antenne fährt der Stick seinen ganzen Bereich ab und merkt sich seine eigenen Störlinien. Die App legt danach die Stick-Mitte so, dass das Tunerfilter sie fernhält, und filtert feste Linien heraus, ohne ein Signal zu verlieren (nie auf einem Träger, nie wenn dort etwas Stärkeres liegt).
@@ -64,13 +64,13 @@ Bedienung Schritt für Schritt: [BEDIENUNGSANLEITUNG.md](BEDIENUNGSANLEITUNG.md)
 - **dPMR** mit Sprache, die 16 dPMR446-Kanäle in 446,1–446,2 MHz.
 - **M17** mit Sprache (Codec 2): Rufzeichen, Text, Position, Reflektor.
 - **D-STAR** und **System Fusion (YSF)**: wer sendet (Rufzeichen, Ziel, Text, Position), ohne Sprache.
-- **Kanalsuche** auf 70 cm, 2 m und PMR446 mit Trefferliste; Gesprächsliste mit Frequenz, Dauer und Zeitschlitz.
+- **Kanalsuche** auf 70 cm, 2 m, PMR446 oder in einem eigenen Bereich (Anfang, Ende, Raster 6,25/12,5/25 kHz, je Betriebsart gespeichert, mit Dauer eines Durchlaufs) mit Trefferliste; Gesprächsliste mit Frequenz, Dauer und Zeitschlitz.
 - Filter Auto oder 6,25–25 kHz.
 
 ## Flugzeuge
 
 - **ADS-B** auf 1090 MHz: Liste aller Flugzeuge mit Rufzeichen, Höhe, Geschwindigkeit, Kurs, Steigrate und Squawk.
-- **Karte** mit Flugspuren (Farbe nach Höhe), eingebauter Grundkarte offline und ladbaren Offline-Straßenkarten.
+- **Karte** mit Flugspuren (Farbe nach Höhe), eingebauter Grundkarte offline und ladbaren Offline-Straßenkarten; ein Knopf setzt sie zurück auf den eigenen Standort (auch auf den Karten von AIS, APRS und Sonden).
 - **Radar** mit Entfernung und Richtung zum eigenen Standort.
 - **Foto, Typ, Kennzeichen, Airline und Route** (online, nur wenn eingeschaltet).
 - **Notfall-Codes** 7500/7600/7700 rot markiert; SNR je Flugzeug.
@@ -106,7 +106,7 @@ Bedienung Schritt für Schritt: [BEDIENUNGSANLEITUNG.md](BEDIENUNGSANLEITUNG.md)
 
 ## Digitale Betriebsarten
 
-- **Pager**: POCSAG 512/1200/2400 und FLEX, Liste bekannter Kanäle.
+- **Pager**: POCSAG 512/1200/2400 und FLEX, Liste bekannter Kanäle, mehrere Kanäle gleichzeitig (Breitband).
 - **SSTV** mit automatischer Moduserkennung und Galerie.
 - **Wetterfax** (Kurzwelle, DWD und Northwood) mit automatischem Start und Stopp, Galerie.
 - **RTTY**: 45,45/50/75 Baud, alle üblichen Shifts, Abstimmhilfe, Sender des DWD.
@@ -120,6 +120,7 @@ Zeigt nur, welches Netz sendet (keine Gespräche, keine Inhalte):
 - **TETRA**: Netz (Land, Betreiber), Farbcode, Ortsbereich, Dienste, Verschlüsselung.
 - **Tetrapol** (UHF): Netz- und Zellkennung.
 - **P25 Phase 1**: Netzzugangscode, Art des Trägers; vom Steuerkanal einer Station außerdem Netz- und Stationskennung, Kanalplan, Nachbarstationen und Systemdienste.
+- **MPT1327**: ob ein Steuerkanal eingerastet ist, Kanalart, Systemkennung und die Anzahl der Codewörter je Nachrichtenart.
 
 ## Extras
 
@@ -127,6 +128,8 @@ Zeigt nur, welches Netz sendet (keine Gespräche, keine Inhalte):
 - **Antennenrechner** (Dipol, Monopol, 5/8, V-Dipol, J-Pole, Koax) mit Verkürzungsfaktor; startet mit der Frequenz der laufenden Funktion.
 - **Aufnahmen**: Ton (WAV) und Rohsignal, Speicherplatz, Teilen, Löschen.
 - **Rohsignal abspielen**, als wäre der Stick angeschlossen.
+- **Eigene Schnellwahl**: eigene Einträge (Frequenz, Modulation, Bandbreite, Schritt) für Analog und Pro, auch als Favorit unten; ebenso Frequenz-Einträge für die einstellbaren Digital-Decoder.
+- **Auto-Recorder**: Programme aus Schritten (Analog oder Decoder, Frequenz, Minuten, Satellit), von Hand, zu einer Uhrzeit oder beim nächsten Satelliten-Überflug gestartet, im Hintergrund; am Ende ein Bericht (HTML, als PDF druckbar) mit allen Resultaten.
 
 ## Einstellungen
 
@@ -150,6 +153,7 @@ Zeigt nur, welches Netz sendet (keine Gespräche, keine Inhalte):
 
 - Kein Konto, kein Tracking, keine Werbung.
 - Alle Decoder laufen auf dem Gerät. Ins Internet geht die App nur für Kartenkacheln, Satelliten-Bahndaten, Offline-Karten, – erst nach dem Einschalten – die Flugzeugabfrage, auf Tipp „Pulse online“ (triq.org im Browser, mit den Pulsdaten in der Adresse) den rtl_tcp-Server, den du einträgst oder antippst, und auf Tipp Projektseiten unter „Lizenzen und Quellcode“ (im Browser); die Testversion vom Branch `apk` prüft außerdem beim Start auf Updates (abschaltbar). Im eigenen lokalen Netz sucht die App einmal beim Start ohne Stick und auf Knopfdruck nach rtl_tcp-Servern. Welche Dienste wann was erhalten, steht in der App unter *Einstellungen → Über*.
+- Der Standort bleibt auf dem Gerät; neu bestimmt wird er nur auf Tipp auf „Zum eigenen Standort“ auf einer Karte (einmal, über den Standortdienst des Geräts, ungefähr).
 - Fehlerbericht nur auf Knopfdruck und ohne Standort, Serveradressen und Nachrichten.
 - Quelloffen (GPL), alle Fremdbibliotheken mit Lizenz unter *Einstellungen → Über → Lizenzen*.
 - Rechtlicher Hinweis unter *Einstellungen → Über → Rechtliches*: allgemein und am Beispiel Deutschlands; was die Gesetze von elf europäischen Ländern sagen, steht in [RECHTSLAGE.md](RECHTSLAGE.md).

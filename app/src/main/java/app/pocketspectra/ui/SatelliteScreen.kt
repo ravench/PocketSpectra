@@ -132,7 +132,7 @@ fun SatelliteScreen() {
     }
 
     val locLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        location = Radio.lastLocation()
+        location = Radio.lastLocation(fromPhone = true)  // «Bestimmen»: back to the phone's position
     }
     LaunchedEffect(Unit) {
         Radio.satellites.syncIfNeeded()
@@ -158,7 +158,7 @@ fun SatelliteScreen() {
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Text(
-                tr("Wann welcher Satellit über dir ist. Wettersatelliten senden auf 137 MHz, am besten mit V-Dipol oder QFH-Antenne im Freien."),
+                tr("Wann welcher Satellit über dir ist. 137 MHz, am besten V-Dipol oder QFH im Freien."),
                 color = TextDim,
                 fontSize = Type.Label,
             )
@@ -170,7 +170,7 @@ fun SatelliteScreen() {
                     Column(Modifier.padding(12.dp)) {
                         Text(tr("Empfang starten"), fontWeight = FontWeight.Bold, fontSize = Type.Title)
                         Text(
-                            tr("Satellit wählen und sofort empfangen (Stopp von Hand). Beim Überflug unten startet der Knopf am Überflug und stoppt danach von selbst."),
+                            tr("Satellit wählen und sofort empfangen (Stopp von Hand). Beim Überflug startet und stoppt der Knopf selbst."),
                             color = TextDim, fontSize = Type.Caption,
                         )
                         androidx.compose.foundation.layout.FlowRow(
@@ -295,9 +295,9 @@ fun SatelliteScreen() {
                         )
                         Text(
                             when {
-                                syncing -> tr("wird aktualisiert …")
+                                syncing -> tr("wird abgeglichen …")
                                 !online -> tr("Offline: gespeicherte Bahndaten, Zeiten werden mit dem Alter ungenauer")
-                                age > 5 -> tr("Bitte aktualisieren, Vorhersage wird ungenau")
+                                age > 5 -> tr("Bitte abgleichen, Vorhersage wird ungenau")
                                 else -> tr("Vorhersage genau (± wenige Sekunden)")
                             },
                             color = TextDim,
@@ -333,7 +333,7 @@ fun SatelliteScreen() {
         if (location == null) {
             item {
                 Text(
-                    tr("Für die Vorhersage wird dein ungefährer Standort gebraucht. „Bestimmen“ übernimmt den letzten Standort, den das Handy kennt (ungefähr, geht auch offline; es wird nicht neu gemessen), „Eingeben“ erlaubt Koordinaten von Hand."),
+                    tr("Die Vorhersage braucht deinen ungefähren Standort. „Eingeben“: von Hand. „Bestimmen“ (am Handy): letzter bekannter Standort (offline)."),
                     color = Warn,
                     fontSize = Type.Label,
                 )
@@ -363,7 +363,7 @@ fun SatelliteScreen() {
         if (wxImages.isEmpty()) {
             item {
                 Text(
-                    tr("Noch keine Bilder. Die NOAA-Satelliten mit APT sind seit 2025 abgeschaltet: APT-Bilder entstehen nur noch aus älteren WAV-Aufnahmen (FM-demoduliertes Audio, z. B. 11025 Hz). Neue Bilder liefert Meteor (LRPT) beim Überflug (Knopf im Überflug)."),
+                    tr("Noch keine Bilder. NOAA (APT) ist seit 2025 aus, APT nur noch aus alten WAV-Aufnahmen. Neue Bilder: Meteor (LRPT) beim Überflug."),
                     color = TextDim,
                     fontSize = Type.Caption,
                 )

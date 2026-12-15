@@ -11,8 +11,8 @@ Ein Punkt pro Funktion aus `docs/FUNKTIONSLISTE.md` (gleiche Nummer). Bei kleine
 
 **Allgemein**
 - [ ] **A-01** Einstellungen → Sprache → English: alles sofort Englisch; zurück auf Deutsch
-- [ ] **A-02** Stick anstecken: Erlaubnis, „Stick bereit“; Stick kurz ziehen und wieder stecken: verbindet selbst neu
-- [ ] **A-03** Einstellungen → Netzwerk (rtl_tcp) → Verbinden: Radio läuft über WLAN
+- [ ] **A-02** Stick anstecken: Erlaubnis, „Stick bereit“; Stick kurz ziehen und wieder stecken: verbindet selbst neu. Hängt der Stick (keine Daten, z. B. am schwachen Hub): oben kurz „Stick wird zurückgesetzt …“, danach läuft der Empfang wieder; im Fehlerbericht „USB-Reset des Sticks (1.): ok“
+- [ ] **A-03** Einstellungen → Netzwerk (rtl_tcp) → Verbinden: Radio läuft über WLAN; **(neu)** „Trennen“: Empfang stoppt, rtl_tcp am Server ist frei (ein zweites Gerät kann sich verbinden), „Verbinden“ oder ein Start verbindet wieder
 - [ ] **A-04** Radio starten, Bildschirm sperren: Ton läuft, Sperrbildschirm zeigt Sender und Knöpfe; Kopfhörertaste „weiter“ wechselt den Sender
 - [ ] **A-05** Bei Radio, DAB+ und ADS-B steht oben „SNR … dB“
 - [ ] **A-06** Handy quer drehen: Leiste links, nichts abgeschnitten
@@ -24,7 +24,7 @@ Ein Punkt pro Funktion aus `docs/FUNKTIONSLISTE.md` (gleiche Nummer). Bei kleine
 
 **Analog**
 - [ ] **V-01** Frequenz per Tastenfeld, Wischen, ‹ › und Tippen ins Spektrum ändern
-- [ ] **V-02** Spektrum mit zwei Fingern und der Lupe zoomen
+- [ ] **V-02** Spektrum mit zwei Fingern und der Lupe zoomen; Spektrum zu Wasserfall etwa 2:1 (Spektrum oben doppelt so hoch); Pegelskala: Radio UKW, Pager, DAB+ und ADS-B (Spektrum aufgeklappt): rechts gestrichelte Linien mit „… dB“, ein starker Sender liegt sichtbar viele dB über dem Rauschen; Spektrum flach gezogen: Linien alle 20 dB, Zahlen überdecken die Frequenzen nicht
 - [ ] **V-03** Jede Modulation einmal: UKW (WFM), Flugfunk (AM), 2 m (NFM), Kurzwelle (AM-Sync, LSB/USB)
 - [ ] **V-04** UKW-Frequenz mit NFM: Hinweis „WFM empfohlen“
 - [ ] **V-05** Squelch bei NFM und WFM über den Pegel ziehen: Ton aus, „SQUELCH“ oben; „Aus“: Ton wieder da
@@ -32,7 +32,7 @@ Ein Punkt pro Funktion aus `docs/FUNKTIONSLISTE.md` (gleiche Nummer). Bei kleine
 - [ ] **V-07** UKW: „Auto · 200 kHz“, Stereo bei starkem Sender; schwacher Sender: weich auf Mono
 - [ ] **V-08** Flugfunk AM neben der Frequenz: „AFC +… Hz“ erscheint, Ton klar
 - [ ] **V-09** NFM mit Rauschen: Rauschunterdrückung Mittel macht es leiser, Stimme bleibt
-- [ ] **V-10** UKW-Sender mit RDS: Name nach ca. 1 s, Radiotext folgt
+- [ ] **V-10** UKW-Sender mit RDS: Name nach ca. 1 s, Radiotext folgt; **(neu)** Sender mit wechselndem Namen (z. B. SRF 1, 101,5 MHz in der Ostschweiz) eine Minute hören: nur ganze Wörter oder „SRF 1 SG“, keine Mischungen wie „YEH 1 SG“ oder „BIAATT“
 - [ ] **V-11** Roter Punkt: „● REC“, nach Stopp steht die WAV unter Extras → Aufnahmen und spielt ab
 - [ ] **V-12** Stern speichert Kanal; Speicher → Export und Import
 - [ ] **V-13** Scanner mit Quelle Spektrum, Speicher, Band und Bereich je einmal starten
@@ -54,9 +54,13 @@ Ein Punkt pro Funktion aus `docs/FUNKTIONSLISTE.md` (gleiche Nummer). Bei kleine
 - [ ] **D-08** System Fusion (Relais oder Funkgerät, Betriebsart YSF, digital schmal „DN“ und breit „VW“): Quelle, Ziel, Downlink/Uplink stimmen; mitten in einer Sendung einschalten: Rufzeichen kommen nach; kein Ton; Kanalsuche hält bei C4FM
 - [ ] **D-09** M17-Relais oder -Funkgerät (2 m / 70 cm): Rufzeichen und Sprache verständlich; beim Einschalten mitten in einer Sendung erscheinen die Rufzeichen nach einer knappen halben Sekunde
 - [ ] **D-10** DMR-Relais eines Capacity-Plus-Systems (nur wo eines in Reichweite ist; auf den Ruhekanal stellen, er sendet dauernd): nach wenigen Sekunden „Capacity Plus“ (bei mehreren verbundenen Standorten „Linked Capacity Plus“) mit dem Ruhekanal, der zum Relais passt; während auf anderen Kanälen gesprochen wird, stehen sie mit ihrer Sprechgruppe darunter und verschwinden nach dem Gespräch; ein Amateurfunk-Relais zeigt nie „Capacity Plus“; nach dem Wechsel auf eine andere Frequenz ist die Anzeige weg
+- [ ] **D-11** Kanalsuche „Eigener Bereich“ über einen Bereich mit einem bekannten aktiven DMR-Kanal (z. B. 2 MHz um ihn, 12,5 kHz): die Suche hält dort, der Kanal steht in der Trefferliste; ein Bereich mit 6,25-kHz-Versatz (Anfang auf dem ersten Kanal) trifft die Kanäle; die angezeigte Dauer passt ungefähr zum Durchlauf ohne Funde (Stick und rtl_tcp); nach Neustart der App steht der Bereich je Betriebsart wieder da
 
 **DAB+**
-- [ ] **B-01** DAB+ Suchlauf: Sender werden gefunden
+- [ ] **G-29** Digital: oben Frequenz und Spektrum für jeden Decoder, darunter die Decoder-Reihe; Stern bei DAB+ → unten erscheint „DAB+“ zwischen Digital und Extras, ein vierter Stern meldet „Höchstens 3 Favoriten“; Stern an „Flugfunk“ in der Analog-Schnellwahl → unten „Flugfunk“, öffnet Analog auf 121,5 MHz AM; Griff unter dem Spektrum ziehen und antippen, nach Neustart gleiche Höhe; Symbole: Analog/Pro – Lesezeichen neben der Modulation speichert den Kanal (gefüllt = gespeichert), „Speicher“ mit Lesezeichen-Symbol; Stern nur noch für „unten anzeigen“; Digital → ADS-B mit zugeklapptem Spektrum: Stern rechts in der Leiste setzt ADS-B unten in die Navigation, ebenso DAB+
+- [ ] **E-20** Entwicklermodus an: oben Abtastrate, Stick-Mitte, Tunerfilter und Pegel laufen mit; bei Gain „App“ steht der Wert der App, bei „Stick“ „Stick-AGC“
+- [ ] **(neu)** TETRA-, Tetrapol- und P25-Suche ohne Träger im Bereich: läuft immer wieder von vorn, bis „Stopp“ oder ein Träger gefunden ist
+- [ ] **B-01** DAB+ Suchlauf: Sender werden gefunden, die Zahl zählt während des Suchlaufs hoch
 - [ ] **B-02** DAB+-Sender: Ton, Radiotext, Slideshow
 - [ ] **B-03** Favorit setzen, Suchfeld filtert
 - [ ] **B-04** Gain „Automatisch“: unter dem Sender steht „Gain auto xx dB“; auf einem schon gehörten Kanal sofort der gespeicherte Wert, auf einem neuen Kanal ändert er sich alle paar Sekunden um eine Stufe und steht nach spätestens ein bis zwei Minuten; SNR nicht schlechter als mit festem Gain
@@ -64,11 +68,12 @@ Ein Punkt pro Funktion aus `docs/FUNKTIONSLISTE.md` (gleiche Nummer). Bei kleine
 **ADS-B**
 - [ ] **F-01** ADS-B starten: Flugzeuge in der Liste
 - [ ] **F-02** Karte mit Flugspur; ohne Internet Grundkarte
-- [ ] **F-03** Hinweis „Flugzeugdetails online nachschlagen?“ → „Einschalten“; Flugzeug antippen, ▲: Foto und Route (mit Internet). Ausgeschaltet: kein Foto, keine Route
+- [ ] **F-03** Hinweis „Flugzeugdetails online nachschlagen?“ → „Einschalten“; Flugzeug antippen, ▲: Foto und Route (mit Internet). Ausgeschaltet: kein Foto, keine Route. Flugzeug ohne adsbdb-Foto (z. B. HB-JCU): Foto von planespotters.net mit Fotograf, Antippen der Zeile öffnet die Fotoseite
 - [ ] **F-04** Radar zeigt Entfernung und Richtung
 - [ ] **F-06** ADS-B: oben SNR (ohne Flugzeuge 0 dB); Flugzeug-Details mit SNR
 - [ ] **F-07** Karten → Offline-Straßenkarte laden, danach ohne Netz sichtbar
 - [ ] **F-09** Gain „Automatisch“: Titelzeile zeigt „Gain auto xx dB“; nach 1–2 min mindestens so viele Nachrichten/s wie mit festem Gain
+- [ ] **F-10** Karte verschieben, Knopf „Zum eigenen Standort“ (unter „Karten“): Karte springt auf den letzten bekannten Standort und nach einigen Sekunden auf den aktuellen, blauer Punkt mit Genauigkeitskreis, Zoom bleibt; beim ersten Mal Frage nach der Erlaubnis; während der Suche zeigt der Knopf „Standort wird bestimmt …“; Karte gleich nach dem Tipp verschieben: der Punkt rückt, die Karte nicht; Standort ausgeschaltet: Hinweis; Erlaubnis abgelehnt: Hinweis mit Weg zu den Berechtigungen; Android 9–11 ohne Netzwerk-Ortung (ohne Google-Dienste): kein aktueller Standort, nur der Hinweis; auch auf AIS, APRS, Sonden
 
 **Digital → Sensoren**
 - [ ] **I-01** 433 MHz Geräte erkennen: Funkthermometer erscheint
@@ -78,6 +83,7 @@ Ein Punkt pro Funktion aus `docs/FUNKTIONSLISTE.md` (gleiche Nummer). Bei kleine
 
 **Digital**
 - [ ] **G-01** Pager auf DAPNET 439,9875 MHz: Funkrufe kommen an
+- [ ] **G-30** Pager 147,325 MHz, „Mehrere Kanäle gleichzeitig“ ein: vier Kanäle mit Pegel; innerhalb weniger Minuten Nachrichten von mehr als einem Kanal (Kanal in der Nachricht); Akku/Temperatur im Entwicklermodus nach 10 min beobachten
 - [ ] **G-02** Bekannte Kanäle: e*Message antippen stellt die Frequenz ein
 - [ ] **G-03** SSTV-Aufnahme oder ISS-Aktion: Bild entsteht
 - [ ] **G-21** Wetterfax DWD 7880 kHz (V4 oder Direct Sampling, Sendeplan beachten): Startton startet das Bild, Rand stimmt, Stoppton beendet es; Schräglage am Bild einstellen
@@ -90,6 +96,7 @@ Ein Punkt pro Funktion aus `docs/FUNKTIONSLISTE.md` (gleiche Nummer). Bei kleine
 - [ ] **G-08** In Küstennähe: AIS-Schiffe auf der Karte
 - [ ] **G-09** ACARS: Nachrichten kommen, Suche filtert
 - [ ] **G-10** APRS 144,800 MHz: Stationen auf der Karte
+- [ ] **G-31** APRS: Karte füllt fast den Bildschirm, mit einem Finger verschieben und mit zwei zoomen; Blatt unten mit dem Pfeil auf- und zuklappen; Station antippen → Details im Blatt
 - [ ] **G-19** APRS mit 9600 Bd (432,500 MHz oder ein Satellit mit 9600-Bd-Bake): Pakete erscheinen unter „Pakete“; zurück auf 1200 Bd kommen die Stationen auf 144,800 MHz wie vorher
 - [ ] **G-11** Radiosonde zur Startzeit: Position und Höhe
 - [ ] **G-12** VDL2 136,975 MHz: Nachrichten
@@ -101,6 +108,8 @@ Ein Punkt pro Funktion aus `docs/FUNKTIONSLISTE.md` (gleiche Nummer). Bei kleine
 - [ ] **G-25** TETRA (Band 390–395 oder 420–430 MHz, „Suchen“): Zelle wird gefunden, Netz und Land plausibel (z. B. 262 = Deutschland), Hauptträger gleich der eingestellten Frequenz, Ablage unter 1 kHz; auf leerer Frequenz kein Eintrag
 - [ ] **G-26** Tetrapol (nur wo ein Tetrapol-Netz in Reichweite ist; Bereich eingeben oder „±1 MHz“, „Suchen“): Zelle wird gefunden, Land, Netz und Zelle bleiben bei jeder Systeminformation gleich, Ablage unter 1 kHz; auf leerer Frequenz und auf TETRA-, DMR- oder Analogträgern kein Eintrag
 - [ ] **G-27** P25 (nur wo ein P25-Netz in Reichweite ist; Bereich eingeben, „Suchen“): Steuerkanal wird gefunden, NAC, WACN, System, RFSS und Station bleiben gleich, Kanalplan ergibt die eingestellte Frequenz als Steuerkanal; Sprachträger zeigen nur NAC und „Sprache“; auf leerer Frequenz kein Eintrag
+- [ ] **G-32** MPT1327 (nur wo ein MPT1327-Netz in Reichweite ist; Frequenz des Steuerkanals eingeben): „Steuerkanal eingerastet“, Systemkennung bleibt gleich, gute Codewörter steigen gleichmäßig (etwa 18 je Sekunde), kaum fehlerhafte; auf leerer Frequenz, DMR- oder Analogträgern keine guten Codewörter
+- [ ] **G-28** Spektrum in den Digitalfunktionen: Pager, DMR, TETRA, Tetrapol und P25 starten, im Spektrum neben den Träger tippen: Frequenzfeld springt dorthin (TETRA in 25-kHz-Schritten ab der eingestellten Frequenz, Tetrapol/P25 im gewählten Kanalraster), Wasserfall läuft weiter; mit dem Finger ziehen: Frequenz wandert in Rasterschritten, nach dem Loslassen gleitet die Ansicht zurück auf den Träger; während einer TETRA-Suche tippen beendet die Suche; DMR-Kanalsuche: Tippen und Ziehen tun nichts
 - [ ] **G-24** DCF77 (V4 oder V3 mit Direct Sampling, lange Drahtantenne): Träger gefunden, Sekundentakt rastet ein, nach 2–3 min bestätigte Uhrzeit wie die Handy-Uhr (±1 s); ohne Antenne keine Uhrzeit
 
 **Einstellungen**
@@ -114,16 +123,19 @@ Ein Punkt pro Funktion aus `docs/FUNKTIONSLISTE.md` (gleiche Nummer). Bei kleine
 - [ ] **E-08** Karten → Kachelserver: eigene Adresse eintragen, Karte neu öffnen: Kacheln kommen von dort; Feld leeren: wieder OpenStreetMap
 - [ ] **E-09** Störlinien automatisch (Schalter an): Stick am Handy, Bereich um 144,000 MHz (5 × 28,8 MHz), auch mit eingestellter ppm-Korrektur: nach etwa 10 s Quarz-Oberwelle erkannt, falls der Stick eine zeigt; sie bleibt im Wasserfall sichtbar und im Kanal hörbar (wird nur gemeldet), im Spektrum leeres Dreieck mit gestrichelter Linie, in den Einstellungen unter dem Schalter gezählt; der Scanner hält auf ihr nicht an; TETRA-Band, Flugfunk und 403 MHz je fünf Minuten: keine Linie erkannt; DAB+ mit Ladegerät: Linien außerhalb des Ensembles „entfernt“, Empfang mindestens so gut wie mit Schalter aus
 - [ ] **E-10** Störsignal von Hand: im Radio (AM oder SSB) einen Pfeifton im Kanal suchen (z. B. Ladegerät neben dem Stick), auf den Sender einstellen (in SSB so, dass der Pfeifton im Durchlass liegt), „Störung“ über dem Spektrum: Meldung mit der Frequenz des Pfeiftons (nicht der des Trägers) und Breite, Linie in den Einstellungen unter Störungen gelistet; ein Pfeifton, der mindestens etwa 2 kHz neben dem Träger liegt oder höchstens etwa 12 dB schwächer ist, ist nach etwa einer Sekunde weg, der Sender bleibt gleich laut, Linie im Wasserfall ausgeblendet, im Spektrum gefülltes Dreieck darüber, im Radio „FILTER 1“; ein schwächerer Pfeifton näher am Träger darf bleiben, dann aber ohne FILTER-Anzeige, im Wasserfall sichtbar und im Spektrum mit leerer Raute statt gefülltem Dreieck (nicht als entfernt gemeldet); auf einem UKW-Sender: „Zu breit“; auf einem AM-Sender ohne Pfeifton, auch 2–4 kHz daneben eingestellt, und auf einem NFM-Träger ohne Modulation: „Träger des Senders“, nichts markiert; einen lauten Pfeifton allein im AM-Kanal: in AM „Träger des Senders“, in CW genau darauf eingestellt markiert und entfernt, zurück in AM bleibt er hörbar (gilt dort als Träger); eine früher (anders eingestellt) markierte Linie, die auf dem Träger des jetzt eingestellten Senders liegt, auch wenn 2–4 kHz daneben eingestellt ist: Sender bleibt gleich laut, kein „FILTER“, leere Raute über dem Träger, Scanner hält auf dem Sender; Löschen wirkt (Pfeifton wieder da); nach Neustart weiter gelistet und entfernt; automatische Erkennung dabei aus: markierte Linie wirkt trotzdem, „FILTER 1“ steht da, und Markieren wie „Rückgängig“ lassen den Schalter aus
-- [ ] **E-11** Gain „Automatisch“, „Wer regelt“ auf „Je Funktion“: Radio NFM, ISM, AIS, ADS-B starten: unter dem Schalter „Regelt die App selbst: xx dB, Profil …“; Radio WFM, DAB+, DMR: „Jetzt regelt der Stick selbst (Tuner-AGC)“, bei DAB+ „Gain auto (Stick)“; Empfang mindestens so gut wie mit festem Gain. Im Fehlerbericht beim Wechsel NFM → WFM „Gain auto: Stick (Tuner-AGC) für RADIO WFM“, zurück eine Zeile „Gain auto Analog (RADIO:NFM): … (App)“
+- [ ] **E-11** Gain „Automatisch“, „Gain-Regelung“ steht anfangs auf „App“: unter dem Schalter „Regelt die App selbst: xx dB, Profil …“. Auf „Stick“: „Jetzt regelt der Stick selbst (Tuner-AGC)“, bei DAB+ „Gain auto (Stick)“; Empfang mindestens so gut wie mit festem Gain. Im Fehlerbericht beim Wechsel „Gain auto: Stick (Tuner-AGC) für …“, zurück eine Zeile „Gain auto …: … (App)“. UKW (WFM) mit „Automatisch“/App: Profil „UKW“, Wert um 20–25 dB, RDS mindestens so gut wie vorher; NFM/AM: Profil „Analog“
 - [ ] **E-12** Tunerfilter (Stick mit R820T/R828D, z. B. V3/V4): Radio NFM auf 145 MHz: unter „Tunerfilter eng stellen“ „Jetzt 0,90 MHz breit, eng …“, im Spektrum gestrichelte Linien an den Kanten, außerhalb davon das Band gedämpft; Bildschirm aus und an, Zoom und Ziehen ändern nichts (kein Knacken, keine Lücke im Wasserfall); in 12,5-kHz-Schritten durchs Band: höchstens ein kurzer Knacks, wenn das Filter einmal breiter wird (dann 1,55 MHz), danach keiner bis zum nächsten Umstimmen des Sticks; UKW in 100-kHz-Schritten ebenso; TETRA-, Tetrapol- und P25-Suche: während der Suche 1,95 MHz, danach wieder eng; Schalter aus: 1,95 MHz, ganzes Band gleichmäßig; je ein Sender knapp innerhalb jeder Filterkante (z. B. nach Einstellen so, dass er 30–50 kHz vor der Kante liegt): gleich laut wie mit Schalter aus (Kanten nicht steiler als angenommen); ohne Antenne (nur Rauschen) beide Seiten des Rauschbodens innerhalb der Linien gleich hoch (Durchlass mittig); UKW-Stereo und RDS wie mit Schalter aus; ACARS mit 0,55 MHz mindestens so gut wie mit Schalter aus; DAB+ und ADS-B: automatisch; Scanner, Sondensuche, Kanalsuche: vom Start an 1,95 MHz, Scanner hält wie vorher, danach wieder eng; Rohsignal-Aufnahme: ganze Breite in der Datei; Gain „Automatisch“ findet nach einem Funktionswechsel wieder einen ruhigen Wert; ein starker Sender 1 MHz neben dem gehörten übersteuert weniger als mit Schalter aus; V4 auf Kurzwelle (Aufwärtsmischung, z. B. 7 MHz AM): hörbar, gleiche Breite angezeigt; Direct Sampling, rtl_tcp und ein Stick mit E4000/FC0012: der Text sagt, dass nichts eingestellt wird
 - [ ] **E-13** Fokus (Stick mit R820T/R828D): Radio NFM 145,500 MHz, Knopf „Spektrum“ → „Fokus“: Spektrum zeigt nur noch den Kanal, Einstellungen → Tunerfilter zeigt eine enge Breite (0,35 MHz), Ton läuft ohne Aussetzer weiter; auf WFM umstellen: Ton bleibt, Filter eng; zurück auf „Spektrum“: ganzes Band, Zoom wieder bedienbar; Pager und DMR ebenso
 - [ ] **E-14** Werksabgleich: Antenne ab, 50-Ω-Abschluss auf (SMA, z. B. V3/V4), Einstellungen → Störungen → „Werksabgleich starten“, Rückfrage bestätigen: Fortschritt läuft in etwa 5 min durch, „Abbrechen“ hält ihn an (nichts gespeichert), ein Radio-Start mittendrin beendet ihn; danach „Abgleich vom …: n feste, m mitlaufende“, die Liste zeigt u. a. Oberwellen von 28,8 MHz, kein Hinweis auf eine Antenne; dasselbe mit Antenne: Hinweis „Antenne angeschlossen?“; Antenne wieder dran, Radio auf eine Frequenz mit gelisteter Linie (z. B. 144,000 MHz in USB): Linie im Spektrum gefüllt markiert und nicht mehr hörbar, ein Sender genau dort (z. B. Signalgenerator 20 dB stärker) bleibt voll hörbar; NFM 145,500 MHz mit einer gelisteten Linie 300–600 kHz daneben: Stick-Mitte liegt auf der anderen Seite (Linie außerhalb der gestrichelten Filterkanten); Schalter „Werksabgleich verwenden“ aus: Linie wieder hörbar, Mitte wie ohne Abgleich; anderer Stick: kein Abgleich angezeigt; „Abgleich löschen“ wirkt; nach Neustart weiter gespeichert
+
 
 **Extras**
 - [ ] **X-01** Bandplan-Eintrag antippen: Radio stellt das Band ein
 - [ ] **X-02** Antennenrechner 145 MHz: Werte plausibel (Dipol ca. 98 cm)
 - [ ] **X-03** Rohsignal aufnehmen, teilen, löschen
 - [ ] **X-04** Rohsignal abspielen: passende Funktion startet ohne Stick
+- [ ] **X-05** Extras → Schnellwahl: „Aktuelle Einstellung“ speichern, erscheint in Analog und Pro; Stern → unten eigener Bereich, öffnet Analog mit Frequenz und Modulation; umbenennen, Favorit bleibt; löschen, Favorit weg; Digital → Pager: „+ Schnellwahl“ speichert die Frequenz, Chip erscheint und stellt nach Frequenzwechsel wieder zurück; Eintrag mit „Für: Pager“ steht nicht in Analog/Pro
+- [ ] **X-06** Extras → Auto-Recorder: „Neues Programm“ mit ADS-B 2 min und Pager 2 min, Start von Hand: Karte „Läuft“ zählt Resultate, Bildschirm aus, nach 4 min Bericht in der Liste; „Öffnen“ zeigt Übersicht und Inhalte, „PDF“ öffnet den Druckdialog (Als PDF speichern), Teilen geht; Stopp mittendrin schreibt einen Bericht „Von Hand gestoppt“; Programm mit Uhrzeit in 3 min: startet von selbst (App im Hintergrund, Bildschirm aus), Hinweis „Genaue Startzeit erlauben“ falls angezeigt; Programm „Satelliten-Überflug“ Meteor-M2-4: nächster Überflug wird angezeigt, Schalter „geplant“ an, nach dem Überflug Bericht mit Bild (oder Hinweis); während eines Programms eine andere Funktion von Hand starten: Programm endet mit Hinweis
 
 **Technik**
 - [ ] **T-01** 30 Minuten UKW im Hintergrund: keine Aussetzer, Akku normal
@@ -142,19 +154,16 @@ Gain „Automatisch“. Der Fehlerbericht (Einstellungen → „Fehlerbericht te
 - [ ] **(neu)** Ein einzelner starker Durchgang (Funkgerät in einigen Metern, 3 s): die Verstärkung geht auf die Stufe, bei der er passt (nicht tiefer), bleibt dort bis 10 Minuten (je stärker der Sender, desto kürzer, mindestens eine Minute) und geht dann in einem Schritt hoch
 - [ ] **(neu)** Flugfunk oder Mittelwelle in AM, eine Minute ein Sender mit viel Modulation: der Wert bleibt gleich (höchstens ein Schritt herunter, wenn der Sender sehr stark ist)
 - [ ] **(neu)** ADS-B neben einem Flughafen starten: nach wenigen Sekunden keine Übersteuerung, Nachrichten/s mindestens wie mit festem Gain
-- [ ] **(neu)** DAB+ zuerst einen starken Ortssender hören, dann Suchlauf: auch schwächere Ensembles werden gefunden (mit 1.16.2 vergleichen); der Suchlauf dauert pro Kanal etwa 0,5–1,2 s länger (Simulation: 0,45 s auf einem leeren Kanal nach einem leeren, 0,9 s nach einem Wechsel; dazu der Neustart des Decoders; bei 38 Kanälen etwa 30–45 s)
+- [ ] **(neu)** DAB+ zuerst einen starken Ortssender hören, dann Suchlauf mit Gain „Automatisch“: die Zahl der gefundenen Sender zählt während des Suchlaufs hoch, am Ende mindestens so viele wie mit 1.17.0 oder einem festen Gain; der Suchlauf dauert über USB etwa 40–50 s (leerer Kanal etwa 0,7 s), über rtl_tcp etwas länger; im Fehlerbericht je Kanal höchstens eine Zeile „Gain auto DAB+: … (Suchlauf …)“ und „(Einmessen)“-Zeilen nur bei einem Kanal, der übersteuert. Danach einen gefundenen Sender abspielen: Ton nach wenigen Sekunden
 - [ ] **(neu)** V3 mit „Direct Sampling“ an: Kurzwelle unter 24 MHz ohne eigene Regelung (keine Zeile unter dem Schalter); ADS-B, DAB+, 433 MHz und UKW zeigen „Regelt die App selbst …“ bzw. „Gain auto“; vom UKW-Band auf Kurzwelle und zurück abstimmen: die Zeile verschwindet und kommt wieder
 - [ ] **(neu)** Über rtl_tcp (WLAN, am besten mit Last im Netz) wie im ersten Punkt das Band wechseln: Einmessen in wenigen Sekunden, ohne Hin und Her (Fehlerbericht: höchstens zwei „(Einmessen)“-Zeilen je Wechsel)
 - [ ] **(neu)** Stick mit R820T/R828D, Radio NFM: „Spektrum“ → „Fokus“ und zurück: je Umschalten ein Einmessen (Fehlerbericht: eine Folge von „(Einmessen)“-Zeilen, nicht zwei); im Spektrum hinein- und herauszoomen und verschieben (Tunerfilter wechselt die Breite): die Verstärkung springt nicht und es kommen keine „(Einmessen)“-Zeilen dazu, außer höchstens einmal kurz nach unten, wenn das Filter weiter wird als je seit dem Einmessen und daneben ein starker Sender liegt
 - [ ] **(neu)** 433 MHz mit eigenem Funkthermometer in der Nähe, eine halbe Stunde: die Verstärkung ändert sich nach den ersten Minuten kaum noch
 - [ ] **(neu)** Stick mit E4000, FC0012 oder FC0013 (falls vorhanden): Regelung und Schieber dürfen Stufen unter 0 dB wählen; dabei bleibt der Schalter „Automatisch“ so, wie er steht, und der Tuner regelt nicht selbst
 - [ ] **(neu)** DMR/dPMR simplex: der erste Durchgang nach dem Start darf kurz verzerrt beginnen, spätere nicht
-- [ ] **(neu)** „Je Funktion“ (= Stick): DMR auf einem guten Signal: Sync, Sprechgruppe, Ton (mit 1.17.1 nichts); UKW mit RDS nach 10 Minuten noch RDS; DAB+-Suchlauf findet Sender und zählt hoch
+- [ ] **(neu)** „Stick“: DMR auf einem guten Signal: Sync, Sprechgruppe, Ton (mit 1.17.1 nichts); UKW mit RDS nach 10 Minuten noch RDS; DAB+-Suchlauf findet Sender und zählt hoch
 - [ ] **(neu)** ADS-B 10 Minuten mit „Stick“ und 10 Minuten mit „App“ (Nachrichten/s vergleichen); Flugfunk (AM) nahe einem starken Tower mit „Stick“ erzwungen: pumpt das Rauschen? PMR (NFM) mit „Stick“ erzwungen: Rauschstoß am Anfang eines Durchgangs?
 - [ ] **(neu)** Über rtl_tcp mit „Stick“: das Protokoll des Servers zeigt Gain-Modus 0 (automatisch); ein Stick mit FC0012/FC0013 (falls vorhanden): FC0012 zeigt „Dieser Tuner hat keine eigene Regelung …“, FC0013 regelt selbst
-- [ ] **(neu)** UKW mit RDS auf „Automatisch“, Tunerfilter eng (Schalter an), 15 Minuten: RDS bleibt da; im Fehlerbericht nach dem Einmessen keine Zeile „Gain auto Analog: x -> y dB“ mit einem Sprung nach oben nach 1–2 Minuten (mit 1.17.1 kam er, und RDS fiel aus). Dasselbe mit dem Schalter aus
-- [ ] **(neu)** DMR (Digitaler Sprechfunk) auf einem guten Signal mit „Automatisch“: Sync, Sprechgruppe und Ton wie mit festem Gain; im Fehlerbericht steht die Verstärkung nach dem Einmessen auf einem ruhigen Kanal höchstens 6 dB über 33 dB (mit 1.17.1: 49,6 dB). Nach dem Update der erste Start jeder Funktion: kein gespeicherter Wert („(gespeichert)“ fehlt in der ersten Zeile „Gain auto …“)
-- [ ] **(neu)** Radio NFM mit einem schwachen Relais, das alle 30–60 s sendet, eine Stunde mit gelegentlichen starken Durchgängen (Funkgerät in einigen Metern): nach dem letzten starken Durchgang ist die Verstärkung nach höchstens etwa 11 Minuten wieder oben und bleibt dort, auch über einen Neustart der App hinweg (mit 1.17.1 blieb sie unten)
 
 ## Version 1.8.3: Korrekturen aus dem Review
 

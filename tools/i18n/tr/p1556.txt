@@ -1,0 +1,24 @@
+#1556
+en Several channels at once
+es Varios canales a la vez
+fr Plusieurs canaux à la fois
+pt Vários canais ao mesmo tempo
+zh 同时多个信道
+#1557
+en {0} known channels within 500 kHz of the frequency
+es {0} canales conocidos a menos de 500 kHz de la frecuencia
+fr {0} canaux connus à moins de 500 kHz de la fréquence
+pt {0} canais conhecidos a menos de 500 kHz da frequência
+zh 频率 500 kHz 范围内有 {0} 个已知信道
+#1558
+en No other known channel within 500 kHz of the frequency
+es Ningún otro canal conocido a menos de 500 kHz de la frecuencia
+fr Aucun autre canal connu à moins de 500 kHz de la fréquence
+pt Nenhum outro canal conhecido a menos de 500 kHz da frequência
+zh 频率 500 kHz 范围内没有其他已知信道
+#1559
+en outside
+es fuera
+fr hors bande
+pt fora
+zh 超出范围

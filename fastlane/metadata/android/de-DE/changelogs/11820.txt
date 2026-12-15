@@ -1,0 +1,1 @@
+• Neu: Auto-Recorder (Extras): Programme aus Analog und Decodern mit Frequenz und Dauer, im Hintergrund, von Hand, zu einer Uhrzeit oder beim nächsten Satelliten-Überflug; am Ende ein Bericht mit allen Resultaten (HTML, als PDF druckbar).

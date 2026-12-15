@@ -9,6 +9,9 @@
 #include <string>
 #include <thread>
 #include <unistd.h>
+#include <cerrno>
+#include <sys/ioctl.h>
+#include <linux/usbdevice_fs.h>
 #include "engine.h"
 #include "ft8_rx.h"
 #include "packet.h"
@@ -19,6 +22,7 @@
 #include "tetra.h"
 #include "tetrapol.h"
 #include "p25.h"
+#include "mpt1327.h"
 #include <algorithm>
 
 // librtlsdr and libusb report USB problems ("cb transfer status", "PLL not locked", ...) on
@@ -141,6 +145,13 @@ JNIEXPORT jlongArray JNICALL FN(recordBytes)(JNIEnv* env, jobject) {
 JNIEXPORT jlong JNICALL FN(netBytes)(JNIEnv*, jobject) { return (jlong)E().netBytes(); }
 JNIEXPORT jboolean JNICALL FN(isStreamError)(JNIEnv*, jobject) { return E().streamError.load(); }
 JNIEXPORT jint JNICALL FN(msSinceData)(JNIEnv*, jobject) { return E().msSinceData(); }
+// USB port reset of a stick that stopped delivering (USBDEVFS_RESET on its usbfs descriptor, as
+// rtl-tcp-android's recovery and the host's stick_reset do): the device keeps its address, its
+// interfaces are bound again. 0 = done, otherwise -errno. The engine must be closed.
+JNIEXPORT jint JNICALL FN(usbReset)(JNIEnv*, jobject, jint fd) {
+    if (fd < 0) return -EBADF;
+    return ioctl(fd, USBDEVFS_RESET, 0) == 0 ? 0 : -errno;
+}
 JNIEXPORT jboolean JNICALL FN(isLost)(JNIEnv*, jobject) { return E().isLost(); }
 JNIEXPORT jlong JNICALL FN(overruns)(JNIEnv*, jobject) { return (jlong)E().overruns(); }
 
@@ -353,6 +364,30 @@ JNIEXPORT jbyteArray JNICALL FN(p25Poll)(JNIEnv* env, jobject) {
     if (!arr) return nullptr;  // out of memory: exception pending in Java
     env->SetByteArrayRegion(arr, 0, (jsize)out.size(), reinterpret_cast<const jbyte*>(out.data()));
     return arr;
+}
+// MPT1327 control channel display: decoder kept here, fed with the complex channel samples (NFM 12.5 kHz)
+static Mpt1327Decoder mpt1327Rx;
+JNIEXPORT void JNICALL FN(setMpt1327Decoder)(JNIEnv*, jobject, jboolean on) {
+    E().analog.setIqSink(nullptr);  // waits for a feed() in progress
+    if (on) {
+        mpt1327Rx.reset();
+        E().analog.setIqSink([](const std::complex<float>* x, size_t n) { mpt1327Rx.feed(x, n); });
+    }
+}
+/** Decoder state, fields separated by 0x1F:
+ *  locked|channel(0 none, 1 control SYNC, 2 traffic/data SYNT)|sys(-1 none)|syncs|good|bad|systemCodewords|dataCodewords|
+ *  then the address codewords per message type in the order of Mpt1327Decoder::Msg */
+JNIEXPORT jbyteArray JNICALL FN(mpt1327Poll)(JNIEnv* env, jobject) {
+    Mpt1327Decoder::Stats st = mpt1327Rx.stats();
+    char b[512];
+    int n = snprintf(b, sizeof b, "%d\x1f%d\x1f%d\x1f%lld\x1f%lld\x1f%lld\x1f%lld\x1f%lld", st.locked, st.channel, st.sys, st.syncs, st.good, st.bad,
+                     st.systemCodewords, st.dataCodewords);
+    for (int i = 0; i < Mpt1327Decoder::MsgCount && n > 0 && n < (int)sizeof b; i++) n += snprintf(b + n, sizeof b - (size_t)n, "\x1f%lld", st.msg[i]);
+    n = std::max(0, std::min(n, (int)sizeof b - 1));
+    jbyteArray out = env->NewByteArray(n);
+    if (!out) return nullptr;  // out of memory: exception pending in Java
+    env->SetByteArrayRegion(out, 0, n, reinterpret_cast<const jbyte*>(b));
+    return out;
 }
 // M17: decoder and Codec 2 speech kept here, fed through the receiver's signalling sink; the
 // speech goes to the same output as DMR's (voicePcm, then level, 48 kHz and playout buffer)
@@ -712,6 +747,22 @@ JNIEXPORT jboolean JNICALL FN(getSpectrum)(JNIEnv* env, jobject, jfloatArray out
 
 JNIEXPORT jlong JNICALL FN(spectrumCenter)(JNIEnv*, jobject) { return (jlong)E().spectrum.lastCenter(); }
 
+// The searches' spectrum (search_spectrum.h): one dwell from the next samples after any retune
+JNIEXPORT jint JNICALL FN(searchSpectrumBegin)(JNIEnv*, jobject, jint dwellMs) {
+    return (jint)E().searchSpectrum.begin(dwellMs);
+}
+
+JNIEXPORT jint JNICALL FN(searchSpectrumRead)(JNIEnv* env, jobject, jint id, jfloatArray mean, jfloatArray max) {
+    if (env->GetArrayLength(mean) < SearchSpectrum::N || env->GetArrayLength(max) < SearchSpectrum::N) return -1;
+    std::vector<float> m(SearchSpectrum::N), x(SearchSpectrum::N);
+    const int r = E().searchSpectrum.read((uint32_t)id, m.data(), x.data());
+    if (r == 1) {
+        env->SetFloatArrayRegion(mean, 0, SearchSpectrum::N, m.data());
+        env->SetFloatArrayRegion(max, 0, SearchSpectrum::N, x.data());
+    }
+    return r;
+}
+
 // ---- DAB
 JNIEXPORT void JNICALL FN(dabTune)(JNIEnv*, jobject, jlong hz, jboolean scan) {
     E().setHwFrequency(hz);
@@ -742,6 +793,30 @@ JNIEXPORT void JNICALL FN(rawSetFifo)(JNIEnv* env, jobject, jstring path) {
     else E().raw.fifo.setPath(jstr(env, path));
 }
 JNIEXPORT void JNICALL FN(setPcmTap)(JNIEnv* env, jobject, jstring path) { E().analog.setPcmTap(jstr(env, path)); }
+// Pager wideband: channels (Hz) with one FIFO each; empty arrays stop
+JNIEXPORT void JNICALL FN(setPagerChannels)(JNIEnv* env, jobject, jlongArray hz, jobjectArray fifos) {
+    std::vector<int64_t> f;
+    std::vector<std::string> p;
+    const jsize n = hz ? env->GetArrayLength(hz) : 0;
+    if (n > 0) {
+        f.resize(n);
+        env->GetLongArrayRegion(hz, 0, n, reinterpret_cast<jlong*>(f.data()));
+    }
+    const jsize m = fifos ? env->GetArrayLength(fifos) : 0;
+    for (jsize i = 0; i < m; i++) {
+        auto s = (jstring)env->GetObjectArrayElement(fifos, i);
+        p.push_back(jstr(env, s));
+        env->DeleteLocalRef(s);
+    }
+    E().analog.multi.set(f, p);
+}
+JNIEXPORT jfloatArray JNICALL FN(pagerLevels)(JNIEnv* env, jobject) {
+    auto v = E().analog.multi.levels();
+    jfloatArray a = env->NewFloatArray((jsize)v.size());
+    if (!a) return nullptr;  // out of memory: exception pending in Java
+    if (!v.empty()) env->SetFloatArrayRegion(a, 0, (jsize)v.size(), v.data());
+    return a;
+}
 JNIEXPORT void JNICALL FN(setAudioMuted)(JNIEnv*, jobject, jboolean m) { E().analog.setAudioMuted(m); }
 
 }  // extern "C"

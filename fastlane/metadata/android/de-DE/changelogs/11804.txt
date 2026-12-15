@@ -1,0 +1,5 @@
+• DAB+-Suchlauf mit Gain „App“ findet wieder Sender.
+• Starke Funkdurchgänge halten die Verstärkung nicht mehr stundenlang unten.
+• DMR/dPMR/M17: Kanalsuche über einen eigenen Bereich mit Raster.
+• Karten: Knopf zurück zum eigenen Standort.
+• Pager, DMR, TETRA, Tetrapol, P25: ins Spektrum tippen oder ziehen zum Abstimmen.

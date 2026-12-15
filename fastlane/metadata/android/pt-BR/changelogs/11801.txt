@@ -1,0 +1,5 @@
+• Textos bem mais curtos e claros, em todos os idiomas.
+• Textos pequenos com espaçamento normal em vez de duplo.
+• Rádio: os indicadores (STEREO, AFC …) não são mais cortados; na horizontal o quadro da emissora não cobre mais os botões.
+• TETRA/Tetrapol: valores longos não sobrepõem mais os rótulos.
+• Fonte grande: nome e botões dos sensores cabem.

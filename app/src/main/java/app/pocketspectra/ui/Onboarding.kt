@@ -69,34 +69,34 @@ fun OnboardingDialog(onDone: () -> Unit) {
     val pages = listOf(
         Page(Icons.Default.CellTower, tr("Willkommen bei Pocket Spectra")) {
             LanguagePicker()
-            Para(tr("Pocket Spectra macht dein Handy mit einem RTL-SDR-Stick zum Funkempfänger:"))
+            Para(tr("Pocket Spectra macht dein Gerät mit einem RTL-SDR-Stick zum Funkempfänger:"))
             Bullet(tr("Analog"), tr("UKW mit RDS, Flugfunk, Amateurfunk, Kurzwelle, Speicher, Scanner, CTCSS/DCS"))
-            Bullet(tr("Digital"), tr("Funksensoren (433/868 MHz), DMR, dPMR und M17, Pager, SSTV-Bilder, Wettersatelliten, Schiffe (AIS), ACARS, VDL2, APRS, Wetterballons"))
+            Bullet(tr("Digital"), tr("Funksensoren (433/868 MHz), DMR, dPMR und M17, D-STAR und YSF ohne Sprache, Pager, SSTV-Bilder, Wetterfax, RTTY, Wettersatelliten, Schiffe (AIS), ACARS, APRS, Wetterballons, VDL2, FT8, DCF77 sowie die Netzanzeigen für TETRA, Tetrapol und P25"))
             Bullet("DAB+", tr("Digitalradio mit Senderliste, Favoriten und Slideshow"))
             Bullet("ADS-B", tr("Flugzeuge auf der Karte mit Foto und Route"))
             Bullet(tr("Extras"), tr("Bandplan und Antennenrechner – auch ohne Stick"))
             Para(tr("Tipp: Halte das Handy im Radio quer – dann siehst du das Spektrum groß."))
         },
         Page(Icons.Default.Usb, tr("Stick anschließen")) {
-            Para(tr("Den Stick über einen USB-OTG-Adapter (USB-C auf USB-A) anstecken. Beim ersten Mal fragt Android, ob Pocket Spectra den Stick benutzen darf – mit „OK“ bestätigen."))
-            Para(tr("Manche Handys schalten OTG in den Einstellungen ab oder nach einigen Minuten automatisch aus (z. B. Ulefone, Oppo, Realme). Dann unter Einstellungen → Weitere Verbindungen → OTG einschalten."))
+            Para(tr("Stick anstecken, am Handy per USB-OTG-Adapter; unter Android die Frage mit „OK“ bestätigen."))
+            Para(tr("Manche Handys schalten OTG ab (z. B. Ulefone, Oppo, Realme): Einstellungen → Weitere Verbindungen → OTG."))
             Para(tr("Der Empfang läuft im Hintergrund weiter. Bricht die Verbindung kurz ab, verbindet die App selbst neu."))
-            Para(tr("Unterstützt werden RTL2832U-Sticks, z. B. RTL-SDR Blog V3/V4 und Nooelec. Für Kurzwelle unter 24 MHz brauchst du einen V4 oder Direct Sampling beim V3."))
+            Para(tr("RTL2832U-Sticks, z. B. RTL-SDR Blog V3/V4, Nooelec. Kurzwelle unter 24 MHz: V4 oder V3 mit Direct Sampling."))
         },
         Page(Icons.Default.SettingsInputAntenna, tr("Die richtige Antenne")) {
-            Para(tr("Die mitgelieferte Teleskopantenne funktioniert, wenn du sie auf die Frequenz einstellst. Jedes Element des Dipols etwa so lang (genau für jede Frequenz: Extras → Antennenrechner):"))
+            Para(tr("Die Teleskopantenne passt, wenn du sie auf die Frequenz einstellst. Länge je Element (genau: Extras → Antennen):"))
             ANTENNAS.forEach { (band, len) ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                     Text(band, fontSize = Type.Label, modifier = Modifier.weight(1f))
                     Text(len, fontSize = Type.Label, color = Accent, fontWeight = FontWeight.SemiBold)
                 }
             }
-            Para(tr("Am Fenster oder draußen ist der Empfang viel besser als im Raum. Ein USB-Verlängerungskabel hilft, den Stick vom Handy wegzubringen (weniger Störungen)."))
+            Para(tr("Am Fenster oder draußen ist der Empfang viel besser. Ein USB-Verlängerungskabel hält Störungen des Geräts fern."))
         },
         Page(Icons.Default.CloudOff, tr("Offline und Datenschutz")) {
-            Para(tr("Alles funktioniert ohne Internet. Mit Internet kommen dazu: Kartenkacheln, solange eine Karte offen ist; aktuelle Bahndaten, wenn du Digital → Satelliten öffnest; Typ, Route und Foto von Flugzeugen nur, wenn du das im Tab ADS-B einschaltest. Alle Dienste: Einstellungen → Über."))
-            Para(tr("Für unterwegs kannst du Straßenkarten für dein Bundesland herunterladen (Karte → „Karten“)."))
-            Para(tr("Empfangene Nachrichten (Pager, ACARS) bleiben auf dem Gerät. Viele Länder verbieten, Aussendungen abzuhören oder zu dekodieren, die nicht für dich bestimmt sind, oder solche Aussendungen zu verwenden oder weiterzugeben; für die Einhaltung der Gesetze am Ort der Nutzung bist allein du verantwortlich. Mehr unter Einstellungen → Über → Rechtliches."))
+            Para(tr("Alles geht offline. Mit Internet zusätzlich: Kartenkacheln, Satelliten-Bahndaten und – nur wenn eingeschaltet – Flugzeugdetails. Liste: Einstellungen → Über."))
+            Para(tr("Für unterwegs kannst du Straßenkarten für deine Region herunterladen (Karte → „Karten“)."))
+            Para(tr("Nachrichten bleiben auf dem Gerät. Fremde Aussendungen abzuhören oder weiterzugeben ist in vielen Ländern verboten; dafür bist du verantwortlich. Mehr: Einstellungen → Über."))
             Para(tr("Bei Problemen: Einstellungen → „Fehlerbericht teilen“. Den Bericht verschickst nur du selbst."))
         },
     )

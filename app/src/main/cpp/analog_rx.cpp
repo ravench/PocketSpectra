@@ -413,6 +413,7 @@ void AnalogRx::onSamples(const uint8_t* cu8, size_t nBytes) {
         stereoOut_.resize(2 * (n / 5 + 16));
     }
     cu8ToComplex(cu8, buf_.data(), n);
+    if (multi.active()) multi.process(buf_.data(), n, stickCenter_.load(std::memory_order_relaxed), inRate_);
     nco_.mix(buf_.data(), n);
     size_t m = dec1_.process(buf_.data(), n, mid_.data());
     // Lines marked by hand are removed from the channel before any demodulation (and before the WFM

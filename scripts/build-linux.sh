@@ -31,6 +31,7 @@ echo "== Decoder"
 tool() { strip -o "$LIB/lib$2.so" "$1"; echo "  lib$2.so"; }
 # rtl_433 from a copy outside the repository: its CMake would otherwise stamp the app's git
 # commit into the program
+rm -rf "$OUT/rtl_433"  # its cache names the temporary source folder of the last run
 SRC=$(mktemp -d); trap 'rm -rf "${SRC:?}"' EXIT; cp -r "$ROOT/third_party/rtl_433/." "$SRC/"
 cmake -S "$SRC" -B "$OUT/rtl_433" -DCMAKE_BUILD_TYPE=Release -DENABLE_RTLSDR=OFF -DENABLE_SOAPYSDR=OFF \
   -DENABLE_OPENSSL=OFF -DBUILD_TESTING=OFF -DBUILD_DOCUMENTATION=OFF >/dev/null
@@ -114,7 +115,7 @@ exit 0
 EOF
 chmod 755 "$P/DEBIAN/postinst" "$P/DEBIAN/postrm"
 echo /etc/modprobe.d/pocketspectra-blacklist.conf > "$P/DEBIAN/conffiles"
-SIZE=$(du -sk --exclude=DEBIAN "$P" | cut -f1)
+SIZE=$(du -sk --apparent-size --exclude=DEBIAN "$P" | cut -f1)
 cat > "$P/DEBIAN/control" <<EOF
 Package: pocketspectra
 Version: $VERSION
@@ -133,4 +134,4 @@ Description: SDR receiver for RTL-SDR sticks
 EOF
 DEB=$OUT/pocketspectra_${VERSION}_$ARCH.deb
 dpkg-deb --root-owner-group -Zxz --build "$P" "$DEB" >/dev/null
-echo "  $DEB ($(du -h "$DEB" | cut -f1))"
+echo "  $DEB ($(du -h --apparent-size "$DEB" | cut -f1))"

@@ -1,0 +1,5 @@
+• Texte deutlich kürzer und klarer, in allen Sprachen.
+• Kleine Texte mit normalem Zeilenabstand statt doppeltem.
+• Radio: Statusanzeigen (STEREO, AFC …) werden nicht mehr abgeschnitten; im Querformat überdeckt die Senderanzeige die Knöpfe nicht mehr.
+• TETRA/Tetrapol: lange Werte überschreiben die Beschriftung nicht mehr.
+• Große Schrift: App-Name und Sensoren-Knöpfe passen.

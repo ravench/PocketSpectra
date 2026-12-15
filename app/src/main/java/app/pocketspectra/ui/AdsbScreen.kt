@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Radar
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -110,16 +112,32 @@ fun AdsbScreen() {
     }
 
     Column(Modifier.fillMaxSize()) {
-        // ---- header: start/stop and view switch, counters below (no squeezed text)
-        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            BigActionButton(if (active) tr("Stopp") else tr("Empfang starten"), active, onClick = { if (active) Radio.stop() else start() })
-            Spacer(Modifier.weight(1f))
-            FilterChip(selected = view == 0, onClick = { view = 0; Radio.prefs.adsbView = 0 }, label = { Text(tr("Karte"), maxLines = 1, softWrap = false) })
-            Spacer(Modifier.width(6.dp))
-            FilterChip(selected = view == 1, onClick = { view = 1; Radio.prefs.adsbView = 1 }, label = { Text(tr("Radar"), maxLines = 1, softWrap = false) })
+        // ---- header: start/stop and view switch, counters below (no squeezed text); away while
+        // the list is pulled all the way up
+        val sheetUp by MapSheet.expanded
+        if (!sheetUp || view != 0) Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            BigActionButton(if (active) tr("Stopp") else tr("Empfang starten"), active, onClick = { if (active) Radio.stop() else start() }, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(12.dp))
+            // view switch as two icons in one box: fits beside the button in every language
+            androidx.compose.material3.Surface(color = Surface1, shape = RoundedCornerShape(Corner.M)) {
+                Row(Modifier.padding(4.dp)) {
+                    listOf(
+                        Triple(0, androidx.compose.material.icons.Icons.Default.Map, tr("Karte")),
+                        Triple(1, androidx.compose.material.icons.Icons.Default.Radar, tr("Radar")),
+                    ).forEach { (v, icon, label) ->
+                        androidx.compose.material3.IconButton(
+                            onClick = { view = v; Radio.prefs.adsbView = v },
+                            colors = androidx.compose.material3.IconButtonDefaults.iconButtonColors(
+                                containerColor = if (view == v) Selected else androidx.compose.ui.graphics.Color.Transparent,
+                                contentColor = if (view == v) Accent else TextDim,
+                            ),
+                        ) { androidx.compose.material3.Icon(icon, label) }
+                    }
+                }
+            }
         }
-        Text(
-            if (active) "${countOf(aircraft.size, tr("Flugzeug"), tr("Flugzeuge"))} · ${countOf(rate.toInt(), tr("Nachricht"), tr("Nachrichten"))}/s" + (if (gainStick) " · " + tr("Gain auto (Stick)") else autoGain?.let { " · " + tr("Gain auto {0} dB", Math.round(it)) } ?: "") else tr("1090 MHz · ADS-B · Antenne ca. 7 cm, frei am Fenster"),
+        if (!sheetUp || view != 0) Text(
+            if (active) "${countOf(aircraft.count { !it.stale }, tr("Flugzeug"), tr("Flugzeuge"))} · ${countOf(rate.toInt(), tr("Nachricht"), tr("Nachrichten"))}/s" + (if (gainStick) " · " + tr("Gain auto (Stick)") else autoGain?.let { " · " + tr("Gain auto {0} dB", Math.round(it)) } ?: "") else tr("1090 MHz · ADS-B · Antenne ca. 7 cm, frei am Fenster"),
             color = TextDim, fontSize = Type.Caption, maxLines = 1,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp),
         )
@@ -154,7 +172,7 @@ fun AdsbScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(tr("Fotos & Details online"), fontSize = Type.Body)
-                            Text(tr("Sendet die 24-Bit-Adresse (ICAO-Hexcode) und das Rufzeichen jedes empfangenen Flugzeugs an adsbdb.com (Typ, Kennzeichen, Route); Fotos von der Adresse, die adsbdb.com nennt"), color = TextDim, fontSize = Type.Hint)
+                            Text(tr("Sendet ICAO-Adresse und Rufzeichen an adsbdb.com (Typ, Kennzeichen, Route, Foto), ohne Foto dort die ICAO-Adresse an planespotters.net"), color = TextDim, fontSize = Type.Hint)
                         }
                         Switch(checked = online, onCheckedChange = setOnline)
                     }
@@ -163,7 +181,7 @@ fun AdsbScreen() {
                 if (aircraft.isEmpty()) {
                     item {
                         Text(
-                            if (active) tr("Warte auf Flugzeuge …") else tr("Starte den Empfang, um Flugzeuge in der Nähe zu sehen."),
+                            if (active) tr("Warte auf Flugzeuge …") else tr("Empfang starten, um Flugzeuge zu sehen"),
                             color = TextDim,
                             fontSize = Type.Body,
                         )
@@ -239,11 +257,14 @@ private fun Radar(list: List<Aircraft>, home: Pair<Double, Double>?, rangeKm: In
             val py = c.y - (y / rangeKm * r).toFloat()
             if (px < 0 || py < 0 || px > size.width || py > size.height) continue
             val sel = a.hex == selected
+            // not heard for over a minute: faded and without height, as in the list (an emergency
+            // squawk too: it is no longer current)
+            val old = a.stale && !sel
             val col = when {
-                a.emergency != null -> Bad
+                a.emergency != null && !a.stale -> Bad
                 sel -> Warn
                 else -> altitudeColor(a.altitudeFt, onLight = !IsDarkTheme)
-            }
+            }.let { if (old) it.copy(alpha = 0.4f) else it }
             val s = (if (sel) 9 else 7).dp.toPx()
             rotate(a.trackDeg?.toFloat() ?: 0f, Offset(px, py)) {
                 val path = Path().apply {
@@ -255,7 +276,7 @@ private fun Radar(list: List<Aircraft>, home: Pair<Double, Double>?, rangeKm: In
                 }
                 drawPath(path, col)
             }
-            val label = (a.callsign ?: a.hex) + (a.altitudeFt?.let { "\n${it / 100}" } ?: "")
+            val label = (a.callsign ?: a.hex) + (a.altitudeFt?.takeIf { !old }?.let { "\n${it / 100}" } ?: "")
             drawText(measurer.measure(label, TextStyle(color = col, fontSize = Type.Tiny, lineHeight = 11.sp)), topLeft = Offset(px + s, py - s))
         }
     }
@@ -358,7 +379,7 @@ private fun OnlineLookupHint(onEnable: () -> Unit, onDismiss: () -> Unit) {
         Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp)) {
             Text(tr("Flugzeugdetails online nachschlagen?"), fontSize = Type.Body, fontWeight = FontWeight.SemiBold)
             Text(
-                tr("Ausgeschaltet zeigt die App nur, was die Flugzeuge selbst senden. Eingeschaltet werden die 24-Bit-Adresse (ICAO-Hexcode) und das Rufzeichen jedes empfangenen Flugzeugs an adsbdb.com gesendet, um Typ, Kennzeichen und Route nachzuschlagen; die Fotos kommen von der Adresse, die adsbdb.com nennt. Später änderbar: Radar → „Fotos & Details online“."),
+                tr("Aus: nur, was die Flugzeuge senden. An: ICAO-Adresse und Rufzeichen gehen an adsbdb.com für Typ, Kennzeichen, Route und Foto; hat adsbdb kein Foto, geht die ICAO-Adresse an planespotters.net. Später: Radar → „Fotos & Details online“."),
                 color = TextDim, fontSize = Type.Hint,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -389,6 +410,9 @@ private fun androidx.compose.foundation.layout.ColumnScope.MapView(
     val scaffold = androidx.compose.material3.rememberBottomSheetScaffoldState()
     val sheetScope = androidx.compose.runtime.rememberCoroutineScope()
     val expanded = scaffold.bottomSheetState.targetValue == androidx.compose.material3.SheetValue.Expanded
+    // only once the sheet has settled at the top: hiding the header while the finger still
+    // drags made the layout jump
+    ReportMapSheet(scaffold.bottomSheetState.currentValue == androidx.compose.material3.SheetValue.Expanded)
     androidx.compose.material3.BottomSheetScaffold(
         scaffoldState = scaffold,
         modifier = Modifier.weight(1f),
@@ -400,7 +424,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.MapView(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         if (aircraft.isEmpty()) (if (active) tr("Warte auf Flugzeuge …") else tr("Empfang starten, um Flugzeuge zu sehen"))
-                        else "${countOf(aircraft.size, tr("Flugzeug"), tr("Flugzeuge"))}",
+                        else "${countOf(aircraft.count { !it.stale }, tr("Flugzeug"), tr("Flugzeuge"))}",
                         fontSize = Type.Label,
                         color = TextDim,
                         modifier = Modifier.weight(1f),
@@ -464,14 +488,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.MapView(
                 Modifier.matchParentSize(), aircraft, tracks, home, selected,
                 onSelect = onSelect, offlineMaps = offline, focus = focus, focusKey = focusKey,
             )
-            Surface(
-                onClick = { mapsSheet = true },
-                color = Surface1.copy(alpha = 0.92f),
-                shape = RoundedCornerShape(Corner.M),
-                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-            ) {
-                Text(tr("Karten") + if (offline.isNotEmpty()) " (${offline.size})" else "", fontSize = Type.Label, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
-            }
+            MapButtons(offline.size, onMaps = { mapsSheet = true }) { focus = it; focusKey++ }
         }
     }
     if (mapsSheet) OfflineMapsSheet { mapsSheet = false }

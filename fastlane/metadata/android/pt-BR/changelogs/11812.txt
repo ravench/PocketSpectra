@@ -1,0 +1,2 @@
+• A opção «Quem regula» agora se chama «Controle de ganho».
+• Manual: lista de perfis de ganho e texto do foco corrigidos.

@@ -44,7 +44,7 @@ import app.pocketspectra.data.AntennaDesign
 import app.pocketspectra.sdr.Radio
 import java.util.Locale
 
-/** Extras: band plan, antenna calculator (no stick needed) and the recordings. */
+/** Extras: band plan, antenna calculator (no stick needed), the recordings, the user's own quick-select entries and the auto recorder. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExtrasScreen(onOpenRadio: () -> Unit = {}) {
@@ -56,11 +56,15 @@ fun ExtrasScreen(onOpenRadio: () -> Unit = {}) {
             Tab(selected = page == 0, onClick = { page = 0 }, text = { Text(tr("Bandplan"), maxLines = 1, softWrap = false) })
             Tab(selected = page == 1, onClick = { page = 1 }, text = { Text(tr("Antennen"), maxLines = 1, softWrap = false) })
             Tab(selected = page == 2, onClick = { page = 2 }, text = { Text(tr("Aufnahmen"), maxLines = 1, softWrap = false) })
+            Tab(selected = page == 3, onClick = { page = 3 }, text = { Text(tr("Schnellwahl"), maxLines = 1, softWrap = false) })
+            Tab(selected = page == 4, onClick = { page = 4 }, text = { Text(tr("Auto-Recorder"), maxLines = 1, softWrap = false) })
         }
         when (page) {
             0 -> BandPlanList(a.freq, onPicked = onOpenRadio)
             1 -> AntennaCalculator()
-            else -> RecordingsScreen()
+            2 -> RecordingsScreen()
+            3 -> UserPresetsScreen()
+            else -> AutoRecorderScreen()
         }
     }
 }
@@ -71,7 +75,7 @@ private val QUICK get() = listOf(
     "DAB+" to "202", "433 MHz" to "433,92", "868 MHz" to "868", "ADS-B" to "1090",
 ).map { (name, mhz) -> name to app.pocketspectra.data.localDecimal(mhz) }  // like the field: "137.5" in English
 /** Shortening factors: thin wire, tube, theoretical value. */
-private val FACTORS get() = listOf(0.95 to tr("0,95 Draht"), 0.97 to tr("0,97 Rohr"), 1.0 to tr("1,00 ideal"))
+private val FACTORS get() = listOf(0.95 to tr("0,95 Draht"), 0.97 to tr("0,97 Rohr, Teleskop"), 1.0 to tr("1,00 ideal"))
 
 /** Hz as MHz text for the input field ("1090", "202,928"). */
 private fun mhzText(hz: Long): String =
@@ -95,7 +99,6 @@ private fun AntennaCalculator() {
         item {
             Surface(color = Surface1, shape = RoundedCornerShape(Corner.L), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(tr("Frequenz eingeben, die Längen werden sofort berechnet."), color = TextDim, fontSize = Type.Caption)
                     OutlinedTextField(
                         value = text,
                         onValueChange = { text = it },
@@ -116,7 +119,7 @@ private fun AntennaCalculator() {
                         onClick = { text = mhzText(radioFreq) },
                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
                     ) { Text(tr("Aktuelle Radiofrequenz übernehmen ({0} MHz)", String.format(app.pocketspectra.i18n.I18n.locale, "%.3f", radioFreq / 1e6))) }
-                    Text(tr("Verkürzungsfaktor (dünner Draht 0,95, Rohr oder Teleskop 0,97)"), color = TextDim, fontSize = Type.Caption)
+                    Text(tr("Verkürzungsfaktor"), color = TextDim, fontSize = Type.Caption)
                     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
                     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FACTORS.forEach { (v, label) ->
@@ -136,7 +139,7 @@ private fun AntennaCalculator() {
             items(AntennaCalc.designs(mhz, k), key = { it.name }) { DesignCard(it) }
             item {
                 Text(
-                    tr("Richtwerte: Etwas länger zuschneiden und dann kürzen. Die Teleskopantenne des Sticks ist ein Dipol – jedes Element auf die Länge „Jedes Element“ ausziehen."),
+                    tr("Richtwerte: länger zuschneiden, dann kürzen. Die Teleskopantenne ist ein Dipol: jedes Element auf „Jedes Element“ ausziehen."),
                     color = TextDim, fontSize = Type.Hint,
                 )
             }

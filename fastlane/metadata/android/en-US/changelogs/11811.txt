@@ -1,0 +1,4 @@
+• Map list (ADS-B, APRS) opens more gently.
+• Band favourite no longer stops a running decoder; SSTV/FT8: a tap hits the signal.
+• A position entered by hand is kept.
+• ADS-B: old aircraft also marked on radar and in details, counts only current ones.

@@ -13,6 +13,7 @@
 #include "fifo_writer.h"
 #include "recorder.h"
 #include "sdr_device.h"
+#include "search_spectrum.h"
 #include "spectrum.h"
 #include "spur_cal.h"
 #include "spur_filter.h"
@@ -114,6 +115,8 @@ public:
     AcarsRx acars;
     RawFifoSink raw;  // rtl_433 (Ism) and dump1090 (Adsb)
     Spectrum spectrum;
+    // the signal searches' spectrum: computed only during a dwell a search asked for
+    SearchSpectrum searchSpectrum;
     std::atomic<bool> streamError{false};
     // ms since the stick delivered the last buffer, -1 when not streaming (stall watchdog)
     int msSinceData() const;

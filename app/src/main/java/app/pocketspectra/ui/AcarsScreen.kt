@@ -69,7 +69,7 @@ fun AcarsScreen() {
             ScreenHeader(
                 icon = Icons.AutoMirrored.Filled.Message,
                 title = "ACARS",
-                description = tr("Textnachrichten zwischen Flugzeugen und Boden, alle vier europäischen Kanäle gleichzeitig. Antenne für ca. 130 MHz (etwa 55 cm), Reichweite bis ca. 200 km."),
+                description = tr("Datenfunk Flugzeug–Boden, vier Kanäle gleichzeitig. Antenne ca. 55 cm (130 MHz), bis ca. 200 km."),
                 running = active,
                 startLabel = tr("Empfang starten"),
                 onStart = { Radio.startAcars() },

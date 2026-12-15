@@ -51,6 +51,7 @@ import kotlinx.coroutines.delay
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun IsmScreen() {
+    val inFrame = LocalDigitalFrame.current  // the digital frame shows frequency and spectrum
     val fn by Radio.function.collectAsState()
     val freq by Radio.ismFreq.collectAsState()
     val analyze by Radio.ismAnalyze.collectAsState()
@@ -71,15 +72,15 @@ fun IsmScreen() {
             ScreenHeader(
                 icon = androidx.compose.material.icons.Icons.Default.Sensors,
                 title = if (analyze) tr("Signalanalyse") else tr("Funksensoren"),
-                description = if (analyze) tr("Analysiert jedes Funksignal: Modulation, Pulsbreiten, Pegel, Frequenzversatz. Unbekannte Signale werden als Rohdaten gespeichert.")
-                else tr("Erkennt Funk-Thermometer, Wetterstationen, Funkschalter, Reifendrucksensoren und über 250 weitere Gerätetypen."),
+                description = if (analyze) tr("Zeigt Modulation, Pulse, Pegel und Versatz jedes Signals. Unbekanntes wird als Rohdaten gespeichert.")
+                else tr("Erkennt über 250 Gerätetypen: Thermometer, Wetterstationen, Funkschalter, Reifendruck."),
                 running = active,
                 startLabel = tr("Empfang starten"),
                 onStart = { Radio.startIsm() },
                 onStop = { Radio.stop() },
                 status = if (!active) null else if (analyze) "${countOf(captures.size, tr("Signal"), tr("Signale"))}" else "${countOf(messages, tr("Telegramm"), tr("Telegramme"))}",
             ) {
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = !analyze, onClick = { Radio.setIsmAnalyze(false) }, label = { Text(tr("Geräte erkennen"), maxLines = 1, softWrap = false) })
                     FilterChip(selected = analyze, onClick = { Radio.setIsmAnalyze(true) }, label = { Text(tr("Signalanalyse"), maxLines = 1, softWrap = false) })
                 }
@@ -91,15 +92,7 @@ fun IsmScreen() {
             }
         }
         error?.let { item { Text(it, color = Bad) } }
-        item {
-            SpectrumWaterfall(
-                modifier = Modifier.fillMaxWidth().height(if (analyze) 170.dp else 130.dp),
-                active = active,
-                centerHz = freq,
-                spanHz = 250_000,
-                markerHz = null,
-            )
-        }
+        if (!inFrame) item { IsmSpectrum() }
         if (analyze) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -140,7 +133,7 @@ fun IsmScreen() {
                 item {
                     Column {
                         Text(
-                            tr("{0} Funksignale empfangen, davon {1} von einem bekannten Gerät. Unbekannte Signale (z. B. Fernbedienungen, Funkgeräte, LoRa) zeigt die Signalanalyse.", packets.received, packets.decoded),
+                            tr("{0} Funksignale, {1} von bekannten Geräten. Unbekannte zeigt die Signalanalyse.", packets.received, packets.decoded),
                             color = TextDim,
                             fontSize = Type.Caption,
                         )
@@ -246,4 +239,19 @@ private fun ago(ms: Long): String {
         s < 3600 -> tr("vor {0} min", s / 60)
         else -> tr("vor {0} h", s / 3600)
     }
+}
+
+/** 250 kHz around the sensor band. */
+@Composable
+fun IsmSpectrum() {
+    val fn by Radio.function.collectAsState()
+    val freq by Radio.ismFreq.collectAsState()
+    val analyze by Radio.ismAnalyze.collectAsState()
+    SpectrumWaterfall(
+        modifier = Modifier.fillMaxWidth().height(if (analyze) 150.dp else 120.dp),
+        active = fn == Function.ISM,
+        centerHz = freq,
+        spanHz = 250_000,
+        markerHz = null,
+    )
 }

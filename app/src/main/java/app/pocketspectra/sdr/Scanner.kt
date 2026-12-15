@@ -79,6 +79,77 @@ internal fun failedCheck(old: SkipState?, sweep: Long, failsToSkip: Int, now: Lo
     return SkipState(0, sweep, level, now + minOf(baseMs shl minOf(level - 1, 20), maxMs))
 }
 
+/** Channels that can be measured with one stick centre frequency. */
+internal class ScanWindow(val center: Long, val channels: List<ScanChannel>)
+
+/**
+ * The usable part of a stick window: from [SCAN_HOLE_HZ] to [scanEdgeHz] on both sides of the
+ * centre (the same limits as Engine::analogTune: the DC spike in the middle, the band edges).
+ */
+internal const val SCAN_HOLE_HZ = 151_000L
+internal fun scanEdgeHz(rate: Int): Long = (rate * 0.40).toLong() - 101_000
+
+/** Groups sorted channels so each window needs one retune, avoiding the DC spike and band edges. */
+internal fun planScanWindows(channels: List<ScanChannel>, rate: Int): List<ScanWindow> {
+    val edge = scanEdgeHz(rate)
+    val hole = SCAN_HOLE_HZ
+    // below about 630 kS/s no channel fits between hole and edge: the loop would never end
+    require(edge > hole + 1_000) { "Abtastrate $rate zu klein für den Suchlauf" }
+    val remaining = channels.toMutableList()
+    val out = mutableListOf<ScanWindow>()
+    while (remaining.isNotEmpty()) {
+        val first = remaining.first().freq
+        // the window sits above its first channel; near the top of the tuner it moves down so the
+        // stick is never tuned past MAX_FREQ_HZ (below the first channel when that is in the top hole)
+        var center = minOf(first + edge - 1_000, MAX_FREQ_HZ)
+        if (first > center - hole) center = first - hole - 1_000
+        val inWin = remaining.filter { abs(it.freq - center) in hole until edge }
+        out += ScanWindow(center, inWin)
+        remaining.removeAll(inWin.toSet())
+    }
+    return out
+}
+
+/** Noise floor of a spectrum: the lower quartile of all bins (busy channels do not raise it); [sorted] is scratch space. */
+internal fun scanNoiseFloor(spec: FloatArray, sorted: FloatArray = FloatArray(spec.size)): Float {
+    System.arraycopy(spec, 0, sorted, 0, spec.size)
+    sorted.sort(0, spec.size)
+    return sorted[spec.size / 4]
+}
+
+/**
+ * Level and spread of empty channels: the spectrum is averaged over channel-wide groups of
+ * bins (like a channel measurement), relative to [floor]; most groups are empty, so the median
+ * is the typical empty channel and median minus 10 % quantile its fluctuation. [groups]: scratch.
+ */
+internal fun scanChannelNoise(spec: FloatArray, widthHz: Int, rate: Int, floor: Float, groups: FloatArray = FloatArray(spec.size)): Pair<Float, Float> {
+    val m = max(1, (widthHz / (rate.toDouble() / spec.size)).toInt())
+    var k = 0
+    var i = 0
+    while (i + m <= spec.size) {
+        var sum = 0.0
+        for (j in i until i + m) sum += 10.0.pow(spec[j] / 10.0)
+        groups[k++] = (10 * log10(sum / m)).toFloat() - floor
+        i += m
+    }
+    if (k < 5) return 0f to 0f
+    val g = groups.copyOf(k).also { it.sort() }
+    return g[k / 2] to (g[k / 2] - g[k / 10])
+}
+
+/** Power of [ch] (mean over its bandwidth) relative to the noise floor, in dB, in a spectrum taken at [center]. */
+internal fun scanChannelSnr(spec: FloatArray, ch: ScanChannel, center: Long, rate: Int, floor: Float): Float {
+    val n = spec.size
+    val binHz = rate.toDouble() / n
+    fun bin(hz: Long) = ((hz - center) / binHz + n / 2).toInt().coerceIn(0, n - 1)
+    val half = max(app.pocketspectra.data.channelWidth(ch.bandwidth) / 2, (binHz / 2).toInt())
+    val a = bin(ch.freq - half)
+    val b = max(bin(ch.freq + half), a)
+    var sum = 0.0
+    for (i in a..b) sum += 10.0.pow(spec[i] / 10.0)
+    return (10 * log10(sum / (b - a + 1))).toFloat() - floor
+}
+
 /** Scanner state for the UI: running, what it hears, hold, locked-out channels, hits. */
 data class ScanState(
     val running: Boolean = false,
@@ -286,26 +357,6 @@ class Scanner(private val scope: CoroutineScope) {
 
     // ------------------------------------------------------------------
 
-    /** Channels that can be measured with one stick centre frequency. */
-    private class Window(val center: Long, val channels: List<ScanChannel>)
-
-    /** Groups channels so each window needs one retune, avoiding the DC spike and band edges. */
-    private fun plan(channels: List<ScanChannel>, rate: Int): List<Window> {
-        val edge = (rate * 0.40).toLong() - 101_000   // same limits as Engine::analogTune
-        val hole = 151_000L
-        // below about 630 kS/s no channel fits between hole and edge: the loop would never end
-        require(edge > hole + 1_000) { "Abtastrate $rate zu klein für den Suchlauf" }
-        val remaining = channels.toMutableList()
-        val out = mutableListOf<Window>()
-        while (remaining.isNotEmpty()) {
-            val center = remaining.first().freq + edge - 1_000
-            val inWin = remaining.filter { abs(it.freq - center) in hole until edge }
-            out += Window(center, inWin)
-            remaining.removeAll(inWin.toSet())
-        }
-        return out
-    }
-
     private val spec = FloatArray(NativeSdr.SPECTRUM_BINS)
     private val sorted = FloatArray(NativeSdr.SPECTRUM_BINS)
 
@@ -323,47 +374,13 @@ class Scanner(private val scope: CoroutineScope) {
         return null
     }
 
-    /** Noise floor of the current spectrum: the lower quartile of all bins (busy channels do not raise it). */
-    private fun noiseFloor(): Float {
-        System.arraycopy(spec, 0, sorted, 0, spec.size)
-        sorted.sort()
-        return sorted[sorted.size / 4]
-    }
+    private fun noiseFloor(): Float = scanNoiseFloor(spec, sorted)
 
     private val groups = FloatArray(NativeSdr.SPECTRUM_BINS)
 
-    /**
-     * Level and spread of empty channels: the spectrum is averaged over channel-wide groups of
-     * bins (like a channel measurement), relative to [floor]; most groups are empty, so the median
-     * is the typical empty channel and median minus 10 % quantile its fluctuation.
-     */
-    private fun channelNoise(widthHz: Int, rate: Int, floor: Float): Pair<Float, Float> {
-        val m = max(1, (widthHz / (rate.toDouble() / spec.size)).toInt())
-        var k = 0
-        var i = 0
-        while (i + m <= spec.size) {
-            var sum = 0.0
-            for (j in i until i + m) sum += 10.0.pow(spec[j] / 10.0)
-            groups[k++] = (10 * log10(sum / m)).toFloat() - floor
-            i += m
-        }
-        if (k < 5) return 0f to 0f
-        val g = groups.copyOf(k).also { it.sort() }
-        return g[k / 2] to (g[k / 2] - g[k / 10])
-    }
+    private fun channelNoise(widthHz: Int, rate: Int, floor: Float): Pair<Float, Float> = scanChannelNoise(spec, widthHz, rate, floor, groups)
 
-    /** Channel power (mean over its bandwidth) relative to the noise floor, in dB. */
-    private fun snr(ch: ScanChannel, center: Long, rate: Int, floor: Float): Float {
-        val n = spec.size
-        val binHz = rate.toDouble() / n
-        fun bin(hz: Long) = ((hz - center) / binHz + n / 2).toInt().coerceIn(0, n - 1)
-        val half = max(app.pocketspectra.data.channelWidth(ch.bandwidth) / 2, (binHz / 2).toInt())
-        val a = bin(ch.freq - half)
-        val b = max(bin(ch.freq + half), a)
-        var sum = 0.0
-        for (i in a..b) sum += 10.0.pow(spec[i] / 10.0)
-        return (10 * log10(sum / (b - a + 1))).toFloat() - floor
-    }
+    private fun snr(ch: ScanChannel, center: Long, rate: Int, floor: Float): Float = scanChannelSnr(spec, ch, center, rate, floor)
 
     /**
      * Scan loop: for each window retune, wait for a fresh spectrum, measure every channel; listen
@@ -378,7 +395,7 @@ class Scanner(private val scope: CoroutineScope) {
         mute(true)
         Engine.setSquelch(-200f)  // the scanner mutes by itself
         val rate = Engine.sampleRate()
-        val windows = plan(channels, rate)
+        val windows = planScanWindows(channels, rate)
         _state.update { it.copy(windows = windows.size) }
         var sweepStart = System.currentTimeMillis()
         var idx = 0

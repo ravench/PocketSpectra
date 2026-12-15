@@ -1,0 +1,2 @@
+• Entwicklermodus (Einstellungen): oben Abtastrate, Tunerfilter, Gain, Pegel, SNR, ppm und mehr.
+• TETRA-, Tetrapol- und P25-Suche läuft durchgehend, bis ein Träger gefunden ist oder Stopp.

@@ -324,24 +324,12 @@ es  · integrados
 fr  · intégrées
 pt  · embutidos
 zh  · 内置
-#786
-en updating …
-es actualizando …
-fr mise à jour …
-pt atualizando …
-zh 正在更新 …
 #787
 en Offline: stored orbit data, times get less accurate with age
 es Sin conexión: datos orbitales guardados, las horas pierden precisión con el tiempo
 fr Hors ligne : données orbitales enregistrées, les horaires deviennent moins précis avec l’âge
 pt Offline: dados orbitais salvos, os horários ficam menos precisos com o tempo
 zh 离线：使用已保存的轨道数据，时间越久越不准确
-#788
-en Please update, forecast is getting inaccurate
-es Actualiza, la previsión pierde precisión
-fr Veuillez mettre à jour, la prévision devient imprécise
-pt Atualize, a previsão está ficando imprecisa
-zh 请更新，预报正变得不准确
 #789
 en Forecast accurate (± a few seconds)
 es Previsión precisa (± pocos segundos)

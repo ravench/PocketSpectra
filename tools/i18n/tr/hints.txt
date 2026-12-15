@@ -1,0 +1,24 @@
+#1577
+en PTB time signal (Mainflingen, 77.5 kHz): time, date, announcements.
+es Señal horaria de la PTB (Mainflingen, 77,5 kHz): hora, fecha, avisos.
+fr Signal horaire de la PTB (Mainflingen, 77,5 kHz) : heure, date, annonces.
+pt Sinal horário da PTB (Mainflingen, 77,5 kHz): hora, data, avisos.
+zh PTB 授时信号（Mainflingen，77.5 kHz）：时间、日期、预告。
+#1578
+en 0.97 tube, telescopic
+es 0,97 tubo, telescópica
+fr 0,97 tube, télescopique
+pt 0,97 tubo, telescópica
+zh 0.97 管材、拉杆
+#1579
+en Shortening factor
+es Factor de acortamiento
+fr Coefficient de raccourcissement
+pt Fator de encurtamento
+zh 缩短系数
+#1580
+en Weather balloons (RS41, DFM, M10, M20)
+es Globos sonda (RS41, DFM, M10, M20)
+fr Ballons-sondes (RS41, DFM, M10, M20)
+pt Balões meteorológicos (RS41, DFM, M10, M20)
+zh 探空气球（RS41、DFM、M10、M20）

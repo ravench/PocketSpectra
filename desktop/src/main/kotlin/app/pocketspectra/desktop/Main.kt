@@ -31,9 +31,12 @@ import app.pocketspectra.ui.AppTheme
 import app.pocketspectra.ui.PocketSpectraTheme
 import kotlinx.coroutines.delay
 
-fun main() {
+fun main(args: Array<String>) {
+    if (Cli.handles(args)) return Cli.main(args)
     val ctx = DesktopContext.app
     PocketSpectraApp.start(ctx)
+    app.pocketspectra.ReportView.impl = DesktopReportView
+    app.pocketspectra.sdr.AutoRecorder.load()
     AppTheme.load(Radio.prefs)
     AppTheme.systemDark = desktopPrefersDark()
     application {
@@ -74,3 +77,16 @@ private fun desktopPrefersDark(): Boolean = runCatching {
     val scheme = q("gsettings", "get", "org.gnome.desktop.interface", "color-scheme")
     scheme.contains("dark") || q("gsettings", "get", "org.gnome.desktop.interface", "gtk-theme").contains("dark", ignoreCase = true)
 }.getOrDefault(false)
+
+/** Reports on Linux: the desktop's browser opens them (and prints them to PDF). */
+private object DesktopReportView : app.pocketspectra.ReportView.Impl {
+    override fun open(ctx: android.content.Context, f: java.io.File) {
+        runCatching { java.awt.Desktop.getDesktop().browse(f.toURI()) }
+            .recoverCatching { ProcessBuilder("xdg-open", f.absolutePath).start() }
+    }
+    override fun share(ctx: android.content.Context, f: java.io.File) {
+        runCatching { java.awt.Desktop.getDesktop().open(f.parentFile) }
+            .recoverCatching { ProcessBuilder("xdg-open", f.parentFile.absolutePath).start() }
+    }
+    override val print: ((android.content.Context, java.io.File) -> Unit)? = null
+}

@@ -1,0 +1,5 @@
+• Textes bien plus courts et clairs, dans toutes les langues.
+• Petits textes avec un interligne normal au lieu de double.
+• Radio : les indicateurs (STEREO, AFC …) ne sont plus coupés ; en paysage, l’encart de la station ne cache plus les boutons.
+• TETRA/Tetrapol : les valeurs longues n’écrasent plus les libellés.
+• Grande police : le nom et les boutons des capteurs tiennent.

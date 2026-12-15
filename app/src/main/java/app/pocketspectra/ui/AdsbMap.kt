@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,6 +68,7 @@ import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.views.overlay.Overlay
 
 /** OpenStreetMap with all aircraft; tap one to select it. */
+@android.annotation.SuppressLint("ClickableViewAccessibility")  // the touch listener only watches, the map handles the touch
 @Composable
 fun AircraftMap(
     modifier: Modifier,
@@ -86,6 +88,7 @@ fun AircraftMap(
     val overlay = remember { AircraftOverlay(ctx.resources.displayMetrics.density) }
     val base = remember { BaseMapOverlay(ctx.resources.displayMetrics.density) }
     val state = remember { object { var centered = false; var focusKey = 0 } }
+    val me by OwnPosition.fix.collectAsState()
     var online by remember { mutableStateOf(isOnline(ctx)) }
     var mode by remember { mutableStateOf("") }
     val tiles = remember { onlineTiles(app.pocketspectra.sdr.Radio.prefs.tileServer) }
@@ -108,6 +111,18 @@ fun AircraftMap(
             overlays.add(overlay)
             extra?.let { overlays.add(it) }
             overlays.add(CopyrightOverlay(ctx).apply { setTextColor(0xFFB0B8C0.toInt()) })
+            // the user's own pans and pinches (not the app's animateTo/setCenter): a late fix of
+            // the own-position button then only moves the dot
+            val slop = android.view.ViewConfiguration.get(ctx).scaledTouchSlop
+            var downX = 0f; var downY = 0f; var moved = false
+            setOnTouchListener { _, e ->
+                when (e.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y; moved = false }
+                    MotionEvent.ACTION_POINTER_DOWN -> if (!moved) { moved = true; OwnPosition.userMoved() }
+                    MotionEvent.ACTION_MOVE -> if (!moved && hypot(e.x - downX, e.y - downY) > slop) { moved = true; OwnPosition.userMoved() }
+                }
+                false
+            }
         }
     }
     // built-in base map (loaded once in the background) and online/offline switching
@@ -164,6 +179,7 @@ fun AircraftMap(
             overlay.aircraft = aircraft
             overlay.tracks = tracks
             overlay.home = home
+            overlay.me = me
             overlay.rings = rings
             overlay.selected = selected
             overlay.onSelect = onSelect

@@ -30,8 +30,18 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
+      # Maven Central answers bursts of requests from shared runners with 429 (Too Many Requests):
+      # try again after a pause instead of failing the release
       - name: Bauen
-        run: bash scripts/build-linux.sh
+        run: |
+          # only a failed download is tried again; a compile or test error fails at once
+          for i in 1 2 3; do
+            bash scripts/build-linux.sh 2>&1 | tee build.log; [ "${PIPESTATUS[0]}" = 0 ] && exit 0
+            grep -qE "Could not (resolve|GET|download)|status code 429|Too Many Requests|Read timed out" build.log || exit 1
+            [ $i = 3 ] && exit 1
+            echo "Download fehlgeschlagen (Versuch $i), neuer Versuch in $((i * 60)) s"; sleep $((i * 60))
+          done
       - name: Paket prüfen
         run: |
           dpkg-deb --info build/linux/*.deb

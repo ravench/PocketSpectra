@@ -84,21 +84,7 @@ class Prefs(context: Context) {
     /** Gain (0.1 dB) the app's own gain control found for one stick and mode ([where]: e.g. "ADSB", "DAB:5C"). */
     fun autoGainFor(device: String, where: String): Int? = autoGainKey(device, where).let { k -> if (p.contains(k)) p.getInt(k, 0) else null }
     fun setAutoGainFor(device: String, where: String, tenthDb: Int) = p.edit().putInt(autoGainKey(device, where), tenthDb).apply()
-    /**
-     * "autoGain2_" replaces the "autoGain_" of up to 1.17.1, which stored gains lowered by strong overs, and on narrow inputs
-     * (digital voice at 240 kS/s) the top step reached only because the noise lay under the ADC's
-     * floor; those values are not read again, the first start of each mode acquires from its
-     * profile's start gain.
-     */
-    private fun autoGainKey(device: String, where: String) = "autoGain2_" + device.hashCode().toUInt().toString(16) + "_" + where
-
-    /** Deletes the stored gains of up to 1.17.1 ("autoGain_…"), once. */
-    fun dropOldAutoGains() {
-        if (p.getBoolean("gain_old_dropped", false)) return
-        val e = p.edit()
-        p.all.keys.filter { it.startsWith("autoGain_") }.forEach { e.remove(it) }
-        e.putBoolean("gain_old_dropped", true).apply()
-    }
+    private fun autoGainKey(device: String, where: String) = "autoGain_" + device.hashCode().toUInt().toString(16) + "_" + where
 
     /** Set once the former app-wide correction was handed to the first stick (1.4). */
     var ppmMigrated: Boolean
@@ -199,6 +185,9 @@ class Prefs(context: Context) {
     var voiceMode: String
         get() = p.getString("voiceMode", "DMR") ?: "DMR"
         set(v) = p.edit().putString("voiceMode", v).apply()
+    /** The own range of the channel search per voice mode ([mode] = VoiceMode name), "from,to,raster"; null = none entered yet. */
+    fun voiceRange(mode: String): String? = p.getString("voiceRange_$mode", null)
+    fun setVoiceRange(mode: String, v: String) = p.edit().putString("voiceRange_$mode", v).apply()
     var vdl2Freq: Long
         get() = p.getLong("vdl2Freq", 136_975_000)
         set(v) = p.edit().putLong("vdl2Freq", v).apply()
@@ -214,6 +203,9 @@ class Prefs(context: Context) {
     var p25Freq: Long
         get() = p.getLong("p25Freq", 380_000_000)
         set(v) = p.edit().putLong("p25Freq", v).apply()
+    var mpt1327Freq: Long
+        get() = p.getLong("mpt1327Freq", 170_000_000)
+        set(v) = p.edit().putLong("mpt1327Freq", v).apply()
     var p25Raster: Int
         get() = p.getInt("p25Raster", 12_500)
         set(v) = p.edit().putInt("p25Raster", v).apply()
@@ -226,6 +218,11 @@ class Prefs(context: Context) {
     var aprsBaud: Int
         get() = if (p.getInt("aprsBaud", 1200) == 9600) 9600 else 1200
         set(v) = p.edit().putInt("aprsBaud", v).apply()
+    /** Pager wideband: decode the known channels near the tuned one at once. */
+    var pagerWide: Boolean
+        get() = p.getBoolean("pagerWide", false)
+        set(v) = p.edit().putBoolean("pagerWide", v).apply()
+
     var pagerFreq: Long
         get() = p.getLong("pagerFreq", 439_987_500)
         set(v) = p.edit().putLong("pagerFreq", v).apply()
@@ -236,11 +233,46 @@ class Prefs(context: Context) {
     var themeMode: String
         get() = p.getString("themeMode", "DARK") ?: "DARK"
         set(v) = p.edit().putString("themeMode", v).apply()
-    /** Main tab: Analog, Digital, DAB+, ADS-B, Extras (1.18.0; before: Voice, DAB+, ADS-B, 433 MHz, Digital, Extras). */
+    /**
+     * Main view: "analog", "digital", "extras" or "fav:<decoder>" (1.18.5). Before: the int
+     * "mainTab" (Analog, Digital, DAB+, ADS-B, Extras; 1.18.0) or "lastTab" (Voice, DAB+, ADS-B,
+     * 433 MHz, Digital, Extras).
+     */
+    var mainView: String
+        get() = p.getString("mainView", null) ?: when (
+            if (p.contains("mainTab")) p.getInt("mainTab", 0) else intArrayOf(0, 2, 3, 1, 1, 4).getOrElse(p.getInt("lastTab", 0)) { 0 }
+        ) { 0 -> "analog"; 1, 2, 3 -> "digital"; else -> "extras" }
+        set(v) = p.edit().putString("mainView", v).apply()
+    /** Decoder chosen in Digital ("DAB", "ADSB", "ISM" … as ui.DIGITAL_MODES names them). */
+    var digitalMode: String
+        get() = p.getString("digitalMode", null) ?: when (if (p.contains("mainTab")) p.getInt("mainTab", 0) else -1) { 2 -> "DAB"; 3 -> "ADSB"; else -> "ISM" }
+        set(v) = p.edit().putString("digitalMode", v).apply()
+    /** Developer mode: a panel with the receiver's technical values above every screen. */
+    var devMode: Boolean
+        get() = p.getBoolean("devMode", false)
+        set(v) = p.edit().putBoolean("devMode", v).apply()
+    /** Spectrum height in dp per screen (ui.SpectrumSizer), 0 = closed, null = not set. */
+    fun spectrumHeight(key: String): Int? = if (p.contains("spectrumH_$key")) p.getInt("spectrumH_$key", 0) else null
+    fun setSpectrumHeight(key: String, dp: Int) = p.edit().putInt("spectrumH_$key", dp).apply()
+    /** Decoders shown as their own entry in the navigation, in order (at most three). */
+    var digitalFavorites: List<String>
+        get() = p.getString("digitalFavorites", "").orEmpty().split(',').filter { it.isNotBlank() }
+        set(v) = p.edit().putString("digitalFavorites", v.joinToString(",")).apply()
+    /**
+     * The former tab numbers, for tests and old callers: 0 Analog, 1 Digital, 2 Digital with
+     * DAB+, 3 Digital with ADS-B, 4 Extras.
+     */
     var lastTab: Int
-        get() = if (p.contains("mainTab")) p.getInt("mainTab", 0)
-            else intArrayOf(0, 2, 3, 1, 1, 4).getOrElse(p.getInt("lastTab", 0)) { 0 }
-        set(v) = p.edit().putInt("mainTab", v).apply()
+        get() = when (mainView) { "analog" -> 0; "extras" -> 4; else -> 1 }
+        set(v) {
+            when (v) {
+                0 -> mainView = "analog"
+                2 -> { mainView = "digital"; digitalMode = "DAB" }
+                3 -> { mainView = "digital"; digitalMode = "ADSB" }
+                1 -> mainView = "digital"
+                else -> mainView = "extras"
+            }
+        }
     var lastDabSid: Int
         get() = p.getInt("lastDabSid", 0)
         set(v) = p.edit().putInt("lastDabSid", v).apply()
@@ -251,6 +283,15 @@ class Prefs(context: Context) {
     fun setBandwidthFor(d: Demod, bw: Int) = p.edit().putInt("bw_${d.name}", bw).apply()
 
     /** Stored channels (memory list with groups). An entry that cannot be read is left out, the others stay. */
+    /** The user's own quick-select entries (Extras → Schnellwahl), in their order. */
+    /** Programs of the auto recorder (JSON, see AutoRecorder.plansToJson). */
+    var recPlans: String
+        get() = p.getString("recPlans", "[]") ?: "[]"
+        set(v) = p.edit().putString("recPlans", v).apply()
+    var userPresets: List<BandPreset>
+        get() = runCatching { presetsFromJson(p.getString("userPresets", "[]")!!) }.getOrDefault(emptyList())
+        set(v) = p.edit().putString("userPresets", presetsToJson(v)).apply()
+
     var memories: List<Memory>
         get() = runCatching { memoriesFromJson(p.getString("memories", "[]")!!, skipBad = true) }.getOrDefault(emptyList())
         set(v) = p.edit().putString("memories", memoriesToJson(v)).apply()
@@ -286,6 +327,10 @@ class Prefs(context: Context) {
             .putInt("rttyPolarity", v.polarity).putBoolean("rttyUsos", v.unshiftOnSpace).apply()
 
     /** Last known position (degrees), kept for offline use; NaN = unknown. */
+    /** The observer position was entered by hand: the phone's fix does not replace it. */
+    var obsManual: Boolean
+        get() = p.getBoolean("obsManual", false)
+        set(v) = p.edit().putBoolean("obsManual", v).apply()
     var obsLat: Double
         get() = p.getString("obsLat", null)?.toDoubleOrNull() ?: Double.NaN
         set(v) = p.edit().putString("obsLat", v.toString()).apply()
@@ -378,6 +423,38 @@ fun tileUrl(template: String, z: Int, x: Int, y: Int): String =
 
 /** Credit for the OpenStreetMap data, for a map that draws it itself (the Linux map; Android shows osmdroid's overlay). */
 fun osmCredit(): String = tr("© OpenStreetMap-Mitwirkende")
+
+/** Label of the Linux map while it draws the built-in base map (no internet). */
+fun offlineMapLabel(): String = tr("Offline-Grundkarte")
+
+/** The user's quick-select entries as JSON (storage format). */
+fun presetsToJson(list: List<BandPreset>): String {
+    val a = JSONArray()
+    list.forEach {
+        a.put(
+            JSONObject().put("name", it.nameDe).put("hint", it.hintDe).put("freq", it.freq).put("demod", it.demod.id)
+                .put("step", it.step).put("bw", it.bandwidth).apply { it.decoder?.let { d -> put("decoder", d) } },
+        )
+    }
+    return a.toString()
+}
+
+/** Reads the user's quick-select entries; a malformed entry is left out. */
+fun presetsFromJson(json: String): List<BandPreset> {
+    val a = JSONArray(json)
+    return (0 until a.length()).mapNotNull {
+        runCatching {
+            val o = a.getJSONObject(it)
+            val d = Demod.byId(o.optInt("demod", 1))
+            BandPreset(
+                o.getString("name"), o.optString("hint", ""), o.getLong("freq"), d,
+                o.optInt("step", 12_500).coerceAtLeast(1), o.optInt("bw", d.defaultBandwidth),
+                hf = o.getLong("freq") < 24_000_000, custom = true,
+                decoder = o.optString("decoder", "").ifEmpty { null },
+            )
+        }.getOrNull()
+    }.distinctBy { it.nameDe }
+}
 
 /** Memory channels as JSON (export file and storage format). */
 fun memoriesToJson(list: List<Memory>): String {

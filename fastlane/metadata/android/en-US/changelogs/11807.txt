@@ -1,0 +1,4 @@
+• Fixed title bar: name, SNR and a small stick icon, nothing jumps any more.
+• The spectrum handle always stays reachable (ADS-B).
+• DAB+: station picture only when the station sends one; name no longer twice.
+• Pager: channels F1–F5 (147.300–147.400 and 169.700 MHz).

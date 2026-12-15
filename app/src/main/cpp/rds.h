@@ -67,6 +67,11 @@ private:
     Info info_;
     char ps_[8], rt_[64];
     uint8_t psSeen_ = 0;
+    // a changed name counts once it came in order 0-3 twice in a row (dynamic PS, see group())
+    char psNext_[8];
+    std::string psLast_;        // the last name complete in order
+    int psNextAddr_ = -1;       // segment expected next, -1 = wait for segment 0
+    bool psConfirmed_ = false;  // a name came in order twice
     uint32_t rtSeen_ = 0;  // received 2-character units
     int rtAB_ = -1;
     long groups_ = 0;

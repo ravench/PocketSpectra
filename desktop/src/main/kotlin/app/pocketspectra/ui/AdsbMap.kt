@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -36,10 +37,10 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import app.pocketspectra.data.OfflineBaseMap
 import app.pocketspectra.data.isOnline
+import app.pocketspectra.data.offlineMapLabel
 import app.pocketspectra.data.osmCredit
 import app.pocketspectra.data.tileUrl
 import app.pocketspectra.data.validTileServer
-import app.pocketspectra.i18n.tr
 import app.pocketspectra.sdr.Aircraft
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -85,12 +86,13 @@ fun AircraftMap(
     var zoom by remember { mutableStateOf(8.0) }
     var center by remember { mutableStateOf(MapView.worldPx(51.0, 10.0, 8.0)) }   // world pixels at [zoom]
     var size by remember { mutableStateOf(IntSize.Zero) }
+    val me by OwnPosition.fix.collectAsState()
     var online by remember { mutableStateOf(true) }
     var redraw by remember { mutableIntStateOf(0) }
     val state = remember { object { var centered = false; var focusKey = 0 } }
     tiles.onLoaded = { redraw++ }
 
-    overlay.aircraft = aircraft; overlay.tracks = tracks; overlay.home = home
+    overlay.aircraft = aircraft; overlay.tracks = tracks; overlay.home = home; overlay.me = me
     overlay.rings = rings; overlay.selected = selected; overlay.onSelect = onSelect
 
     LaunchedEffect(Unit) {
@@ -120,7 +122,7 @@ fun AircraftMap(
     Box(modifier.background(Color(0xFFF2EFE9))) {
         Canvas(
             Modifier.matchParentSize()
-                .pointerInput(Unit) { detectDragGestures { ch, d -> ch.consume(); center = (center.first - d.x) to (center.second - d.y) } }
+                .pointerInput(Unit) { detectDragGestures(onDragStart = { OwnPosition.userMoved() }) { ch, d -> ch.consume(); center = (center.first - d.x) to (center.second - d.y) } }
                 .pointerInput(Unit) {
                     detectTapGestures { p ->
                         val mv = mapView()
@@ -134,6 +136,7 @@ fun AircraftMap(
                     val dz = if (ch.scrollDelta.y < 0) 0.5 else -0.5
                     val nz = (zoom + dz).coerceIn(3.0, 18.0)
                     if (nz != zoom) {
+                        OwnPosition.userMoved()
                         // keep the point under the mouse in place
                         val px = ch.position
                         val wx = center.first - size.width / 2.0 + px.x
@@ -172,7 +175,7 @@ fun AircraftMap(
             }
         }
         Text(
-            if (online) osmCredit() else tr("Offline-Grundkarte"),
+            if (online) osmCredit() else offlineMapLabel(),
             fontSize = Type.Hint, color = TextDim,
             modifier = Modifier.align(Alignment.BottomStart).padding(6.dp).background(Bg.copy(alpha = 0.75f), RoundedCornerShape(Corner.S)).padding(horizontal = 6.dp, vertical = 2.dp),
         )

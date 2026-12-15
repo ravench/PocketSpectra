@@ -25,7 +25,7 @@ zh 无 Tetrapol 载波
 #1254
 en Channel spacing
 es Separación de canales
-fr Pas de canal
+fr Espacement des canaux
 pt Espaçamento de canais
 zh 信道间隔
 #1255
@@ -58,14 +58,8 @@ es Celda {0}/{1}
 fr Cellule {0}/{1}
 pt Célula {0}/{1}
 zh 小区 {0}/{1}
-#1260
-en The display reads only the system information (D_SYSTEM_INFO) on the base station’s broadcast channel. Group lists, addresses, signalling and calls are not decoded; cells found stay in the list only until the app is closed.
-es La vista solo lee la información de sistema (D_SYSTEM_INFO) del canal de difusión de la estación base. Las listas de grupos, direcciones, señalización y llamadas no se decodifican; las celdas encontradas permanecen en la lista solo hasta cerrar la app.
-fr L’affichage ne lit que les informations système (D_SYSTEM_INFO) sur le canal de diffusion de la station de base. Les listes de groupes, adresses, la signalisation et les appels ne sont pas décodés ; les cellules trouvées restent dans la liste seulement jusqu’à la fermeture de l’app.
-pt A visão lê apenas a informação de sistema (D_SYSTEM_INFO) no canal de difusão da estação base. Listas de grupos, endereços, sinalização e chamadas não são decodificados; as células encontradas ficam na lista só até o app ser fechado.
-zh 本显示只读取基站广播信道上的系统信息 (D_SYSTEM_INFO)。不解码组列表、地址、信令和通话；找到的小区只保留在列表中，直到关闭应用。
 #1261
-en Searches in the channel raster from the first to the last frequency and stops at the first cell.
+en Searches at the channel spacing from the first to the last frequency and stops at the first cell.
 es Busca con la separación de canales desde la primera hasta la última frecuencia y se detiene en la primera celda.
 fr Recherche au pas de canal de la première à la dernière fréquence et s’arrête à la première cellule.
 pt Busca no espaçamento de canais da primeira à última frequência e para na primeira célula.

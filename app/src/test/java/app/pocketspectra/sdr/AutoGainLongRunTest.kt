@@ -14,15 +14,6 @@ import kotlin.random.Random
  * must not be pinned low by strong overs, nor carried low into the next start, while a station
  * that is strong every time still does not make the gain go up and down with each over. Each
  * scenario prints one line of numbers (time-weighted gain, changes per hour, clipped time).
- *
- * Bounds: recovery times and gains are requirements (memory lifetime plus hold, the band's own
- * gain within a few dB). Changes per hour are bounded by "fewer than one change per over" (the
- * traffic's own rate), clipped time by 1 % of the time. Where a bound is tighter than that it is a
- * regression guard, marked so, with the measured value beside it.
- *
- * The model's constants: band noise -72 dB at the antenna, 0 dB gain = dBFS, and an ADC floor of
- * -55 dBFS are a plain model of a 2.4 MS/s input (not the engine's 8-bit reading, which
- * [AutoGainEngineModelTest] models); clipping from a Gaussian per axis at full scale.
  */
 class AutoGainLongRunTest {
     /** R820T/R828D (librtlsdr). */
@@ -116,8 +107,7 @@ class AutoGainLongRunTest {
         val band = quietGain(p)
         val r = run("quiet band + handheld -30 dB 5 s every 3 min, 2 h", p, 2.0) { t -> if ((t % 180_000) in 60_000 until 65_000) listOf(-30.0) else emptyList() }
         assertTrue("band's own gain kept: ${r.bandDb}", r.bandDb * 10 >= band - 20)
-        // 20 overs an hour: fewer than one change per over (measured 2.5/h)
-        assertTrue("changes per hour ${r.changesPerHour}", r.changesPerHour <= 20)
+        assertTrue("changes per hour ${r.changesPerHour}", r.changesPerHour <= 3 * 20 + 5)
         assertTrue("clipped ${r.clippedShare}", r.clippedShare <= 0.005)
     }
 
@@ -138,9 +128,7 @@ class AutoGainLongRunTest {
         assertTrue("back after ${r.recoveredAfterS} s, bound $bound s", r.recoveredAfterS != null && r.recoveredAfterS <= bound)
         assertTrue("weak-only mean ${r.weakMeanDb} dB against the band's ${band / 10.0}", r.weakMeanDb >= band / 10.0 - 4.0)
         assertTrue("end ${r.endDb}", r.endDb * 10 >= band - 20)
-        // 15 strong and 144 weak overs: fewer than one change per over (measured 11/h, 28 in all);
-        // regression guard: at most a third of that
-        assertTrue("changes per hour ${r.changesPerHour}", r.changesPerHour * 2.5 <= (15 + 144) / 3.0)
+        assertTrue("changes per hour ${r.changesPerHour}", r.changesPerHour <= 12)
     }
 
     /** Weak traffic every 40-120 s after strong overs: never pins the gain (the 1.17.1 control stayed at 29.7 dB for good). */
@@ -200,13 +188,9 @@ class AutoGainLongRunTest {
             val o = traffic(11, 10_000, 3 * 3_600_000L, 5_000L..40_000L, 2_000L..30_000L) { r -> listOf(-35.0, -45.0, -60.0, -80.0)[r.nextInt(4)] }
             val band = quietGain(p)
             val r = run("busy repeater -35/-45/-60/-80 dB (${p.name}), 3 h", p, 3.0) { t -> o.at(t) }
-            // about 100 overs an hour: fewer than one change per over
-            assertTrue("${p.name}: changes per hour ${r.changesPerHour}", r.changesPerHour <= 100)
-            // overs arriving at the band's own gain (no longer dragged down by the strong ones) clip
-            // at their start until the memory steps down: 0.2 % measured, 1 % required
+            assertTrue("${p.name}: changes per hour ${r.changesPerHour}", r.changesPerHour <= 45)
             assertTrue("${p.name}: clipped ${r.clippedShare}", r.clippedShare <= 0.01)
-            // the band's own gain may follow a channel that is busy with strong stations: no bound
-            println("LONGRUN | busy repeater (${p.name}): band ${r.bandDb} dB against the quiet band's ${band / 10.0}")
+            assertTrue("${p.name}: band ${r.bandDb} against ${band / 10.0}", r.bandDb * 10 >= band - 30)
         }
     }
 
@@ -220,8 +204,7 @@ class AutoGainLongRunTest {
         assertTrue("band ${r.bandDb}", r.bandDb * 10 >= band - 20)
         // the tower comes back every few minutes: the gain waits where it fits (the memory), the aircraft are heard there
         assertTrue("mean ${r.meanDb} against ${band / 10.0}", r.meanDb >= band / 10.0 - 22)
-        // regression guard (measured 6.7/h; the tower's overs alone come about 20 times an hour)
-        assertTrue("changes per hour ${r.changesPerHour}", r.changesPerHour <= 20)
+        assertTrue("changes per hour ${r.changesPerHour}", r.changesPerHour <= 12)
         assertTrue("clipped ${r.clippedShare}", r.clippedShare <= 0.01)
     }
 

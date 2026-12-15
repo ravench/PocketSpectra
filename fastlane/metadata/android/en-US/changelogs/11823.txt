@@ -1,0 +1,3 @@
+• FM: own gain profile, held lower (better RDS, measured on the stick).
+• USB: a stuck stick is reset as if unplugged and plugged in again.
+• Clean-up, docs updated.

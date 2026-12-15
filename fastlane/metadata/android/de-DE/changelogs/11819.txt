@@ -1,0 +1,2 @@
+• Neu: MPT1327-Kanalanzeige (Digital): Steuerkanal, Systemkennung und Anzahl Nachrichten je Art, keine Inhalte.
+• Korrekturen: Ziehen im Digital-Spektrum bei FT8/SSTV, Schnellwahl-Namen doppelt, TETRA-Suche am Bandende.

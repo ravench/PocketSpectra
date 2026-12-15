@@ -1,0 +1,4 @@
+• Pager: mehrere Kanäle gleichzeitig (z. B. F1–F4), Pegel je Kanal.
+• APRS: Karte füllt den Bildschirm, Liste als Blatt unten.
+• ADS-B/APRS: Liste ganz nach oben ziehbar.
+• Zugeklapptes Spektrum als Leiste; Analog-Spektrum höchstens halb so hoch.

@@ -147,8 +147,8 @@ class ScannerLockoutTest {
                 assertTrue("$lang: $two", two.contains(w.second))
             }
             app.pocketspectra.i18n.I18n.setForTest("en", app.pocketspectra.i18n.I18n.parse(text, "en"))
-            assertTrue(app.pocketspectra.ui.skippedText(1).contains("it is checked"))
-            assertTrue(app.pocketspectra.ui.skippedText(2).contains("they are checked"))
+            assertTrue(app.pocketspectra.ui.skippedText(1).contains("checked again"))
+            assertTrue(app.pocketspectra.ui.skippedText(2).contains("checked again"))
         } finally { app.pocketspectra.i18n.I18n.setForTest("de", emptyMap()) }
     }
 

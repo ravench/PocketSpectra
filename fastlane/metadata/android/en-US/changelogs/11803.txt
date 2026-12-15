@@ -1,0 +1,1 @@
+• Gain "Automatic": "Who regulates" now offers only "App" (default, regulates better e.g. for DAB+ and ADS-B) or "Stick".

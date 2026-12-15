@@ -94,12 +94,6 @@ es Solicitar acceso
 fr Demander l’accès
 pt Solicitar acesso
 zh 请求访问
-#16
-en Reconnect
-es Reconectar
-fr Reconnecter
-pt Reconectar
-zh 重新连接
 #17
 en {0} – reconnecting automatically
 es {0} – reconectando automáticamente
@@ -136,18 +130,6 @@ es Stick listo
 fr Clé prête
 pt Stick pronto
 zh 接收器就绪
-#23
-en Permission…
-es Permiso…
-fr Autorisation…
-pt Permissão…
-zh 授权中…
-#24
-en Connecting…
-es Conectando…
-fr Connexion…
-pt Conectando…
-zh 连接中…
 #25
 en No stick
 es Sin stick
@@ -396,7 +378,7 @@ fr Grandes ondes
 pt Onda longa
 zh 长波
 #67
-en AM broadcast (9 kHz raster)
+en AM broadcast (9 kHz spacing)
 es Radiodifusión AM (canalización de 9 kHz)
 fr Radiodiffusion AM (pas de 9 kHz)
 pt Radiodifusão AM (canalização de 9 kHz)
@@ -705,12 +687,6 @@ fr Canal 16 = 156,800 MHz (appel/détresse)
 pt Canal 16 = 156,800 MHz (chamada/socorro)
 zh 16 信道 = 156.800 MHz（呼叫/遇险）
 #121 =
-#122
-en Digital radio (DAB+ tab)
-es Radio digital (pestaña DAB+)
-fr Radio numérique (onglet DAB+)
-pt Rádio digital (aba DAB+)
-zh 数字广播（DAB+ 页）
 #123
 en Military airband
 es Banda aérea militar
@@ -729,12 +705,6 @@ es Servicios de emergencia digital (TETRA)
 fr Services de secours numérique (TETRA)
 pt Serviços de emergência digital (TETRA)
 zh 应急服务数字通信（TETRA）
-#126
-en encrypted, only noise audible
-es cifrado, solo se oye ruido
-fr chiffré, on n’entend que du bruit
-pt criptografado, só se ouve ruído
-zh 已加密，只能听到噪声
 #127
 en 70 cm band
 es Banda de 70 cm

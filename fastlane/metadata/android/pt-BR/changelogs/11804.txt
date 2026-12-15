@@ -1,0 +1,5 @@
+• A busca DAB+ com ganho "App" volta a encontrar estações.
+• Transmissões fortes não mantêm mais o ganho baixo por horas.
+• DMR/dPMR/M17: busca de canais numa faixa própria com passo.
+• Mapas: botão de volta à própria posição.
+• Pager, DMR, TETRA, Tetrapol, P25: tocar ou arrastar no espectro para sintonizar.

@@ -68,6 +68,9 @@ class ControlsPresentTest(private val style: app.pocketspectra.ui.ThemeStyle, pr
         }
         app.pocketspectra.i18n.I18n.setForTest("de", emptyMap())
         Radio.prefs.onboardingDone = true
+        // Digital starts on the first decoder (the choice is stored, one test would leave it for the next)
+        if (tab == 1) Radio.prefs.digitalMode = "ISM"
+        Radio.prefs.digitalFavorites = emptyList()
         Radio.prefs.lastTab = tab
         Radio.prefs.adsbView = 0  // every run (one per theme) starts from the same state
         set(Radio, "_device", DeviceState.Connected("RTL-SDR Blog V4", listOf(0, 90, 200, 496)))
@@ -112,7 +115,7 @@ class ControlsPresentTest(private val style: app.pocketspectra.ui.ThemeStyle, pr
             val scrollers = compose.onAllNodes(hasScrollAction())
             for (i in scrollers.fetchSemanticsNodes().indices) if (runCatching { scrollers[i].performScrollToNode(m) }.isSuccess) break
         }
-        compose.onAllNodes(m)[0].performClick()
+        compose.onAllNodes(m)[0].apply { runCatching { performScrollTo() } }.performClick()
         compose.waitForIdle()
     }
 
@@ -152,7 +155,7 @@ class ControlsPresentTest(private val style: app.pocketspectra.ui.ThemeStyle, pr
     @Test fun voiceWfmFeatures() {
         start(Function.RADIO, Demod.WFM, 0, bandwidth = 0)
         see("V-05", "UKW hat einen eigenen Wert")
-        see("V-07", "Auto wird bei einem starken Nachbarsender")
+        see("V-07", "Auto wird bei starkem Nachbarn")
         done()
     }
 
@@ -167,6 +170,18 @@ class ControlsPresentTest(private val style: app.pocketspectra.ui.ThemeStyle, pr
         see("D-07", "D-STAR")
         see("D-08", "YSF")
         see("D-09", "M17")
+        see("E-13", "Ganzes Spektrum", icon = true)
+        // the own range: its chip, then start, end, raster and the estimate of one pass
+        see("D-11", "Eigener Bereich")
+        compose.onAllNodes(hasText("Eigener Bereich") and hasClickAction())[0].performScrollTo().performClick()
+        compose.waitForIdle()
+        see("D-11", "von MHz")
+        see("D-11", "bis MHz")
+        // the raster chips themselves (other texts on the screen also name 12.5 kHz)
+        for (r in listOf("6,25 kHz", "12,5 kHz", "25 kHz")) {
+            if (compose.onAllNodes(hasText(r) and hasClickAction()).fetchSemanticsNodes().isEmpty()) missing += "D-11: chip $r"
+        }
+        see("D-11", "Stick-Fenster")
         done()
     }
 
@@ -182,7 +197,8 @@ class ControlsPresentTest(private val style: app.pocketspectra.ui.ThemeStyle, pr
     /** Sonde and channel search: the channels skipped for now are shown, "Freigeben" checks them again. */
     @Test fun sondeSearchShowsSkippedChannels() {
         start(Function.IDLE, Demod.WFM, 1)
-        compose.onAllNodes(hasText("Sonden") and hasClickAction())[0].performScrollTo().performClick()
+        // the decoder row composes only the chips in view: choose it as its chip does
+        compose.runOnUiThread { app.pocketspectra.ui.DigitalNav.select("SONDE") }
         compose.waitForIdle()
         set(Radio.sondeScanner, "_state", ScanState(skipped = setOf(403_200_000L)))
         see("V-14", "1 Kanal vorübergehend übersprungen")
@@ -211,10 +227,12 @@ class ControlsPresentTest(private val style: app.pocketspectra.ui.ThemeStyle, pr
         see("F-01", "Empfang starten")
         see("F-03", "Flugzeugdetails online nachschlagen?")   // off until answered
         see("F-03", "Einschalten")
-        see("F-02", "Karte")
+        see("F-02", "Karte", icon = true)
         see("F-07", "Karten")
-        see("F-04", "Radar")
-        click("Radar")
+        see("F-10", "Zum eigenen Standort", icon = true)
+        see("F-04", "Radar", icon = true)
+        compose.onAllNodes(hasContentDescription("Radar") and hasClickAction())[0].performClick()
+        compose.waitForIdle()
         see("F-03", "Fotos & Details online")
         done()
     }
@@ -231,23 +249,28 @@ class ControlsPresentTest(private val style: app.pocketspectra.ui.ThemeStyle, pr
     @Test fun digitalFeatures() {
         start(Function.IDLE, Demod.WFM, 1)
         see("I-01", "Sensoren")
+        see("G-29", "fest")  // Sensoren: the bands are chosen below
+        see("G-29", "Als Favorit unten anzeigen", icon = true)
         click("Pager"); see("G-01", "Pager")
         see("G-02", "Bekannte Kanäle")
+        see("G-28", "Spektrum erscheint")
+        see("E-13", "Ganzes Spektrum", icon = true)
         click("SSTV"); see("G-03", "SSTV")
         click("Fax"); see("G-21", "Wetterfax"); see("G-21", "DWD"); see("G-21", "Northwood")
         click("RTTY"); see("G-22", "Polarität"); see("G-22", "Nach Leerzeichen Buchstaben"); see("G-22", "Pause", icon = true)
         see("G-23", "Deutscher Wetterdienst"); see("G-23", "10100,8 kHz"); see("G-23", "20 m")
         click("Satelliten"); see("G-04", "Standort"); see("G-07", "Beim Überflug"); see("G-05", "NOAA"); see("G-06", "Meteor")
-        click("AIS"); see("G-08", "Schiffe")
+        click("AIS"); see("G-08", "Schiffe"); see("F-10", "Zum eigenen Standort", icon = true)
         click("ACARS"); see("G-09", "ACARS")
-        click("APRS"); see("G-10", "APRS"); see("G-19", "9600 Bd"); see("G-19", "432,500"); see("G-20", "Pakete"); see("G-20", "Stationen")
-        click("Sonden"); see("G-11", "Radiosonden"); see("G-14", "Suchen")
+        click("APRS"); see("G-10", "APRS"); see("G-19", "9600 Bd"); see("G-19", "432,500"); see("G-20", "Pakete"); see("G-20", "Stationen"); see("F-10", "Zum eigenen Standort", icon = true)
+        click("Sonden"); see("G-11", "Radiosonden"); see("G-14", "Suchen"); see("F-10", "Zum eigenen Standort", icon = true)
         click("VDL2"); see("G-12", "VDL2")
         click("FT8"); see("G-16", "FT8 / FT4"); see("G-17", "20 m"); see("G-18", "Stationen (")
         click("DCF77"); see("G-24", "Zeitzeichen der PTB"); see("G-24", "Mithören")
-        click("TETRA"); see("G-25", "Netzanzeige für TETRA"); see("G-25", "Suchen")
-        click("Tetrapol"); see("G-26", "Netzanzeige für Tetrapol"); see("G-26", "Kanalraster"); see("G-26", "±1 MHz"); see("G-26", "Suchen")
-        click("P25"); see("G-27", "Netzanzeige für P25"); see("G-27", "Kanalraster"); see("G-27", "6,25 kHz"); see("G-27", "Suchen")
+        click("TETRA"); see("G-25", "TETRA-Netzanzeige"); see("G-25", "Suchen"); see("G-28", "Spektrum erscheint")
+        click("Tetrapol"); see("G-26", "Tetrapol-Netzanzeige"); see("G-26", "Kanalraster"); see("G-26", "±1 MHz"); see("G-26", "Suchen"); see("G-28", "Spektrum erscheint")
+        click("P25"); see("G-27", "P25-Netzanzeige"); see("G-27", "Kanalraster"); see("G-27", "6,25 kHz"); see("G-27", "Suchen"); see("G-28", "Spektrum erscheint")
+        click("MPT1327"); see("G-32", "MPT1327-Kanalanzeige"); see("G-32", "Liest nur die Art jeder Nachricht"); see("G-28", "Spektrum erscheint")
         done()
     }
 
@@ -268,7 +291,7 @@ class ControlsPresentTest(private val style: app.pocketspectra.ui.ThemeStyle, pr
         for (t in listOf("Standard", "Kontrast", "Feuilleton", "Magazin", "Terminal", "System", "Hell", "Dunkel")) see("A-12", t)
         see("A-03", "Netzwerk (rtl_tcp)")
         see("E-01", "Verstärkung")
-        see("E-11", "Wer regelt"); see("E-11", "Stick"); see("E-11", "App")
+        see("E-11", "Gain-Regelung"); see("E-11", "Stick"); see("E-11", "App")
         see("E-02", "Frequenzkorrektur")
         see("E-03", "Automatisch kalibrieren")
         see("E-04", "Deemphasis")
@@ -318,7 +341,7 @@ class ControlsPresentTest(private val style: app.pocketspectra.ui.ThemeStyle, pr
         for (m in listOf(app.pocketspectra.sdr.VoiceMode.DSTAR, app.pocketspectra.sdr.VoiceMode.YSF)) {
             set(Radio, "_voiceMode", m)
             compose.waitForIdle()
-            scrollTo("Sprache wird nicht dekodiert")
+            scrollTo("Keine Sprache, Ton stumm")
             exists("${m.label}: Rufzeichen")
             check(compose.onAllNodes(hasText("Rauschsperre (Squelch)", substring = true)).fetchSemanticsNodes().isEmpty()) { "squelch shown for ${m.label}" }
         }

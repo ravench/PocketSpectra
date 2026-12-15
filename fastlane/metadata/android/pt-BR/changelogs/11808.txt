@@ -1,0 +1,2 @@
+• Modo desenvolvedor (ajustes): em cima amostragem, filtro do sintonizador, ganho, nível, SNR, ppm e mais.
+• A busca TETRA, Tetrapol e P25 continua até achar uma portadora ou Parar.

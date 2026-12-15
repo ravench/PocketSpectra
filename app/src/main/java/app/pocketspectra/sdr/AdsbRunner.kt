@@ -94,7 +94,7 @@ class AdsbRunner(private val ctx: Context, private val scope: CoroutineScope) {
         _error.value = null
         // the aircraft heard before stay (a reconnected stick restarts dump1090): only what has
         // been quiet longer than KEEP_MS goes, at the next update
-        _aircraft.value = memory.update(emptyList(), System.currentTimeMillis(), home)
+        _aircraft.value = memory.update(emptyList(), monoMs(), home)
         _tracks.value = _tracks.value.filterKeys { k -> _aircraft.value.any { it.hex == k } }
         // a folder of its own per start: the previous dump1090 is stopped in the background and
         // may still write its JSON for a moment, which must not land in the new reception
@@ -196,7 +196,7 @@ class AdsbRunner(private val ctx: Context, private val scope: CoroutineScope) {
     private val memory = AircraftMemory()
 
     /** Converts aircraft.json into [Aircraft] objects, merged with the ones heard before. */
-    private fun parse(o: JSONObject): List<Aircraft> = memory.update(parseJson(o), System.currentTimeMillis(), home)
+    private fun parse(o: JSONObject): List<Aircraft> = memory.update(parseJson(o), monoMs(), home)
 
     /** aircraft.json as [Aircraft] objects, as dump1090 has them now. */
     private fun parseJson(o: JSONObject): List<Aircraft> {
@@ -323,3 +323,6 @@ class AircraftMemory {
         }.sortedWith(compareBy<Aircraft> { it.stale }.thenBy { it.distanceKm ?: Double.MAX_VALUE }.thenBy { it.seenSec })
     }
 }
+
+/** Ages of the aircraft on a clock the user or the network time cannot set back or forward. */
+private fun monoMs(): Long = System.nanoTime() / 1_000_000

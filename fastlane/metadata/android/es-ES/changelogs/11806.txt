@@ -1,0 +1,3 @@
+• Analógico: fijar bandas de la selección rápida abajo (estrella).
+• Espectro más grande, más pequeño o cerrado en todas partes: arrastrar o tocar el asa debajo; se guarda por pantalla.
+• ADS-B: espectro cerrado al inicio, más espacio para el mapa.

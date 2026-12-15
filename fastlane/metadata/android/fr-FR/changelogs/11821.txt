@@ -1,0 +1,2 @@
+• Nouveau : échelle de niveau en dB dans tous les spectres.
+• Utilisation : les canaux mémoire ont un signet au lieu d’une étoile (l’étoile signifie seulement « afficher en bas ») ; étoile de favori dans Numérique aussi avec le spectre replié (p. ex. ADS-B).

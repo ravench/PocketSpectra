@@ -1,9 +1,3 @@
-#1041
-en Weather balloons (RS41, DFM, M10, M20) · let the app search the frequency, or tap it
-es Globos sonda (RS41, DFM, M10, M20) · deja que la app busque la frecuencia o tócala
-fr Ballons-sondes (RS41, DFM, M10, M20) · laissez l’appli chercher la fréquence ou touchez-la
-pt Balões meteorológicos (RS41, DFM, M10, M20) · deixe o app buscar a frequência ou toque nela
-zh 探空气球（RS41、DFM、M10、M20）· 让应用搜索频率，或点按频率修改
 #1042
 en Serial number follows
 es Número de serie pendiente

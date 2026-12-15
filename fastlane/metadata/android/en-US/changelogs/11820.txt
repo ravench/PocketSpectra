@@ -1,0 +1,1 @@
+• New: auto recorder (Extras): programs of analog and decoders with frequency and duration, in the background, by hand, at a set time or at the next satellite pass; at the end a report with all results (HTML, printable as PDF).

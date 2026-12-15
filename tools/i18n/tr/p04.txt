@@ -334,12 +334,6 @@ es Bienvenido a Pocket Spectra
 fr Bienvenue dans Pocket Spectra
 pt Bem-vindo ao Pocket Spectra
 zh 欢迎使用 Pocket Spectra
-#636
-en Pocket Spectra turns your phone with an RTL-SDR stick into a radio receiver:
-es Pocket Spectra convierte tu móvil con un stick RTL-SDR en un receptor de radio:
-fr Pocket Spectra transforme votre téléphone équipé d’une clé RTL-SDR en récepteur radio :
-pt O Pocket Spectra transforma seu celular com um stick RTL-SDR em um receptor de rádio:
-zh Pocket Spectra 搭配 RTL-SDR 接收器，把你的手机变成无线电接收机：
 #637
 en FM with RDS, airband, amateur radio, short wave, memories, scanner, CTCSS/DCS as well as DMR and dPMR
 es FM con RDS, banda aérea, radioaficionados, onda corta, memorias, escáner, CTCSS/DCS y también DMR y dPMR
@@ -388,12 +382,6 @@ es Conectar el stick
 fr Brancher la clé
 pt Conectar o stick
 zh 连接接收器
-#645
-en Plug the stick in via a USB OTG adapter (USB-C to USB-A). The first time, Android asks whether Pocket Spectra may use the stick – confirm with “OK”.
-es Conecta el stick con un adaptador USB OTG (USB-C a USB-A). La primera vez, Android pregunta si Pocket Spectra puede usar el stick: confirma con «Aceptar».
-fr Branchez la clé via un adaptateur USB OTG (USB-C vers USB-A). La première fois, Android demande si Pocket Spectra peut utiliser la clé – confirmez avec « OK ».
-pt Conecte o stick com um adaptador USB OTG (USB-C para USB-A). Na primeira vez, o Android pergunta se o Pocket Spectra pode usar o stick – confirme com “OK”.
-zh 通过 USB OTG 转接头（USB-C 转 USB-A）插入接收器。首次连接时 Android 会询问是否允许 Pocket Spectra 使用该设备——点“确定”。
 #646
 en Some phones turn OTG off in the settings or automatically after a few minutes (e.g. Ulefone, Oppo, Realme). Then switch on OTG under Settings → Other connections → OTG.
 es Algunos móviles desactivan OTG en los ajustes o automáticamente tras unos minutos (p. ej. Ulefone, Oppo, Realme). Actívalo en Ajustes → Otras conexiones → OTG.
@@ -424,12 +412,6 @@ es La antena telescópica incluida funciona si la ajustas a la frecuencia. Cada 
 fr L’antenne télescopique fournie fonctionne si vous l’ajustez à la fréquence. Chaque élément du dipôle environ de cette longueur (précis pour chaque fréquence : Extras → Calculateur d’antenne) :
 pt A antena telescópica incluída funciona se você ajustá-la à frequência. Cada elemento do dipolo com mais ou menos este comprimento (exato para cada frequência: Extras → Calculadora de antenas):
 zh 随附的拉杆天线调到对应频率即可使用。偶极子每节大约这么长（各频率的精确值见 工具 → 天线计算器）：
-#651
-en Reception is much better at the window or outdoors than inside the room. A USB extension cable helps to move the stick away from the phone (less interference).
-es La recepción es mucho mejor junto a la ventana o al aire libre que dentro de la habitación. Un alargador USB ayuda a alejar el stick del móvil (menos interferencias).
-fr La réception est bien meilleure près de la fenêtre ou dehors qu’à l’intérieur. Une rallonge USB aide à éloigner la clé du téléphone (moins de parasites).
-pt A recepção é muito melhor junto à janela ou ao ar livre do que dentro do cômodo. Um cabo extensor USB ajuda a afastar o stick do celular (menos interferência).
-zh 在窗边或户外接收效果比室内好得多。用 USB 延长线让接收器远离手机可减少干扰。
 #652
 en Offline and privacy
 es Sin conexión y privacidad
@@ -442,12 +424,6 @@ es Todo funciona sin internet. Con internet se añaden: teselas de mapa, fotos y
 fr Tout fonctionne sans internet. Avec internet s’ajoutent : tuiles de carte, photos et routes d’avions, données orbitales actuelles des satellites.
 pt Tudo funciona sem internet. Com internet vêm também: blocos de mapa, fotos e rotas de aviões, dados orbitais atuais de satélites.
 zh 所有功能都可离线使用。联网后还可获得：地图瓦片、飞机照片和航线、最新卫星轨道数据。
-#654
-en For travelling you can download street maps for your region (Map → “Maps”).
-es Para salir puedes descargar mapas de calles de tu región (Mapa → «Mapas»).
-fr En déplacement, vous pouvez télécharger des cartes routières de votre région (Carte → « Cartes »).
-pt Para viagens, você pode baixar mapas de ruas da sua região (Mapa → “Mapas”).
-zh 外出时可下载所在地区的街道地图（地图 → “地图”）。
 #655
 en Received messages (pagers, ACARS) stay on the device. Messages not meant for you must not be passed on.
 es Los mensajes recibidos (buscapersonas, ACARS) se quedan en el dispositivo. Los mensajes que no van dirigidos a ti no deben divulgarse.

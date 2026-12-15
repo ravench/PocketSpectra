@@ -286,12 +286,6 @@ es rtl_tcp en {0} está ocupado: ya hay otro dispositivo conectado.
 fr rtl_tcp à {0} est occupé : un autre appareil est déjà connecté.
 pt rtl_tcp em {0} está ocupado: outro aparelho já está conectado.
 zh {0} 上的 rtl_tcp 已被占用：已有其他设备连接。
-#328
-en Server {0} not reachable. Is rtl_tcp running there and is the phone on the same network?
-es Servidor {0} no accesible. ¿Se ejecuta rtl_tcp allí y está el móvil en la misma red?
-fr Serveur {0} injoignable. rtl_tcp y tourne-t-il et le téléphone est-il sur le même réseau ?
-pt Servidor {0} inacessível. O rtl_tcp está rodando lá e o celular está na mesma rede?
-zh 无法连接服务器 {0}。rtl_tcp 是否在运行？手机是否在同一网络？
 #329
 en Connection to the stick lost. Unplug the stick and plug it in again.
 es Se perdió la conexión con el stick. Desconéctalo y vuelve a conectarlo.
@@ -606,12 +600,6 @@ es Cerrar
 fr Fermer
 pt Fechar
 zh 关闭
-#394
-en Radio receiver for RTL-SDR sticks: radio, DAB+, aircraft, radio sensors, pagers, SSTV, weather satellites, ships, ACARS, VDL2, APRS, weather balloons and DMR/dPMR – on the USB port or over the network. Works without internet.
-es Receptor de radio para sticks RTL-SDR: radio, DAB+, aviones, sensores, buscapersonas, SSTV, satélites meteorológicos, barcos, ACARS, VDL2, APRS, globos sonda y DMR/dPMR – por USB o en red. Funciona sin internet.
-fr Récepteur radio pour clés RTL-SDR : radio, DAB+, avions, capteurs, pagers, SSTV, satellites météo, navires, ACARS, VDL2, APRS, ballons-sondes et DMR/dPMR – sur le port USB ou en réseau. Fonctionne sans internet.
-pt Receptor de rádio para sticks RTL-SDR: rádio, DAB+, aviões, sensores, pagers, SSTV, satélites meteorológicos, navios, ACARS, VDL2, APRS, balões meteorológicos e DMR/dPMR – na porta USB ou pela rede. Funciona sem internet.
-zh RTL-SDR 接收器应用：收音机、DAB+、飞机、无线传感器、寻呼、SSTV、气象卫星、船舶、ACARS、VDL2、APRS、探空气球和 DMR/dPMR——通过 USB 或网络连接。无需联网即可使用。
 #395
 en Licence
 es Licencia

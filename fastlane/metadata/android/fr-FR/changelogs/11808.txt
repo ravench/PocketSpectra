@@ -1,0 +1,2 @@
+• Mode développeur (réglages) : en haut échantillonnage, filtre du tuner, gain, niveau, SNR, ppm et plus.
+• La recherche TETRA, Tetrapol et P25 continue jusqu’à trouver une porteuse ou Arrêt.

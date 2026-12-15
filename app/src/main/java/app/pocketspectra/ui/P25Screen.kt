@@ -54,6 +54,7 @@ private fun channelText(ch: Int) = "${(ch shr 12) and 15}-${ch and 0xFFF}"
  */
 @Composable
 fun P25Screen() {
+    val inFrame = LocalDigitalFrame.current  // the digital frame shows frequency and spectrum
     val fn by Radio.function.collectAsState()
     val freq by Radio.p25Freq.collectAsState()
     val raster by Radio.p25Raster.collectAsState()
@@ -71,7 +72,7 @@ fun P25Screen() {
             ScreenHeader(
                 icon = Icons.Default.CellTower,
                 title = "P25",
-                description = tr("Netzanzeige für P25-Bündelfunk (Phase 1): Netzzugangscode, Art des Trägers und auf einem Steuerkanal, was die Station über sich und ihr Netz aussendet. Ohne Gesprächszuteilungen, Teilnehmer, Gruppen und Sprache."),
+                description = tr("P25-Netzanzeige (Phase 1): Netzzugangscode, Trägerart, Netzdaten. Ohne Gespräche und Teilnehmer."),
                 running = active,
                 startLabel = tr("Empfang starten"),
                 onStart = { Radio.startP25() },
@@ -94,6 +95,7 @@ fun P25Screen() {
                 OutlinedButton(onClick = { Radio.setP25Freq(freq + raster) }, modifier = Modifier.weight(1f)) { Text("+$step") }
             }
         }
+        if (!inFrame) item { P25Spectrum() }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(tr("Kanalraster"), color = TextDim, fontSize = Type.Caption, modifier = Modifier.weight(1f))
@@ -198,7 +200,7 @@ fun P25Screen() {
         }
         item {
             Text(
-                tr("Die Anzeige liest auf einem Steuerkanal nur die Rundsendungen, mit denen die Station sich und ihr Netz beschreibt. Gesprächszuteilungen, Anmeldungen, Teilnehmer- und Gruppenkennungen, Verschlüsselungsdaten und Sprache werden nicht decodiert; gefundene Stationen bleiben nur bis zum Schließen der App in der Liste."),
+                tr("Liest nur die Rundsendungen des Steuerkanals. Keine Zuteilungen, Kennungen, Schlüssel oder Sprache; die Liste gilt bis zum Schließen."),
                 color = TextDim, fontSize = Type.Hint, modifier = Modifier.padding(top = 8.dp),
             )
         }
@@ -263,4 +265,13 @@ private fun SiteCard(s: P25Site) {
             Text(tr("Werte wie gesendet (hexadezimal)"), color = TextDim, fontSize = Type.Caption, fontFamily = FontFamily.Monospace)
         }
     }
+}
+
+/** The P25 control channel in the stick's band, on the chosen raster. */
+@Composable
+fun P25Spectrum() {
+    val active = Radio.function.collectAsState().value == Function.P25
+    val freq by Radio.p25Freq.collectAsState()
+    val raster by Radio.p25Raster.collectAsState()
+    NetworkSpectrum(active, freq, 12_500, raster, { Radio.p25Freq.value }) { Radio.setP25Freq(it) }
 }

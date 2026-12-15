@@ -1,0 +1,4 @@
+• La liste de la carte (ADS-B, APRS) s’ouvre plus en douceur.
+• Le favori de bande n’arrête plus un décodeur ; SSTV/FT8 : un appui vise le signal.
+• La position saisie à la main est conservée.
+• ADS-B : avions anciens marqués aussi sur le radar et les détails ; compteurs actuels seulement.

@@ -1,0 +1,2 @@
+• Your own quick select: create under Extras, pick in Analog and Pro, also as a favourite at the bottom.
+• Pager F1: labelled POCSAG 512/1200.

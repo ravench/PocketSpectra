@@ -1,0 +1,2 @@
+• La ganancia "Automática" vuelve a usar el control del stick para FM, DAB+, voz digital, TETRA/Tetrapol/P25, satélites meteorológicos y radiosondas (como hasta 1.15). DMR, RDS y la búsqueda DAB+ vuelven a recibir.
+• Nuevo: ganancia "Stick" o "App" seleccionable.

@@ -16,7 +16,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-/** Registration, type and photo of an airframe (from adsbdb.com; the photo URLs are the ones its answer names). */
+/**
+ * Registration, type and photo of an airframe (from adsbdb.com; the photo URLs are the ones its
+ * answer names, or, where it has none, planespotters.net's with photographer and photo page).
+ */
 data class AircraftInfo(
     val registration: String?,
     val type: String?,          // "Airbus A319 112"
@@ -25,11 +28,13 @@ data class AircraftInfo(
     val country: String?,
     val photoUrl: String?,
     val thumbUrl: String?,
+    val photoBy: String? = null,    // photographer (planespotters.net)
+    val photoLink: String? = null,  // the photo's page, which must be linked (planespotters.net)
 )
 
 /** What the screen shows: with the lookup off, details stored earlier stay but no photo is loaded. */
 fun shownInfos(infos: Map<String, AircraftInfo?>, online: Boolean): Map<String, AircraftInfo?> =
-    if (online) infos else infos.mapValues { it.value?.copy(photoUrl = null, thumbUrl = null) }
+    if (online) infos else infos.mapValues { it.value?.copy(photoUrl = null, thumbUrl = null, photoBy = null, photoLink = null) }
 
 /** Planned route for a callsign (scheduled flights only). */
 data class RouteInfo(
@@ -52,10 +57,13 @@ class AircraftDb(private val ctx: Context, private val scope: CoroutineScope) {
     val routes: StateFlow<Map<String, RouteInfo?>> = _routes
     private val queue = Channel<Pair<String, String?>>(Channel.UNLIMITED)
     private val requested = HashSet<String>()
+    /** Airframes whose photo was asked at planespotters.net (found or not). */
+    private val photoAsked = java.util.Collections.synchronizedSet(HashSet<String>())
     @Volatile private var pauseUntil = 0L
     @Volatile var enabled = false   // set from the stored choice (Radio.init, Radio.setAdsbOnline)
 
     init {
+        scope.launch(Dispatchers.IO) { pruneCache(dir) }
         scope.launch(Dispatchers.IO) {
             for ((hex, callsign) in queue) {
                 if (!enabled) continue
@@ -67,6 +75,7 @@ class AircraftDb(private val ctx: Context, private val scope: CoroutineScope) {
                 val wait = pauseUntil - System.currentTimeMillis()
                 if (wait > 0) delay(wait)  // the service asked for a break (429) or had trouble (5xx)
                 val ok = (_infos.value.containsKey(hex) || loadInfo(hex)) &&
+                    (hasPhoto(hex) || hex in photoAsked || loadPhoto(hex)) &&
                     (callsign == null || _routes.value.containsKey(callsign) || loadRoute(callsign))
                 // not answered (network, 429, 5xx): may be asked again the next time it is seen
                 if (!ok) synchronized(this@AircraftDb) { requested.remove("$hex|${callsign ?: ""}") }
@@ -86,8 +95,12 @@ class AircraftDb(private val ctx: Context, private val scope: CoroutineScope) {
             val f = File(dir, "$hex.json")
             if (f.exists()) runCatching { _infos.update { it + (hex to parseInfo(JSONObject(f.readText()))) } }
         }
+        if (!hasPhoto(hex) && hex !in photoAsked) {
+            val f = File(dir, "$hex.photo.json")
+            if (f.exists() && _infos.value.containsKey(hex)) runCatching { mergePhoto(hex, JSONObject(f.readText())); photoAsked += hex }
+        }
         val cs = callsign?.trim()?.takeIf { it.length >= 3 }
-        if (_infos.value.containsKey(hex) && (cs == null || _routes.value.containsKey(cs))) return
+        if (_infos.value.containsKey(hex) && (hasPhoto(hex) || hex in photoAsked) && (cs == null || _routes.value.containsKey(cs))) return
         queue.trySend(hex to cs)
     }
 
@@ -102,6 +115,38 @@ class AircraftDb(private val ctx: Context, private val scope: CoroutineScope) {
         }
         _infos.update { capped(it + (hex to info)) }
         return true
+    }
+
+    private fun hasPhoto(hex: String) = _infos.value[hex]?.photoUrl != null
+
+    /**
+     * No photo from adsbdb: asks planespotters.net by ICAO address (only the address is sent).
+     * The answer, also "no photo", is kept on disk like the airframe details.
+     */
+    private fun loadPhoto(hex: String): Boolean {
+        val cached = File(dir, "$hex.photo.json")
+        if (cached.exists()) runCatching { mergePhoto(hex, JSONObject(cached.readText())); photoAsked += hex; return true }
+        val (code, body) = get("https://api.planespotters.net/pub/photos/hex/${enc(hex)}") ?: return false
+        if (code != 200 && code != 404) { backOff(code); return false }
+        val p = if (code == 200) runCatching { JSONObject(body).getJSONArray("photos").optJSONObject(0) }.getOrNull() else null
+        val o = JSONObject()
+        if (p != null) {
+            o.put("url", p.optJSONObject("thumbnail_large")?.optString("src") ?: "")
+            o.put("thumb", p.optJSONObject("thumbnail")?.optString("src") ?: "")
+            o.put("by", p.optString("photographer")).put("link", p.optString("link"))
+        }
+        runCatching { File(dir, "$hex.photo.json").writeText(o.toString()) }
+        mergePhoto(hex, o)
+        photoAsked += hex
+        return true
+    }
+
+    /** Puts a planespotters photo into the airframe's details (an unknown airframe gets details with only the photo). */
+    private fun mergePhoto(hex: String, o: JSONObject) {
+        val ph = parsePlanespotters(o) ?: return
+        _infos.update { m -> capped(m + (hex to (m[hex] ?: AircraftInfo(null, null, null, null, null, null, null)).let {
+            it.copy(photoUrl = ph.photoUrl, thumbUrl = ph.thumbUrl, photoBy = ph.photoBy, photoLink = ph.photoLink)
+        })) }
     }
 
     /** 429 (too many requests) and server errors: no requests for a minute, nothing is cached. */
@@ -146,8 +191,8 @@ class AircraftDb(private val ctx: Context, private val scope: CoroutineScope) {
             icaoType = s("icao_type"),
             owner = s("registered_owner"),
             country = s("registered_owner_country_name"),
-            photoUrl = s("url_photo"),
-            thumbUrl = s("url_photo_thumbnail"),
+            photoUrl = s("url_photo")?.let(::photoUrlOk),
+            thumbUrl = s("url_photo_thumbnail")?.let(::photoUrlOk),
         )
     }
 
@@ -156,7 +201,8 @@ class AircraftDb(private val ctx: Context, private val scope: CoroutineScope) {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 8000
         c.readTimeout = 8000
-        c.setRequestProperty("User-Agent", "PocketSpectra-Android")
+        // planespotters.net asks for a contact address in the User-Agent: the project page
+        c.setRequestProperty("User-Agent", "PocketSpectra-Android (+https://github.com/Krypt0pr0xy/PocketSpectra)")
         c.setRequestProperty("Accept", "application/json")
         try {
             val code = c.responseCode
@@ -166,4 +212,32 @@ class AircraftDb(private val ctx: Context, private val scope: CoroutineScope) {
             c.disconnect()
         }
     }.onFailure { AppLog.w("Flugzeugdaten nicht abrufbar: ${it.message}") }.getOrNull()
+}
+
+/**
+ * A photo address from adsbdb's answer, only if it is https on a host known to serve the photos
+ * (airport-data.com, adsbdb's own, planespotters.net and its image host plnspttrs.net): the image
+ * loader contacts no other host an answer names.
+ */
+internal fun photoUrlOk(url: String): String? {
+    val u = runCatching { java.net.URI(url) }.getOrNull() ?: return null
+    val host = u.host?.lowercase() ?: return null
+    val known = listOf("airport-data.com", "adsbdb.com", "planespotters.net", "plnspttrs.net")
+    return url.takeIf { u.scheme == "https" && known.any { host == it || host.endsWith(".$it") } }
+}
+
+/** The stored planespotters answer as photo fields; null without a usable photo. Photo page only on planespotters.net. */
+internal fun parsePlanespotters(o: JSONObject): AircraftInfo? {
+    fun s(k: String) = o.optString(k).takeIf { it.isNotBlank() && it != "null" }
+    val url = s("url")?.let(::photoUrlOk) ?: return null
+    val link = s("link")?.takeIf { l -> runCatching { java.net.URI(l) }.getOrNull()?.let { it.scheme == "https" && (it.host == "planespotters.net" || it.host == "www.planespotters.net") } == true }
+    return AircraftInfo(null, null, null, null, null, url, s("thumb")?.let(::photoUrlOk), s("by"), link)
+}
+
+/** The details cache: files older than 90 days go, and beyond 5000 files the oldest. */
+internal fun pruneCache(dir: File, now: Long = System.currentTimeMillis()) {
+    val files = dir.listFiles()?.filter { it.isFile } ?: return
+    val old = now - 90L * 24 * 3600 * 1000
+    val keep = files.filter { if (it.lastModified() < old) { it.delete(); false } else true }
+    if (keep.size > 5000) keep.sortedBy { it.lastModified() }.take(keep.size - 5000).forEach { it.delete() }
 }

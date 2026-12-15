@@ -1,9 +1,3 @@
-#1113
-en Time signal of the PTB from Mainflingen on 77.5 kHz: time, date and announcements. The first time takes two to three minutes: one whole minute is read and confirmed by the next.
-es Señal horaria del PTB desde Mainflingen en 77,5 kHz: hora, fecha y avisos. La primera hora tarda de dos a tres minutos: se lee un minuto entero y se confirma con el siguiente.
-fr Signal horaire de la PTB depuis Mainflingen sur 77,5 kHz : heure, date et annonces. La première heure demande deux à trois minutes : une minute entière est lue, puis confirmée par la suivante.
-pt Sinal horário do PTB de Mainflingen em 77,5 kHz: hora, data e avisos. A primeira hora leva dois a três minutos: um minuto inteiro é lido e confirmado pelo seguinte.
-zh PTB 位于美因弗林根的 77.5 kHz 授时信号：时间、日期和预告。首次显示时间需要两到三分钟：先读完整一分钟，再由下一分钟确认。
 #1114
 en Long wave needs an RTL-SDR Blog V4 or a V3 with direct sampling (Settings). Both are specified only from about 500 kHz: 77.5 kHz needs a long wire antenna or an antenna for long wave, though in Central Europe it often works anyway because the transmitter is strong.
 es La onda larga necesita un RTL-SDR Blog V4 o un V3 con muestreo directo (Ajustes). Ambos solo están especificados desde unos 500 kHz: 77,5 kHz necesita una antena de hilo larga o una antena para onda larga, aunque en Europa central a menudo funciona igualmente porque el transmisor es potente.
@@ -34,12 +28,6 @@ es sigue corriendo, confirmada por última vez hace {0} min
 fr continue, dernière confirmation il y a {0} min
 pt continua a contar, confirmada pela última vez há {0} min
 zh 继续走时，上次确认于 {0} 分钟前
-#1119
-en Phone clock compared to DCF77: {0} s (display only, ±0.1 s)
-es Reloj del teléfono frente a DCF77: {0} s (solo se muestra, ±0,1 s)
-fr Horloge du téléphone par rapport à DCF77 : {0} s (affichage seulement, ±0,1 s)
-pt Relógio do celular em relação ao DCF77: {0} s (só exibição, ±0,1 s)
-zh 手机时钟相对 DCF77：{0} 秒（仅显示，±0.1 秒）
 #1120
 en Read: {0}, will be confirmed by the next minute
 es Leída: {0}, se confirmará con el minuto siguiente

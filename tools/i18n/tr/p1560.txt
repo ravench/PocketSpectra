@@ -1,0 +1,6 @@
+#1560
+en Disconnect
+es Desconectar
+fr Déconnecter
+pt Desconectar
+zh 断开

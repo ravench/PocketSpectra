@@ -1,0 +1,4 @@
+• Pager: varios canales a la vez (p. ej. F1–F4), nivel por canal.
+• APRS: el mapa llena la pantalla, lista como hoja abajo.
+• ADS-B/APRS: la lista se puede subir del todo.
+• Espectro cerrado como barra; espectro analógico como máximo media altura.

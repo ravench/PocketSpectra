@@ -1,0 +1,3 @@
+• FM: perfil de ganho próprio, mais baixo (melhor RDS, medido no stick).
+• USB: um stick travado é reiniciado como se fosse desconectado e reconectado.
+• Limpeza, documentação atualizada.

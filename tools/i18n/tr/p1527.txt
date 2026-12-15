@@ -1,0 +1,12 @@
+#1527
+en Drag to make the spectrum smaller or larger, tap to close it
+es Arrastrar para hacer el espectro más pequeño o más grande, tocar para cerrarlo
+fr Glisser pour agrandir ou réduire le spectre, toucher pour le fermer
+pt Arrastar para diminuir ou aumentar o espectro, tocar para fechá-lo
+zh 拖动以缩小或放大频谱，点按关闭
+#1528
+en Open spectrum
+es Abrir espectro
+fr Ouvrir le spectre
+pt Abrir espectro
+zh 打开频谱

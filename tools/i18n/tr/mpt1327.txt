@@ -1,0 +1,168 @@
+#1592
+en Traffic channel assignment
+es Asignación de canal de tráfico
+fr Attribution d’un canal de trafic
+pt Atribuição de canal de tráfego
+zh 业务信道分配
+#1593
+en Aloha: invitation to transmit
+es Aloha: invitación a transmitir
+fr Aloha : invitation à émettre
+pt Aloha: convite para transmitir
+zh Aloha：发送邀请
+#1594
+en Ahoy or request
+es Ahoy o solicitud
+fr Ahoy ou demande
+pt Ahoy ou pedido
+zh Ahoy 或请求
+#1595
+en Control channel marker
+es Marcador de canal de control
+fr Marqueur de canal de contrôle
+pt Marcador de canal de controle
+zh 控制信道标记
+#1596
+en Call maintenance
+es Mantenimiento de llamada
+fr Maintien d’appel
+pt Manutenção de chamada
+zh 通话维持
+#1597
+en Channel clear-down
+es Liberación de canal
+fr Libération du canal
+pt Liberação de canal
+zh 信道释放
+#1598
+en Move of the control channel
+es Cambio del canal de control
+fr Changement de canal de contrôle
+pt Mudança do canal de controle
+zh 控制信道切换
+#1599
+en Broadcast of system parameters
+es Difusión de parámetros del sistema
+fr Diffusion des paramètres système
+pt Difusão de parâmetros do sistema
+zh 系统参数广播
+#1600
+en Reserved
+es Reservado
+fr Réservé
+pt Reservado
+zh 保留
+#1601
+en Single address message
+es Mensaje de dirección única
+fr Message à adresse unique
+pt Mensagem de endereço único
+zh 单地址消息
+#1602
+en Short data message
+es Mensaje de datos corto
+fr Message de données court
+pt Mensagem de dados curta
+zh 短数据消息
+#1603
+en Standard data
+es Datos estándar
+fr Données standard
+pt Dados padrão
+zh 标准数据
+#1604
+en Spare or reserved category
+es Categoría libre o reservada
+fr Catégorie libre ou réservée
+pt Categoria livre ou reservada
+zh 备用或保留类别
+#1605
+en MPT1327 channel display: control channel, system identity and message types. Without subscribers, groups and calls.
+es Vista de canal MPT1327: canal de control, identidad del sistema y tipos de mensaje. Sin abonados, grupos ni llamadas.
+fr Affichage de canal MPT1327 : canal de contrôle, identité du système et types de messages. Sans abonnés, groupes ni appels.
+pt Exibição de canal MPT1327: canal de controle, identidade do sistema e tipos de mensagem. Sem assinantes, grupos e chamadas.
+zh MPT1327 信道显示：控制信道、系统识别码和消息类型。不含用户、组和通话。
+#1606
+en Control channel locked
+es Canal de control enganchado
+fr Canal de contrôle verrouillé
+pt Canal de controle travado
+zh 已锁定控制信道
+#1607
+en MPT1327 messages with SYNT, no control channel
+es Mensajes MPT1327 con SYNT, sin canal de control
+fr Messages MPT1327 avec SYNT, pas de canal de contrôle
+pt Mensagens MPT1327 com SYNT, sem canal de controle
+zh 带 SYNT 的 MPT1327 消息，非控制信道
+#1608
+en MPT1327 codewords, waiting for the control channel …
+es Palabras de código MPT1327, esperando el canal de control …
+fr Mots de code MPT1327, attente du canal de contrôle …
+pt Palavras de código MPT1327, aguardando o canal de controle …
+zh MPT1327 码字，正在等待控制信道 …
+#1609
+en No MPT1327 signal
+es Sin señal MPT1327
+fr Pas de signal MPT1327
+pt Sem sinal MPT1327
+zh 无 MPT1327 信号
+#1610
+en Message types
+es Tipos de mensaje
+fr Types de messages
+pt Tipos de mensagem
+zh 消息类型
+#1611
+en Reads only the type of each message and the system identity. No addresses, groups, channels or calls.
+es Solo lee el tipo de cada mensaje y la identidad del sistema. Sin direcciones, grupos, canales ni llamadas.
+fr Ne lit que le type de chaque message et l’identité du système. Pas d’adresses, de groupes, de canaux ni d’appels.
+pt Lê apenas o tipo de cada mensagem e a identidade do sistema. Sem endereços, grupos, canais ou chamadas.
+zh 仅读取每条消息的类型和系统识别码。不读取地址、组、信道或通话。
+#1612
+en System identity not received yet
+es Identidad del sistema aún no recibida
+fr Identité du système pas encore reçue
+pt Identidade do sistema ainda não recebida
+zh 尚未收到系统识别码
+#1613
+en Channel type
+es Tipo de canal
+fr Type de canal
+pt Tipo de canal
+zh 信道类型
+#1614
+en Control channel (SYNC)
+es Canal de control (SYNC)
+fr Canal de contrôle (SYNC)
+pt Canal de controle (SYNC)
+zh 控制信道（SYNC）
+#1615
+en Traffic or data channel (SYNT)
+es Canal de tráfico o de datos (SYNT)
+fr Canal de trafic ou de données (SYNT)
+pt Canal de tráfego ou de dados (SYNT)
+zh 业务或数据信道（SYNT）
+#1616
+en Good codewords
+es Palabras de código correctas
+fr Mots de code corrects
+pt Palavras de código corretas
+zh 正确码字
+#1617
+en Faulty codewords
+es Palabras de código erróneas
+fr Mots de code erronés
+pt Palavras de código com erro
+zh 错误码字
+#1618
+en System codewords
+es Palabras de código de sistema
+fr Mots de code système
+pt Palavras de código de sistema
+zh 系统码字
+#1619
+en Data codewords (not read)
+es Palabras de código de datos (no leídas)
+fr Mots de code de données (non lus)
+pt Palavras de código de dados (não lidas)
+zh 数据码字（未读取）

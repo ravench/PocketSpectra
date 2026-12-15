@@ -1,0 +1,42 @@
+#1561
+en Server {0} not reachable. Is rtl_tcp running there and is this device on the same network?
+es Servidor {0} no accesible. ¿Se ejecuta rtl_tcp allí y está este dispositivo en la misma red?
+fr Serveur {0} injoignable. rtl_tcp y tourne-t-il et cet appareil est-il sur le même réseau ?
+pt Servidor {0} inacessível. O rtl_tcp está rodando lá e este aparelho está na mesma rede?
+zh 无法连接服务器 {0}。rtl_tcp 是否在运行？本机是否在同一网络？
+#1562
+en Device clock compared to DCF77: {0} s (display only, ±0.1 s)
+es Reloj del dispositivo frente a DCF77: {0} s (solo se muestra, ±0,1 s)
+fr Horloge de l’appareil par rapport à DCF77 : {0} s (affichage seulement, ±0,1 s)
+pt Relógio do aparelho em relação ao DCF77: {0} s (só exibição, ±0,1 s)
+zh 设备时钟相对 DCF77：{0} 秒（仅显示，±0.1 秒）
+#1563
+en Amateur digital mode: callsign, locator, report in 15 s (FT8) or 7.5 s slots (FT4). Device clock within ±1 s.
+es Modo digital de radioaficionados: indicativo, locator, reporte en ranuras de 15 s (FT8) o 7,5 s (FT4). Reloj del dispositivo con ±1 s.
+fr Mode numérique radioamateur : indicatif, locator, report en créneaux de 15 s (FT8) ou 7,5 s (FT4). Horloge de l’appareil à ±1 s.
+pt Modo digital de radioamador: indicativo, locator, relatório em janelas de 15 s (FT8) ou 7,5 s (FT4). Relógio do aparelho com ±1 s.
+zh 业余无线电数字模式：呼号、网格、信号报告，时隙 15 秒（FT8）或 7.5 秒（FT4）。设备时钟误差需在 ±1 秒内。
+#1564
+en Pocket Spectra turns your device with an RTL-SDR stick into a radio receiver:
+es Pocket Spectra convierte tu dispositivo con un stick RTL-SDR en un receptor de radio:
+fr Pocket Spectra transforme ton appareil équipé d’une clé RTL-SDR en récepteur radio :
+pt O Pocket Spectra transforma seu aparelho com um stick RTL-SDR em um receptor de rádio:
+zh Pocket Spectra 搭配 RTL-SDR 接收器，把你的设备变成无线电接收机：
+#1565
+en Plug the stick in, on a phone with a USB OTG adapter; on Android confirm the prompt with “OK”.
+es Conecta el stick, en el móvil con un adaptador USB OTG; en Android confirma la pregunta con «Aceptar».
+fr Branche la clé, sur un téléphone avec un adaptateur USB OTG ; sous Android, confirme la demande avec « OK ».
+pt Conecte o stick, no celular com um adaptador USB OTG; no Android confirme a pergunta com “OK”.
+zh 插上接收棒，手机需用 USB OTG 转接头；在 Android 提示时点“确定”。
+#1566
+en Reception is much better at a window or outdoors. A USB extension cable keeps the device’s interference away.
+es La recepción es mucho mejor junto a una ventana o al aire libre. Un alargador USB aleja las interferencias del dispositivo.
+fr La réception est bien meilleure près d’une fenêtre ou dehors. Une rallonge USB éloigne les parasites de l’appareil.
+pt A recepção é bem melhor na janela ou ao ar livre. Um cabo extensor USB afasta as interferências do aparelho.
+zh 在窗边或室外接收效果好得多。USB 延长线可远离设备干扰。
+#1567
+en The forecast needs your approximate location. “Enter”: by hand. “Locate” (on a phone): last known location (offline).
+es La previsión necesita tu ubicación aproximada. «Introducir»: a mano. «Determinar» (en el móvil): última ubicación conocida (sin conexión).
+fr La prévision a besoin de ta position approximative. « Saisir » : à la main. « Déterminer » (sur un téléphone) : dernière position connue (hors ligne).
+pt A previsão precisa da sua localização aproximada. “Digitar”: à mão. “Determinar” (no celular): última localização conhecida (offline).
+zh 预测需要你的大致位置。“输入”：手动输入。“定位”（手机上）：最后已知位置（离线）。

@@ -1,0 +1,1 @@
+• rtl_tcp: novo botão «Desconectar» nas configurações libera o stick no servidor.

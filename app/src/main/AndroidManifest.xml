@@ -14,13 +14,17 @@
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- map tiles (OpenStreetMap) and aircraft details/photos (adsbdb.com) -->
+    <!-- map tiles (OpenStreetMap) and aircraft details/photos (adsbdb.com, planespotters.net) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- rtl_tcp search: receive DNS-SD (mDNS) answers on Android 13 and older -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- optional: receiver position for the ADS-B radar and distance calculation -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- auto recorder: planned starts on the minute (asked in the app, works roughly without) and
+         again after a reboot -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".PocketSpectraApp"
@@ -66,5 +70,14 @@
             android:name=".RadioService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|mediaPlayback" />
+        <receiver
+            android:name=".AutoRecReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

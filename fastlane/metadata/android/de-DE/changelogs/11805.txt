@@ -1,0 +1,3 @@
+• Unten nur noch Analog, Digital und Extras; DAB+ und ADS-B liegen jetzt unter Digital.
+• Digital: oben Frequenz und Spektrum für jeden Decoder, darunter die Decoder-Reihe.
+• Stern neben der Frequenz: Decoder als Favorit unten ablegen (höchstens 3).

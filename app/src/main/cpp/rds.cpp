@@ -81,6 +81,9 @@ void RdsDecoder::reset() {
     memset(ps_, ' ', sizeof ps_);
     memset(rt_, ' ', sizeof rt_);
     psSeen_ = 0;
+    psNextAddr_ = -1;
+    psLast_.clear();
+    psConfirmed_ = false;
     rtSeen_ = 0;
     rtAB_ = -1;
     groups_ = 0;
@@ -290,7 +293,31 @@ void RdsDecoder::group(const uint16_t* g, bool cValid, bool dValid) {
             ps_[addr * 2] = (char)(g[3] >> 8);
             ps_[addr * 2 + 1] = (char)(g[3] & 0xFF);
             psSeen_ |= 1 << addr;
-            if (psSeen_ == 0xF) info_.ps = toUtf8(ps_, 8);
+            // until a name was confirmed, the segments as they come (weak signal: all four seen in
+            // any order, a misread segment is overwritten by the next good one). Once a name came
+            // complete in order 0-3 twice in a row, only such a name replaces it, so a name the
+            // station changes while sending it (dynamic PS, also switched in the middle of a
+            // cycle) never shows as a mix ("RadiY Wü")
+            if (!psConfirmed_ && psSeen_ == 0xF) {
+                info_.ps = toUtf8(ps_, 8);
+                psSeen_ = 0;  // the next update needs four fresh segments
+            }
+            if (addr == 0) psNextAddr_ = 0;
+            if (addr == psNextAddr_) {
+                psNext_[addr * 2] = ps_[addr * 2];
+                psNext_[addr * 2 + 1] = ps_[addr * 2 + 1];
+                psNextAddr_ = addr == 3 ? -1 : addr + 1;
+                if (addr == 3) {
+                    std::string name = toUtf8(psNext_, 8);
+                    if (name == psLast_) {
+                        info_.ps = name;
+                        psConfirmed_ = true;
+                    }
+                    psLast_ = name;
+                }
+            } else {
+                psNextAddr_ = -1;  // a segment lost or out of order: this cycle does not count
+            }
         }
         if (ver == 0 && cValid) {
             for (int c : {g[2] >> 8, g[2] & 0xFF}) {

@@ -1,0 +1,1 @@
+• Nuevo: grabador automático (Extras): programas de analógico y decodificadores con frecuencia y duración, en segundo plano, a mano, a una hora o en el próximo paso de satélite; al final un informe con todos los resultados (HTML, imprimible como PDF).

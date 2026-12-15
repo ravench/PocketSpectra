@@ -70,12 +70,6 @@ es Silencia el sonido de señales débiles y distorsionadas. La búsqueda de can
 fr Coupe le son des signaux faibles et déformés. La recherche de canaux a sa propre détection.
 pt Silencia o som de sinais fracos e distorcidos. A busca de canais tem sua própria detecção.
 zh 在信号弱、语音失真时关闭声音。信道搜索有自己的检测方式。
-#972
-en Mutes weak or noisy stations, e.g. while tuning. FM broadcast keeps its own value.
-es Silencia emisoras débiles o con ruido, p. ej. al sintonizar. FM tiene su propio valor.
-fr Coupe les stations faibles ou bruitées, p. ex. en changeant de fréquence. La FM garde sa propre valeur.
-pt Silencia emissoras fracas ou com ruído, p. ex. ao sintonizar. FM tem seu próprio valor.
-zh 静音弱台或噪声大的电台，例如调台时。调频广播有单独的设置值。
 #973
 en N
 es N

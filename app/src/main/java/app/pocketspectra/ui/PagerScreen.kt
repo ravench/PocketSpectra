@@ -53,12 +53,19 @@ private val PAGER_PRESETS get() = listOf(
     PagerPreset(tr("e*Message 2"), tr("Funkruf Deutschland"), 466_075_000, "POCSAG"),
     PagerPreset(tr("e*Message 3"), tr("Funkruf Deutschland"), 466_230_000, "POCSAG"),
     PagerPreset("P2000", tr("Rettungsdienste Niederlande"), 169_650_000, "FLEX"),
+    // regional paging networks (CH): F1–F5
+    PagerPreset("F1", tr("Funkruf"), 147_400_000, "POCSAG 512/1200"),
+    PagerPreset("F2", tr("Funkruf"), 147_375_000, "POCSAG 1200"),
+    PagerPreset("F3", tr("Funkruf · u. a. Sicherheitsdienste"), 147_325_000, "POCSAG 1200"),
+    PagerPreset("F4", tr("Funkruf"), 147_300_000, "POCSAG 1200"),
+    PagerPreset("F5", tr("Funkruf · u. a. TELEPAGE Security"), 169_700_000, "POCSAG 1200"),
 )
 
 /** Pager sub-screen: frequency presets, listen switch, list of received messages. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PagerScreen() {
+    val inFrame = LocalDigitalFrame.current  // the digital frame shows frequency and spectrum
     val fn by Radio.function.collectAsState()
     val freq by Radio.pagerFreq.collectAsState()
     val listen by Radio.pagerListen.collectAsState()
@@ -88,25 +95,8 @@ fun PagerScreen() {
             }
         }
         error?.let { item { Text(it, color = Bad) } }
-        item {
-            val a = Radio.analog.collectAsState().value
-            val focus by Radio.focus.collectAsState()
-          androidx.compose.foundation.layout.Box {
-            SpectrumWaterfall(
-                modifier = Modifier.fillMaxWidth().height(130.dp),
-                active = active,
-                centerHz = if (active) a.center else freq,
-                spanHz = a.sampleRate,
-                markerHz = freq,
-                markerWidthHz = 12_500,
-                zoom = if (focus) focusZoom(a.sampleRate, 12_500) else 8f,
-            )
-            Row(Modifier.align(androidx.compose.ui.Alignment.TopEnd).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (active) MarkSpurButton(freq, 12_500)
-                FocusChip()
-            }
-          }
-        }
+        item { PagerWideRow(freq, active) }
+        if (!inFrame) item { PagerSpectrum() }
         item { SectionTitle(tr("Bekannte Kanäle")) }
         items(PAGER_PRESETS, key = { "preset-${it.freq}" }) { p ->
             val sel = freq == p.freq
@@ -126,7 +116,7 @@ fun PagerScreen() {
         }
         item {
             Text(
-                tr("Andere Kanäle (z. B. die Alarmierung von Feuerwehr und Rettungsdienst, je nach Region verschieden) oben bei der Frequenz eintippen."),
+                tr("Andere Kanäle (z. B. Feuerwehr-Alarmierung) oben eintippen."),
                 color = TextDim, fontSize = Type.Hint,
             )
         }
@@ -149,7 +139,7 @@ fun PagerScreen() {
         itemsIndexed(shown, key = { i, _ -> keys[i] }) { _, m -> MessageCard(m) }
         item {
             Text(
-                tr("Hinweis: Viele Länder verbieten, Aussendungen abzuhören oder zu dekodieren, die nicht für dich bestimmt sind, oder solche Aussendungen zu verwenden oder weiterzugeben; für die Einhaltung der Gesetze am Ort der Nutzung bist allein du verantwortlich. In Deutschland dürfen Nachrichten, die nicht für dich, für Funkamateure, für die Allgemeinheit oder für einen unbestimmten Personenkreis bestimmt sind, weder abgehört noch in vergleichbarer Weise zur Kenntnis genommen werden, etwa als dekodierter Text (§ 5 Abs. 1 TDDDG); ihren Inhalt und ihren Empfang darfst du niemandem mitteilen, auch wenn du sie unbeabsichtigt empfangen hast (§ 5 Abs. 2 TDDDG). Beides ist strafbar (§ 27 Abs. 1 Nr. 1 und 2 TDDDG). Die App speichert die zuletzt empfangenen Nachrichten auf diesem Gerät und sendet sie nirgendwohin."),
+                tr("Hinweis: Fremde Nachrichten abzuhören, zu lesen oder weiterzugeben ist in vielen Ländern verboten, in Deutschland strafbar (§ 5, § 27 TDDDG). Nachrichten bleiben nur auf diesem Gerät. Mehr: Einstellungen → Über."),
                 color = TextDim,
                 fontSize = Type.Hint,
                 modifier = Modifier.padding(top = 12.dp),
@@ -161,6 +151,57 @@ fun PagerScreen() {
         FrequencyKeypadDialog(freq, onDismiss = { keypad = false }) {
             keypad = false
             Radio.setPagerFreq(it)
+        }
+    }
+}
+
+/**
+ * Wideband switch: the known channels within 500 kHz of the tuned one are decoded at once
+ * (CH F1–F4, 147.300–147.400 MHz, together). While it runs, each channel with its level.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PagerWideRow(freq: Long, active: Boolean) {
+    val wide by Radio.pagerWide.collectAsState()
+    val running by Radio.pagerChannels.collectAsState()
+    val chosen = app.pocketspectra.sdr.pagerWideChannels(freq)
+    var levels by androidx.compose.runtime.remember { mutableStateOf(FloatArray(0)) }
+    androidx.compose.runtime.LaunchedEffect(active, wide, running) {
+        while (active && wide && running.size > 1) {
+            levels = runCatching { app.pocketspectra.sdr.Engine.pagerLevels() }.getOrDefault(FloatArray(0))
+            kotlinx.coroutines.delay(1000)
+        }
+    }
+    Surface(color = Surface1, shape = RoundedCornerShape(Corner.M), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(tr("Mehrere Kanäle gleichzeitig"), fontWeight = FontWeight.SemiBold)
+                    Text(
+                        if (chosen.size > 1) tr("{0} bekannte Kanäle bis 500 kHz neben der Frequenz", chosen.size)
+                        else tr("Kein weiterer bekannter Kanal bis 500 kHz neben der Frequenz"),
+                        color = TextDim, fontSize = Type.Caption,
+                    )
+                }
+                androidx.compose.material3.Switch(checked = wide, onCheckedChange = { Radio.setPagerWide(it) })
+            }
+            if (wide && chosen.size > 1) {
+                androidx.compose.foundation.layout.FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(top = 4.dp),
+                ) {
+                    val shown = if (active && running.size > 1) running else chosen
+                    shown.forEachIndexed { i, hz ->
+                        val lv = levels.getOrNull(i)
+                        val label = formatMhz(hz, 4) + when {
+                            !active || lv == null -> ""
+                            lv <= -199f -> " · " + tr("außerhalb")
+                            else -> String.format(app.pocketspectra.i18n.I18n.locale, " · %.0f dB", lv)
+                        }
+                        Badge(label, if (hz == freq) Accent else TextDim)
+                    }
+                }
+            }
         }
     }
 }
@@ -181,7 +222,10 @@ private fun MessageCard(m: PagerMessage) {
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                Text(SimpleDateFormat("dd.MM. HH:mm", app.pocketspectra.i18n.I18n.locale).format(Date(m.time)), color = TextDim, fontSize = Type.Hint, maxLines = 1)
+                Text(
+                    SimpleDateFormat("dd.MM. HH:mm", app.pocketspectra.i18n.I18n.locale).format(Date(m.time)) + "\n" + formatMhz(m.freqHz, 4),
+                    color = TextDim, fontSize = Type.Hint, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                )
             }
             if (m.text.isNotBlank()) {
                 Text(m.text, fontSize = Type.Lead, modifier = Modifier.padding(top = 6.dp))
@@ -191,3 +235,36 @@ private fun MessageCard(m: PagerMessage) {
         }
     }
 }
+
+/** The pager channel in the stick's band; a tap or drag tunes. */
+@Composable
+fun PagerSpectrum() {
+    val fn by Radio.function.collectAsState()
+    val freq by Radio.pagerFreq.collectAsState()
+    val active = fn == Function.PAGER
+            val a = Radio.analog.collectAsState().value
+            val focus by Radio.focus.collectAsState()
+          androidx.compose.foundation.layout.Box {
+            SpectrumWaterfall(
+                modifier = Modifier.fillMaxWidth().height(130.dp),
+                active = active,
+                centerHz = if (active) a.center else freq,
+                spanHz = a.sampleRate,
+                markerHz = freq,
+                markerWidthHz = 12_500,
+                zoom = if (focus) focusZoom(a.sampleRate, 12_500) else 8f,
+                // a tap within 12.5 kHz of a signal takes the signal's strongest bin; then it goes
+                // to 2.5 kHz steps from the tuned frequency (pager channels have no common raster,
+                // and a tap on the marker of a 6.25 kHz channel leaves it where it is)
+                snapToSignal = true,
+                snapHz = 2_500,
+                snapFromHz = freq,
+                onTap = if (active) ({ f -> Radio.setPagerFreq(f) }) else null,
+                onDrag = if (active) ({ d -> Radio.setPagerFreq(Radio.pagerFreq.value + d) }) else null,
+            )
+            Row(Modifier.align(androidx.compose.ui.Alignment.TopEnd).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (active) MarkSpurButton(freq, 12_500)
+                FocusChip()
+            }
+          }
+        }

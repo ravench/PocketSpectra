@@ -1,0 +1,1 @@
+• Linux：新增命令行和无窗口模式（pocketspectra run …），修复 Linux 构建。

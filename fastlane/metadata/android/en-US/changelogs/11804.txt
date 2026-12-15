@@ -1,0 +1,5 @@
+• DAB+ search with gain "App" finds stations again.
+• Strong overs no longer keep the gain low for hours.
+• DMR/dPMR/M17: channel search over an own range with raster.
+• Maps: button back to your own position.
+• Pager, DMR, TETRA, Tetrapol, P25: tap or drag in the spectrum to tune.

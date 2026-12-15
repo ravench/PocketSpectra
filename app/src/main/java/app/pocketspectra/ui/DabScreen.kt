@@ -114,7 +114,7 @@ fun DabScreen() {
                             modifier = Modifier.padding(top = 8.dp),
                         )
                         Text(
-                            tr("Der Suchlauf prüft alle Kanäle von 5A bis 13F und dauert etwa 1–2 Minuten. Gefundene Sender bleiben gespeichert, ein neuer Suchlauf ergänzt die Liste. Eine Antenne für ca. 200 MHz (Band III) bringt den besten Empfang."),
+                            tr("Prüft 5A–13F in 1–2 Minuten und ergänzt die Senderliste. Beste Antenne: ca. 200 MHz (Band III)."),
                             color = TextDim,
                             fontSize = Type.Label,
                             modifier = Modifier.padding(vertical = 8.dp),
@@ -191,6 +191,7 @@ private fun StationRow(st: app.pocketspectra.data.DabStation, playing: Boolean, 
 }
 
 /** Card for the playing station: name, ensemble, signal quality, radio text (DLS) and slideshow picture. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun NowPlaying() {
     val autoGain by Radio.autoGainDb.collectAsState()
@@ -198,24 +199,17 @@ private fun NowPlaying() {
     val cur = s.current ?: return
     Surface(color = Surface1, shape = RoundedCornerShape(Corner.L), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            // slideshow pictures are 320x240: never wider than that, so on a phone in landscape or a
-            // tablet the picture does not push the controls off the screen
-            Box(
-                Modifier.align(Alignment.CenterHorizontally).widthIn(max = 320.dp).fillMaxWidth().aspectRatio(4f / 3f)
-                    .clip(RoundedCornerShape(Corner.M)).background(Surface2),
-                contentAlignment = Alignment.Center,
-            ) {
-                val slide = s.slide
-                if (slide != null) {
-                    Image(slide, tr("Slideshow"), Modifier.fillMaxWidth(), contentScale = ContentScale.Fit)
-                } else {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.Radio, null, Modifier.size(56.dp), tint = AccentDim)
-                        Text(cur.label, fontSize = Type.Heading, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
-                    }
-                }
+            // the slideshow picture only when the station sends one (an empty box took half the
+            // screen and named the station a second time); 320x240 at most, so in landscape or on a
+            // tablet it does not push the controls off the screen
+            s.slide?.let { slide ->
+                Box(
+                    Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp).widthIn(max = 320.dp).fillMaxWidth().aspectRatio(4f / 3f)
+                        .clip(RoundedCornerShape(Corner.M)).background(Surface2),
+                    contentAlignment = Alignment.Center,
+                ) { Image(slide, tr("Slideshow"), Modifier.fillMaxWidth(), contentScale = ContentScale.Fit) }
             }
-            Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(cur.label, fontSize = Type.Heading, fontWeight = FontWeight.Bold)
                     Text(
@@ -235,15 +229,16 @@ private fun NowPlaying() {
             if (s.dls.isNotBlank()) {
                 Text(s.dls, fontSize = Type.Lead, modifier = Modifier.padding(top = 10.dp))
             }
-            Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(10.dp).clip(CircleShape).background(if (s.sync) Good else Bad))
+            // wraps instead of cutting the audio format off
+            androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Box(Modifier.align(Alignment.CenterVertically).size(10.dp).clip(CircleShape).background(if (s.sync) Good else Bad))
                 Text(if (s.sync) tr("Synchron") else tr("Kein Sync"), color = TextDim, fontSize = Type.Caption)
                 Text("SNR ${s.snr.toInt()} dB", color = TextDim, fontSize = Type.Caption)
                 val stick by Radio.gainStick.collectAsState()
                 if (stick) Text(tr("Gain auto (Stick)"), color = TextDim, fontSize = Type.Caption)
                 else autoGain?.let { Text(tr("Gain auto {0} dB", Math.round(it)), color = TextDim, fontSize = Type.Caption) }
                 if (s.audioMode.isNotBlank()) {
-                    Text(s.audioMode, color = TextDim, fontSize = Type.Caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(s.audioMode, color = TextDim, fontSize = Type.Caption)
                 }
             }
             if (s.status.isNotEmpty()) Spacer(Modifier.height(4.dp))

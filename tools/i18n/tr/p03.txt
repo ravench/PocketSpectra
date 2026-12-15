@@ -64,12 +64,6 @@ es Esperando aviones …
 fr En attente d’avions …
 pt Aguardando aviões …
 zh 等待飞机 …
-#441
-en Start receiving to see aircraft nearby.
-es Inicia la recepción para ver aviones cercanos.
-fr Démarrez la réception pour voir les avions à proximité.
-pt Inicie a recepção para ver aviões por perto.
-zh 开始接收以查看附近的飞机。
 #442
 en on the ground
 es en tierra
@@ -665,24 +659,12 @@ es 0,95 hilo
 fr 0,95 fil
 pt 0,95 fio
 zh 0.95 导线
-#542
-en 0.97 tube
-es 0,97 tubo
-fr 0,97 tube
-pt 0,97 tubo
-zh 0.97 管材
 #543
 en 1.00 ideal
 es 1,00 ideal
 fr 1,00 idéal
 pt 1,00 ideal
 zh 1.00 理想值
-#544
-en Enter a frequency, the lengths are calculated at once.
-es Introduce una frecuencia, las longitudes se calculan al instante.
-fr Saisissez une fréquence, les longueurs sont calculées aussitôt.
-pt Digite uma frequência, os comprimentos são calculados na hora.
-zh 输入频率，长度会立即计算。
 #545
 en Frequency
 es Frecuencia
@@ -701,12 +683,6 @@ es Usar la frecuencia actual de la radio ({0} MHz)
 fr Reprendre la fréquence radio actuelle ({0} MHz)
 pt Usar a frequência atual do rádio ({0} MHz)
 zh 使用当前收音频率（{0} MHz）
-#548
-en Shortening factor (thin wire 0.95, tube or telescope 0.97)
-es Factor de acortamiento (hilo fino 0,95, tubo o telescópica 0,97)
-fr Coefficient de raccourcissement (fil fin 0,95, tube ou télescopique 0,97)
-pt Fator de encurtamento (fio fino 0,95, tubo ou telescópica 0,97)
-zh 缩短系数（细导线 0.95，管材或拉杆 0.97）
 #549
 en Wavelength λ
 es Longitud de onda λ

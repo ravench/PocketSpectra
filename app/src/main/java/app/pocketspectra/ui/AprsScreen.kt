@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 package app.pocketspectra.ui
 
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import app.pocketspectra.i18n.tr
 
 import androidx.compose.foundation.rememberScrollState
@@ -121,7 +124,8 @@ fun AprsScreen() {
     }
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        val sheetUp by MapSheet.expanded
+        if (!sheetUp) Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             BigActionButton(if (active) tr("Stopp") else tr("Empfang starten"), active, onClick = { if (active) Radio.stop() else start() })
             Text(
                 if (active) "${countOf(stations.size, tr("Station"), tr("Stationen"))} · ${countOf(packets, tr("Paket"), tr("Pakete"))}" else tr("APRS · Amateurfunk-Positionen"),
@@ -129,22 +133,26 @@ fun AprsScreen() {
                 modifier = Modifier.weight(1f).padding(start = 12.dp),
             )
         }
-        Row(Modifier.padding(horizontal = 16.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // one row for frequency and speed: the map gets the height (1200 Bd AFSK on 2 m and the
+        // ISS, 9600 Bd FSK G3RUH on 70 cm and satellites)
+        if (!sheetUp) Row(Modifier.padding(horizontal = 16.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             APRS_FREQS.forEach { (hz, label) ->
                 FilterChip(selected = freq == hz, onClick = { Radio.setAprsFreq(hz) }, label = { Text(label, fontSize = Type.Caption, maxLines = 1, softWrap = false) })
             }
-        }
-        // speed: 1200 Bd AFSK (APRS on 2 m, ISS) or 9600 Bd FSK (G3RUH: 70 cm, satellites)
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("·", color = TextDim)
             listOf(1200, 9600).forEach { b ->
                 FilterChip(selected = baud == b, onClick = { Radio.setAprsBaud(b) }, label = { Text("$b Bd", fontSize = Type.Caption, maxLines = 1, softWrap = false) })
             }
         }
         val scaffold = rememberBottomSheetScaffoldState()
+        val sheetScope = androidx.compose.runtime.rememberCoroutineScope()
+        val expanded = scaffold.bottomSheetState.targetValue == androidx.compose.material3.SheetValue.Expanded
+        ReportMapSheet(scaffold.bottomSheetState.currentValue == androidx.compose.material3.SheetValue.Expanded)
         BottomSheetScaffold(
             scaffoldState = scaffold,
             modifier = Modifier.weight(1f),
-            sheetPeekHeight = mapSheetPeek(sel != null) + 28.dp,  // the row with the list switch stays whole
+            // like the ADS-B map: closed only the count and the list switch, a chosen station its summary
+            sheetPeekHeight = if (sel != null) mapSheetPeek(true) + 28.dp else 104.dp,
             sheetContainerColor = Surface1,
             containerColor = Bg,
             sheetContent = {
@@ -155,20 +163,28 @@ fun AprsScreen() {
                         FilterChip(selected = monitor, onClick = { monitor = true }, label = { Text(tr("Pakete"), fontSize = Type.Caption, maxLines = 1, softWrap = false) })
                         Spacer(Modifier.weight(1f))
                         if (monitor) {
-                            TextButton(onClick = { Radio.aprs.setPaused(!paused) }) { Text(if (paused) tr("Weiter") else tr("Pause"), maxLines = 1, softWrap = false) }
+                            TextButton(onClick = { Radio.aprs.setPaused(!paused) }) { Text(if (paused) tr("Fortsetzen") else tr("Pause"), maxLines = 1, softWrap = false) }
                             if (frames.isNotEmpty()) IconButton(onClick = { Radio.aprs.clearFrames() }) { Icon(Icons.Default.DeleteSweep, tr("Liste leeren"), tint = TextDim) }
                         } else if (sel != null) TextButton(onClick = { selected = null }) { Text(tr("Schließen")) }
+                        IconButton(onClick = {
+                            sheetScope.launch { if (expanded) scaffold.bottomSheetState.partialExpand() else scaffold.bottomSheetState.expand() }
+                        }) {
+                            Icon(
+                                if (expanded) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp,
+                                if (expanded) tr("Liste einklappen") else tr("Liste und Details aufklappen"),
+                            )
+                        }
                     }
                     if (monitor) {
                         PacketMonitor(frames, paused, active, baud)
                         return@Column
                     }
+                    if (sel != null) StationDetail(sel)
                     Text(
                         if (stations.isEmpty()) (if (active) tr("Warte auf Stationen … Antenne ca. 50 cm senkrecht") else tr("Empfang starten, um Stationen zu sehen"))
                         else tr("{0} · zuletzt gehört zuerst", countOf(stations.size, tr("Station"), tr("Stationen"))),
                         fontSize = Type.Label, color = TextDim,
                     )
-                    if (sel != null) StationDetail(sel)
                     LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         items(stations, key = { it.call }) { s ->
                             Surface(
@@ -208,14 +224,7 @@ fun AprsScreen() {
                     onSelect = { if (it == null) selected = null }, offlineMaps = offline, focus = focus, focusKey = focusKey,
                     extra = layer, rings = intArrayOf(25, 50, 100),
                 )
-                Surface(
-                    onClick = { mapsSheet = true },
-                    color = Surface1.copy(alpha = 0.92f),
-                    shape = RoundedCornerShape(Corner.M),
-                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-                ) {
-                    Text(tr("Karten") + if (offline.isNotEmpty()) " (${offline.size})" else "", fontSize = Type.Label, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
-                }
+                MapButtons(offline.size, onMaps = { mapsSheet = true }) { focus = it; focusKey++ }
             }
         }
     }

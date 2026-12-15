@@ -49,7 +49,7 @@ fun FactoryCalSection() {
 
     SectionTitle(tr("Werksabgleich"))
     Text(
-        tr("Misst die Störlinien, die der Stick selbst erzeugt. Dazu die Antenne abschrauben und einen 50-Ω-Abschlusswiderstand aufstecken. Der Stick fährt dann seinen ganzen Bereich ab, etwa 5 Minuten. Feste Linien filtert die App danach heraus wie von Hand markierte, aber nie auf dem Träger eines Senders und nie, solange dort ein Signal stärker ist als die gemessene Linie. Außerdem legt sie die Stick-Mitte so, dass das Tunerfilter möglichst viele dieser Linien fernhält."),
+        tr("Lernt die Störlinien des Sticks: Antenne ab, 50-Ω-Abschluss auf, starten (ca. 5 min). Danach filtert die App diese Linien – nie auf einem Träger oder unter einem stärkeren Signal – und legt die Stick-Mitte so, dass das Tunerfilter sie fernhält."),
         color = TextDim,
         fontSize = Type.Caption,
     )
@@ -81,13 +81,13 @@ fun FactoryCalSection() {
             fontSize = Type.Label,
         )
         if (c.antenna) Text(
-            tr("Dabei kamen viele breite Signale vor: war noch eine Antenne angeschlossen? Dann den Abgleich mit Abschlusswiderstand wiederholen."),
+            tr("Viele breite Signale: war noch eine Antenne dran? Mit Abschlusswiderstand wiederholen."),
             color = Warn,
             fontSize = Type.Caption,
         )
         SwitchRow(
             tr("Werksabgleich verwenden"),
-            tr("Filtert die festen Linien heraus und wählt die Stick-Mitte danach. Aus: die Messung bleibt gespeichert, wirkt aber nicht."),
+            tr("Filtert feste Linien und wählt die Stick-Mitte danach. Aus: Messung bleibt gespeichert."),
             on,
         ) { v -> Radio.setFactoryCalOn(v) }
         val shown = if (showAll) c.lines else c.lines.take(5)
@@ -103,7 +103,7 @@ fun FactoryCalSection() {
         onDismissRequest = { ask = false },
         title = { Text(tr("Werksabgleich starten?")) },
         text = {
-            Text(tr("Ist die Antenne ab und der 50-Ω-Abschluss aufgesteckt? Mit Antenne hält die App Sender für Störlinien des Sticks. Der laufende Empfang wird beendet."))
+            Text(tr("Antenne ab, 50-Ω-Abschluss drauf? Mit Antenne hält die App Sender für Störlinien. Laufender Empfang endet."))
         },
         confirmButton = { TextButton(onClick = { ask = false; Radio.startFactoryCal() }) { Text(tr("Starten")) } },
         dismissButton = { TextButton(onClick = { ask = false }) { Text(tr("Abbrechen")) } },

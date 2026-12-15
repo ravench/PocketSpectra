@@ -1,0 +1,2 @@
+• Novo: exibição de canal MPT1327 (Digital): canal de controle, identidade do sistema e número de mensagens por tipo, sem conteúdo.
+• Correções: arrastar o espectro digital em FT8/SSTV, nomes duplicados na seleção rápida, busca TETRA no fim da banda.

@@ -43,9 +43,11 @@ data class BandPreset(
     val step: Int,
     val bandwidth: Int = demod.defaultBandwidth,
     val hf: Boolean = false,   // needs a HF-capable stick (V4 or direct sampling)
+    val custom: Boolean = false, // made by the user (Extras → Schnellwahl): name and hint as typed
+    val decoder: String? = null, // a digital decoder's id (PAGER, VOICE …): the entry tunes that decoder, not Analog
 ) {
-    val name: String get() = tr(nameDe)
-    val hint: String get() = localDecimal(tr(hintDe))
+    val name: String get() = if (custom) nameDe else tr(nameDe)
+    val hint: String get() = if (custom) hintDe else localDecimal(tr(hintDe))
 }
 
 val BAND_PRESETS = listOf(

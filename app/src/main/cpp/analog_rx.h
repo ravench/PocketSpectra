@@ -10,6 +10,7 @@
 #include "m10.h"
 #include "m20.h"
 #include "vdl2.h"
+#include "pager_multi.h"
 #include "dmr.h"
 #include "dpmr.h"
 #include <functional>
@@ -80,6 +81,10 @@ public:
     // Data tap for digital decoders (multimon-ng): raw FM discriminator output,
     // 22050 Hz signed 16 bit mono into a FIFO. Empty path disables it.
     void setPcmTap(const std::string& path);
+    // Pager wideband: further NFM channels from the raw input (pager_multi.h), each to its own
+    // FIFO. The engine tells the stick centre (setStickCenter) so they find their offsets.
+    MultiNfm multi;
+    void setStickCenter(int64_t hz) { stickCenter_.store(hz); }
     void setAudioMuted(bool m) { audioMuted_.store(m); }
     // Noise reduction for NFM/AM/SSB/CW: 0 off, 1 light, 2 medium, 3 strong (not for WFM).
     void setNoiseReduction(int level) { nrLevel_.store(level); }
@@ -313,6 +318,7 @@ private:
 
     // data tap state
     static constexpr int kTapRate = 22050;
+    std::atomic<int64_t> stickCenter_{0};
     FifoWriter tap_;
     std::atomic<bool> tapOn_{false};
     dsp::DecimatorR tapLp_;      // 8 kHz anti-alias lowpass at 48 kHz (decim 1)

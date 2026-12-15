@@ -257,6 +257,7 @@ object NetDiscovery {
     }
 
     /** IPv4 address and prefix length of the WLAN or LAN ([ScanPlan.pickLan]). */
+    @Suppress("DEPRECATION")  // allNetworks: the only way to see a LAN that is not the default network
     private fun localIpv4(ctx: Context): Pair<ByteArray, Int>? {
         val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val nets = (listOfNotNull(cm.activeNetwork) + cm.allNetworks.toList()).distinct().mapNotNull { n ->

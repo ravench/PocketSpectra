@@ -1,0 +1,36 @@
+#1489
+en Network stick: enter the rtl_tcp address in Settings.
+es Stick en red: introduce la dirección rtl_tcp en Ajustes.
+fr Clé réseau : saisis l’adresse rtl_tcp dans Paramètres.
+pt Stick em rede: digite o endereço rtl_tcp em Configurações.
+zh 网络接收棒：请在设置中填写 rtl_tcp 地址。
+#1490
+en No stick found. Plug it in with a USB OTG adapter.
+es No se encontró ningún stick. Conéctalo con un adaptador USB OTG.
+fr Aucune clé trouvée. Branche-la avec un adaptateur USB OTG.
+pt Nenhum stick encontrado. Conecte com um adaptador USB OTG.
+zh 未找到接收棒。请用 USB OTG 转接头插上。
+#1491
+en D-STAR and YSF: shows who is transmitting (no voice).
+es D-STAR y YSF: muestra quién transmite (sin voz).
+fr D-STAR et YSF : affiche qui émet (sans voix).
+pt D-STAR e YSF: mostra quem transmite (sem voz).
+zh D-STAR 和 YSF：显示谁在发射（无语音）。
+#1492
+en M17: callsign, text, position and voice.
+es M17: indicativo, texto, posición y voz.
+fr M17 : indicatif, texte, position et voix.
+pt M17: indicativo, texto, posição e voz.
+zh M17：呼号、文本、位置和语音。
+#1493
+en Below 24 MHz only with a V4, or a V3 with direct sampling.
+es Bajo 24 MHz solo con V4 o V3 con muestreo directo.
+fr Sous 24 MHz seulement avec un V4 ou un V3 en échantillonnage direct.
+pt Abaixo de 24 MHz só com V4 ou V3 com amostragem direta.
+zh 24 MHz 以下只能用 V4 或开启直接采样的 V3。
+#1494
+en Detects over 250 device types: thermometers, weather stations, switches, tyre pressure.
+es Detecta más de 250 tipos: termómetros, estaciones meteorológicas, interruptores, presión de neumáticos.
+fr Détecte plus de 250 types : thermomètres, stations météo, interrupteurs, pression des pneus.
+pt Detecta mais de 250 tipos: termômetros, estações meteorológicas, interruptores, pressão dos pneus.
+zh 识别 250 多种设备：温度计、气象站、无线开关、胎压传感器。

@@ -1,0 +1,1 @@
+• Linux: Kommandozeile und Headless-Betrieb ohne Fenster (pocketspectra run …), Linux-Build repariert.

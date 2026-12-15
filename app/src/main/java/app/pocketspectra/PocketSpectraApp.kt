@@ -17,5 +17,8 @@ class PocketSpectraApp : Application() {
         val lang = prefs.language ?: (if (prefs.onboardingDone) "de" else app.pocketspectra.i18n.I18n.DEFAULT).also { if (prefs.onboardingDone) prefs.language = it }
         app.pocketspectra.i18n.I18n.load(this, lang)
         Radio.init(this)
+        app.pocketspectra.sdr.AutoRecorder.alarm = AutoRecAlarm(this)
+        ReportView.impl = AndroidReportView
+        app.pocketspectra.sdr.AutoRecorder.load()
     }
 }

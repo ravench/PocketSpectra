@@ -1,0 +1,3 @@
+• FM : profil de gain propre, plus bas (meilleur RDS, mesuré sur la clé).
+• USB : une clé bloquée est réinitialisée comme si on la débranchait et rebranchait.
+• Nettoyage, documentation à jour.

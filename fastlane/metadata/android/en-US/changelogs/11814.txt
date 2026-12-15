@@ -1,0 +1,1 @@
+• Linux: command line and headless mode without a window (pocketspectra run …), Linux build fixed.

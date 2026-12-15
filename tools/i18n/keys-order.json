@@ -5672,39 +5672,331 @@
 "ui/SettingsSheet.kt:350"
 ],
 [
+"WLAN zu langsam: %.0f von %.0f Mbit/s. Näher an den Router oder Server per Kabel.",
+"AppUi.kt:349"
+],
+[
+"Datenfunk Flugzeug–Boden, vier Kanäle gleichzeitig. Antenne ca. 55 cm (130 MHz), bis ca. 200 km.",
+"ui/AcarsScreen.kt:72"
+],
+[
+"Sendet ICAO-Adresse und Rufzeichen an adsbdb.com (Typ, Kennzeichen, Route, Foto)",
+"ui/AdsbScreen.kt:156"
+],
+[
+"Aus: nur, was die Flugzeuge senden. An: ICAO-Adresse und Rufzeichen gehen an adsbdb.com für Typ, Kennzeichen, Route und Foto. Später: Radar → „Fotos & Details online“.",
+"ui/AdsbScreen.kt:360"
+],
+[
+"Prüft 5A–13F in 1–2 Minuten und ergänzt die Senderliste. Beste Antenne: ca. 200 MHz (Band III).",
+"ui/DabScreen.kt:117"
+],
+[
+"Zeitzeichen der PTB (Mainflingen, 77,5 kHz): Uhrzeit, Datum, Ankündigungen. Erste Zeit nach 2–3 Minuten.",
+"ui/Dcf77Screen.kt:64"
+],
+[
+"Langwelle: V4 oder V3 mit Direct Sampling und eine lange Drahtantenne. Der Sender ist stark, oft reicht weniger.",
+"ui/Dcf77Screen.kt:74"
+],
+[
+"Digitaler Sprechfunk: DMR-Relais (meist 438–439 MHz) und dPMR446 (446,1–446,2 MHz). Verschlüsseltes bleibt stumm.",
+"ui/DigitalVoiceScreen.kt:93"
+],
+[
+"Auto: {0} kHz, am besten für {1}. Schmaler gegen starke Nachbarn, breiter bei Versatz.",
+"ui/DigitalVoiceScreen.kt:129"
+],
+[
+"{0}: Rufzeichen, Relais, Text, Position. Keine Sprache, Ton stumm.",
+"ui/DigitalVoiceScreen.kt:145"
+],
+[
+"Sucht {0}-Kanäle, hält bei Gesprächen, 2 s nach Ende weiter.",
+"ui/DigitalVoiceScreen.kt:255"
+],
+[
+"Motorola-Bündelfunk: Ruhekanal, Standort, Nachbarn und belegte Kanäle. Die App folgt dem Ruhekanal nicht.",
+"ui/DigitalVoiceScreen.kt:337"
+],
+[
+"Richtwerte: länger zuschneiden, dann kürzen. Die Teleskopantenne ist ein Dipol: jedes Element auf „Jedes Element“ ausziehen.",
+"ui/ExtrasScreen.kt:139"
+],
+[
+"Lernt die Störlinien des Sticks: Antenne ab, 50-Ω-Abschluss auf, starten (ca. 5 min). Danach filtert die App diese Linien – nie auf einem Träger oder unter einem stärkeren Signal – und legt die Stick-Mitte so, dass das Tunerfilter sie fernhält.",
+"ui/FactoryCalSection.kt:52"
+],
+[
+"Viele breite Signale: war noch eine Antenne dran? Mit Abschlusswiderstand wiederholen.",
+"ui/FactoryCalSection.kt:84"
+],
+[
+"Filtert feste Linien und wählt die Stick-Mitte danach. Aus: Messung bleibt gespeichert.",
+"ui/FactoryCalSection.kt:90"
+],
+[
+"Antenne ab, 50-Ω-Abschluss drauf? Mit Antenne hält die App Sender für Störlinien. Laufender Empfang endet.",
+"ui/FactoryCalSection.kt:106"
+],
+[
+"Wetterkarten per Funkfax (Kurzwelle, 120 Zeilen/min), z. B. DWD. Start mit Startton oder „Jetzt starten“.",
+"ui/FaxScreen.kt:74"
+],
+[
+"Rand und Schräglage gelten für dieses Bild; die Schräglage auch für die nächsten.",
+"ui/FaxScreen.kt:166"
+],
+[
+"Amateurfunk-Digimode: Rufzeichen, Locator, Rapport in 15-s- (FT8) oder 7,5-s-Schlitzen (FT4). Handy-Uhr auf ±1 s genau.",
+"ui/Ft8Screen.kt:102"
+],
+[
+"Zeigt Modulation, Pulse, Pegel und Versatz jedes Signals. Unbekanntes wird als Rohdaten gespeichert.",
+"ui/IsmScreen.kt:74"
+],
+[
+"{0} Funksignale, {1} von bekannten Geräten. Unbekannte zeigt die Signalanalyse.",
+"ui/IsmScreen.kt:143"
+],
+[
+"Straßenkarten für offline (Mapsforge, © OpenStreetMap). Einmal laden. Belegt: {0}.",
+"ui/OfflineMapsSheet.kt:65"
+],
+[
+"Stick per USB-OTG-Adapter anstecken und Androids Frage mit „OK“ bestätigen.",
+"ui/Onboarding.kt:81"
+],
+[
+"Manche Handys schalten OTG ab (z. B. Ulefone, Oppo, Realme): Einstellungen → Weitere Verbindungen → OTG.",
+"ui/Onboarding.kt:82"
+],
+[
+"RTL2832U-Sticks, z. B. RTL-SDR Blog V3/V4, Nooelec. Kurzwelle unter 24 MHz: V4 oder V3 mit Direct Sampling.",
+"ui/Onboarding.kt:84"
+],
+[
+"Die Teleskopantenne passt, wenn du sie auf die Frequenz einstellst. Länge je Element (genau: Extras → Antennen):",
+"ui/Onboarding.kt:87"
+],
+[
+"Am Fenster oder draußen ist der Empfang viel besser. Ein USB-Verlängerungskabel hält Störungen des Handys fern.",
+"ui/Onboarding.kt:94"
+],
+[
+"Alles geht offline. Mit Internet zusätzlich: Kartenkacheln, Satelliten-Bahndaten und – nur wenn eingeschaltet – Flugzeugdetails. Liste: Einstellungen → Über.",
+"ui/Onboarding.kt:97"
+],
+[
+"Nachrichten bleiben auf dem Gerät. Fremde Aussendungen abzuhören oder weiterzugeben ist in vielen Ländern verboten; dafür bist du verantwortlich. Mehr: Einstellungen → Über.",
+"ui/Onboarding.kt:99"
+],
+[
+"P25-Netzanzeige (Phase 1): Netzzugangscode, Trägerart, Netzdaten. Ohne Gespräche und Teilnehmer.",
+"ui/P25Screen.kt:74"
+],
+[
+"Liest nur die Rundsendungen des Steuerkanals. Keine Zuteilungen, Kennungen, Schlüssel oder Sprache; die Liste gilt bis zum Schließen.",
+"ui/P25Screen.kt:201"
+],
+[
+"Andere Kanäle (z. B. Feuerwehr-Alarmierung) oben eintippen.",
+"ui/PagerScreen.kt:129"
+],
+[
+"Hinweis: Fremde Nachrichten abzuhören, zu lesen oder weiterzugeben ist in vielen Ländern verboten, in Deutschland strafbar (§ 5, § 27 TDDDG). Nachrichten bleiben nur auf diesem Gerät. Mehr: Einstellungen → Über.",
+"ui/PagerScreen.kt:152"
+],
+[
+"Auto wird bei starkem Nachbarn oder schwachem Signal schmaler und blendet weich auf Mono.",
+"ui/RadioScreen.kt:303"
+],
+[
+"Dein Stick liegt ca. {0} ppm daneben ({1} Sender). Korrektur übernehmen?",
+"ui/RadioScreen.kt:464"
+],
+[
+"Rohsignale (.cu8) spielt die App ab wie einen Stick; auch für rtl_433, SDR++, SDR#. Analog ca. 230 MB/min, Sensoren ca. 30 MB/min.",
+"ui/RecordingsScreen.kt:118"
+],
+[
+"Funkfernschreiben (Kurzwelle): Wetter des Deutschen Wetterdienstes und Amateurfunk, 45,45–75 Baud, ITA2.",
+"ui/RttyScreen.kt:87"
+],
+[
+"„Unshift on Space“: Leerzeichen schaltet auf Buchstaben. Aus, falls danach Buchstaben statt Zahlen erscheinen.",
+"ui/RttyScreen.kt:191"
+],
+[
+"Normal: Mark ist der höhere Ton. Zeichensatz ITA2 (CCITT). Text bleibt bis zum Schließen.",
+"ui/RttyScreen.kt:199"
+],
+[
+"Wann welcher Satellit über dir ist. 137 MHz, am besten V-Dipol oder QFH im Freien.",
+"ui/SatelliteScreen.kt:161"
+],
+[
+"Satellit wählen und sofort empfangen (Stopp von Hand). Beim Überflug startet und stoppt der Knopf selbst.",
+"ui/SatelliteScreen.kt:173"
+],
+[
+"Die Vorhersage braucht deinen ungefähren Standort. „Bestimmen“: letzter bekannter Standort (offline). „Eingeben“: von Hand.",
+"ui/SatelliteScreen.kt:336"
+],
+[
+"Noch keine Bilder. NOAA (APT) ist seit 2025 aus, APT nur noch aus alten WAV-Aufnahmen. Neue Bilder: Meteor (LRPT) beim Überflug.",
+"ui/SatelliteScreen.kt:366"
+],
+[
+"Auto: Schwelle folgt dem Rauschen. Bei NFM/AM prüft der Scanner jeden Fund per Rauschsperre und lernt Störträger.",
+"ui/ScannerPanel.kt:200"
+],
+[
+"1 Kanal vorübergehend übersprungen, wird in einigen Minuten neu geprüft",
+"ui/ScannerPanel.kt:355"
+],
+[
+"{0} Kanäle vorübergehend übersprungen, werden in einigen Minuten neu geprüft",
+"ui/ScannerPanel.kt:356"
+],
+[
+"Stellt das ZF-Filter im Tuner so eng wie die Funktion braucht und hält starke Nachbarsignale vom Wandler fern. Der Empfangskanal bleibt frei. Aus: volle Bandbreite.",
+"ui/SettingsSheet.kt:158"
+],
+[
+"Findet feste Linien ohne Sender (Quarz-Oberwellen, mitlaufende Linien), markiert sie und lässt den Scanner sie überspringen. Im gehörten Kanal nie entfernt (außer DAB+, AIS, ACARS außerhalb des Nutzsignals).",
+"ui/SettingsSheet.kt:165"
+],
+[
+"Von Hand markierte Linien werden überall entfernt, auch im gehörten Kanal – nur nicht auf dem Träger in AM/FM. Dicht neben starkem Träger hält der Filter sie manchmal nicht.",
+"ui/SettingsSheet.kt:187"
+],
+[
+"Kachelquelle für Karten (nur mit Internet). Leer: tile.openstreetmap.org. Eigene: https://…/{z}/{x}/{y}. Gilt ab dem nächsten Öffnen.",
+"ui/SettingsSheet.kt:231"
+],
+[
+"Absturz oder hängender Stick? Der Bericht enthält Log, Abstürze, Gerät, System, Stick und USB-Geräte – keinen Standort, keine Nachrichten. Du wählst, wem du ihn schickst.",
+"ui/SettingsSheet.kt:272"
+],
+[
+"Stick an einem anderen Rechner mit rtl_tcp (rtl_tcp -a 0.0.0.0), im selben Netz. Sensoren, Meteor, ACARS gehen auch über schwaches WLAN; Analog, DAB+, ADS-B brauchen bis 40 Mbit/s. Kein Passwort: nur im eigenen Netz.",
+"ui/SettingsSheet.kt:350"
+],
+[
+"Jetzt {0} MHz breit. Außerhalb der gestrichelten Linien ist das Band gedämpft.",
+"ui/SettingsSheet.kt:421"
+],
+[
+"Sucht 400–406 MHz und hält bei der ersten Sonde. Starts meist 30–45 min vor 0 und 12 Uhr UTC.",
+"ui/SondeScreen.kt:155"
+],
+[
+"Warte auf eine Sonde … Frequenz unbekannt? „Suchen“ geht 400–406 MHz durch. Starts meist 30–45 min vor 0 und 12 Uhr UTC.",
+"ui/SondeScreen.kt:156"
+],
+[
+"„Suchen“ findet die Sonde selbst, oder Frequenz oben eingeben. Antenne ca. 17 cm senkrecht.",
+"ui/SondeScreen.kt:157"
+],
+[
+"Bei {0} MHz: {1} kHz breit, {2} dB über Rauschen. Wird ab jetzt entfernt („FILTER“, gefülltes Dreieck). Bleibt gespeichert; löschen: Einstellungen → Störungen.",
+"ui/SpurMark.kt:70"
+],
+[
+"Keine schmale Linie deutlich über dem Rauschen im Kanal. Störung in den Kanal legen und nochmal versuchen.",
+"ui/SpurMark.kt:73"
+],
+[
+"Signal bei {0} MHz ist {1} kHz breit: Sender oder breite Störung – ein Filter würde das Nutzsignal treffen.",
+"ui/SpurMark.kt:75"
+],
+[
+"Bei {0} MHz ist die stärkste Linie im Kanal der Träger des Senders – der wird in AM/FM nie markiert. Ist sie selbst die Störung, markiere sie in CW (genau drauf) oder USB (ca. 1 kHz darunter).",
+"ui/SpurMark.kt:80"
+],
+[
+"Eigene Störsignale: keine. Störung in den Kanal legen und „Störung“ tippen.",
+"ui/SpurMark.kt:115"
+],
+[
+"Automatisch gefundene Linien bleiben im Empfangskanal. Markierte wieder hören: ✕.",
+"ui/SpurMark.kt:160"
+],
+[
+"Slow-Scan-TV (Robot, Martin, Scottie, PD, Wraase), Modus automatisch. ISS zu Anlässen auf 145,800 MHz.",
+"ui/SstvScreen.kt:102"
+],
+[
+"TETRA-Netzanzeige: Kennung, Frequenz und Dienste der Basisstation. Ohne Gespräche und Teilnehmer.",
+"ui/TetraScreen.kt:91"
+],
+[
+"Sucht ab hier in 25-kHz-Schritten bis Bandende und hält bei der ersten Zelle.",
+"ui/TetraScreen.kt:130"
+],
+[
+"Liest nur die offenen Kenndaten der Basisstation, keine Gespräche, Teilnehmer oder Kurznachrichten. Fremde Nachrichten abzuhören oder weiterzugeben ist in vielen Ländern verboten, in Deutschland strafbar (§ 5, § 27 TDDDG).",
+"ui/TetraScreen.kt:174"
+],
+[
+"Tetrapol-Netzanzeige: Land, Netz, Ortsbereich, Zelle, Funkparameter. Ohne Gespräche und Teilnehmer.",
+"ui/TetrapolScreen.kt:69"
+],
+[
+"Liest nur die Systeminformation des Rundsendekanals. Keine Gruppen, Adressen oder Gespräche; die Liste gilt bis zum Schließen.",
+"ui/TetrapolScreen.kt:151"
+],
+[
+"Öffnet nur bei Stationen mit diesem {0} (z. B. PMR446-Unterkanal, Relais). Der Ton wird herausgefiltert.",
+"ui/ToneSquelchControls.kt:78"
+],
+[
+"Flugzeug-Datenfunk, Nachfolger von ACARS. Antenne ca. 52 cm (137 MHz), bis ca. 200 km.",
+"ui/Vdl2Screen.kt:76"
+],
+[
+"Netzwerk-Stick: rtl_tcp-Adresse in den Einstellungen eintragen.",
+"AppUi.kt:319"
+],
+[
+"Kein Stick gefunden. Per USB-OTG-Adapter anstecken.",
+"AppUi.kt:416"
+],
+[
+"D-STAR und YSF: zeigt, wer sendet (ohne Sprache).",
+"ui/DigitalVoiceScreen.kt:94"
+],
+[
+"M17: Rufzeichen, Text, Position und Sprache.",
+"ui/DigitalVoiceScreen.kt:95"
+],
+[
+"Unter 24 MHz nur mit V4 oder V3 mit Direct Sampling.",
+"ui/FaxScreen.kt:89"
+],
+[
+"Erkennt über 250 Gerätetypen: Thermometer, Wetterstationen, Funkschalter, Reifendruck.",
+"ui/IsmScreen.kt:75"
+],
+[
 "Gain auto (Stick)",
 "ui/AdsbScreen.kt:122"
 ],
 [
-"Wer regelt",
-"ui/SettingsSheet.kt:82"
-],
-[
-"Stick",
+"Gain-Regelung",
 "ui/SettingsSheet.kt:84"
-],
-[
-"App",
-"ui/SettingsSheet.kt:84"
-],
-[
-"Je Funktion das Passende: der Stick bei UKW, DAB+, TETRA, Tetrapol, P25 und Wettersatelliten, die App bei AM, Kurzwelle, Funkverkehr mit Pausen, Datenpaketen und ADS-B.",
-"ui/SettingsSheet.kt:95"
-],
-[
-"Der Tuner regelt selbst: schnell und mit Blick auf das ganze Band vor seinem Filter, wie bis Version 1.15.",
-"ui/SettingsSheet.kt:96"
-],
-[
-"Die App regelt langsam, damit sie weder der Modulation eines AM-Senders folgt noch in Sprechpausen hochregelt.",
-"ui/SettingsSheet.kt:97"
-],
-[
-"Jetzt regelt der Stick selbst (Tuner-AGC).",
-"ui/SettingsSheet.kt:105"
 ],
 [
 "Je Funktion",
+"ui/SettingsSheet.kt:87"
+],
+[
+"Stick",
+"ui/SettingsSheet.kt:87"
+],
+[
+"App",
 "ui/SettingsSheet.kt:87"
 ],
 [
@@ -5716,7 +6008,795 @@
 "ui/SettingsSheet.kt:98"
 ],
 [
+"Die App regelt langsam, damit sie weder der Modulation eines AM-Senders folgt noch in Sprechpausen hochregelt.",
+"ui/SettingsSheet.kt:99"
+],
+[
+"Jetzt regelt der Stick selbst (Tuner-AGC).",
+"ui/SettingsSheet.kt:108"
+],
+[
 "Dieser Tuner hat keine eigene Regelung: es regelt die App.",
 "ui/SettingsSheet.kt:110"
+],
+[
+"Eigener Bereich",
+"sdr/Radio.kt:3576"
+],
+[
+"In MHz eingeben, z. B. 430,000.",
+"sdr/VoiceRange.kt:51"
+],
+[
+"Stick-Bereich: {0} bis {1}.",
+"sdr/VoiceRange.kt:53"
+],
+[
+"Ende muss über dem Anfang liegen.",
+"sdr/VoiceRange.kt:54"
+],
+[
+"Raster wählen.",
+"sdr/VoiceRange.kt:55"
+],
+[
+"Höchstens {0} Kanäle: Bereich kleiner oder Raster gröber.",
+"sdr/VoiceRange.kt:57"
+],
+[
+"{0} · {1} Stick-Fenster · Durchlauf ohne Funde ca. {2} s",
+"sdr/VoiceRange.kt:74"
+],
+[
+"Raster",
+"ui/DigitalVoiceScreen.kt:351"
+],
+[
+"Belegter Kanal: kurze Prüfung, ein Gespräch so lange es dauert. Der Anfang legt das Raster fest: auf den ersten Kanal setzen.",
+"ui/DigitalVoiceScreen.kt:360"
+],
+[
+"Pocket Spectra hat kein Konto, keine Werbung und keine Statistik. Empfangene Daten bleiben auf dem Gerät, ausgenommen das, was oben unter „Internetzugriffe“ als gesendet genannt ist; die Flugzeugabfrage ist ausgeschaltet, bis du sie einschaltest. Dein Standort (Satelliten, Entfernungen, Karten) bleibt auf dem Gerät; neu bestimmt nur über „Zum eigenen Standort“ auf einer Karte, einmal per Standortdienst des Geräts (der dafür online gehen kann).",
+"ui/About.kt:184"
+],
+[
+"Kein Standort bekannt. Eingeben: Digital → Satelliten → Standort.",
+"ui/MapControls.kt:141"
+],
+[
+"Standort aus. Die Karte zeigt den letzten bekannten.",
+"ui/MapControls.kt:142"
+],
+[
+"Standort aus. Einschalten oder eingeben: Digital → Satelliten → Standort.",
+"ui/MapControls.kt:143"
+],
+[
+"Ohne Standort-Erlaubnis zeigt die Karte den letzten bekannten Standort. Erlauben: Einstellungen → Apps → Pocket Spectra → Berechtigungen.",
+"ui/MapControls.kt:144"
+],
+[
+"Ohne Standort-Erlaubnis kein Standort. Erlauben: Einstellungen → Apps → Pocket Spectra → Berechtigungen; oder eingeben: Digital → Satelliten → Standort.",
+"ui/MapControls.kt:145"
+],
+[
+"Kein aktueller Standort. Die Karte zeigt den letzten bekannten.",
+"ui/MapControls.kt:146"
+],
+[
+"Standort wird bestimmt …",
+"ui/MapControls.kt:194"
+],
+[
+"Zum eigenen Standort",
+"ui/MapControls.kt:195"
+],
+[
+"fest",
+"ui/DigitalScreen.kt:220"
+],
+[
+"Höchstens {0} Favoriten",
+"ui/DigitalScreen.kt:225"
+],
+[
+"Favorit entfernen",
+"ui/DigitalScreen.kt:227"
+],
+[
+"Als Favorit unten anzeigen",
+"ui/DigitalScreen.kt:227"
+],
+[
+"Spektrum kleiner oder größer ziehen, antippen schließt es",
+"ui/SpectrumSizer.kt:66"
+],
+[
+"Spektrum öffnen",
+"ui/SpectrumSizer.kt:66"
+],
+[
+"Funkruf",
+"ui/PagerScreen.kt:57"
+],
+[
+"Funkruf · u. a. Sicherheitsdienste",
+"ui/PagerScreen.kt:59"
+],
+[
+"Funkruf · u. a. TELEPAGE Security",
+"ui/PagerScreen.kt:61"
+],
+[
+"Stick-AGC",
+"ui/DevPanel.kt:74"
+],
+[
+"Funktion",
+"ui/DevPanel.kt:79"
+],
+[
+"Stick-Mitte",
+"ui/DevPanel.kt:81"
+],
+[
+"Abtastrate",
+"ui/DevPanel.kt:82"
+],
+[
+"Tunerfilter",
+"ui/DevPanel.kt:83"
+],
+[
+"voll",
+"ui/DevPanel.kt:83"
+],
+[
+"Überläufe",
+"ui/DevPanel.kt:89"
+],
+[
+"Netz",
+"ui/DevPanel.kt:91"
+],
+[
+"Akku",
+"ui/DevPanel.kt:92"
+],
+[
+"Entwicklermodus",
+"ui/SettingsSheet.kt:307"
+],
+[
+"Zeigt oben Frequenz, Abtastrate, Filter, Gain, Pegel und mehr.",
+"ui/SettingsSheet.kt:307"
+],
+[
+"Eigene Einträge: Extras → Schnellwahl",
+"ui/RadioScreen.kt:379"
+],
+[
+"Eigene Einträge erscheinen in Analog und Pro unter „Schnellwahl“. Mit dem Stern kommen sie unten in die Navigation.",
+"ui/UserPresetsScreen.kt:65"
+],
+[
+"Aktuelle Einstellung",
+"ui/UserPresetsScreen.kt:75"
+],
+[
+"Neu",
+"ui/UserPresetsScreen.kt:81"
+],
+[
+"Noch keine eigenen Einträge.",
+"ui/UserPresetsScreen.kt:85"
+],
+[
+"Nach oben",
+"ui/UserPresetsScreen.kt:96"
+],
+[
+"Nach unten",
+"ui/UserPresetsScreen.kt:97"
+],
+[
+"Neuer Eintrag",
+"ui/UserPresetsScreen.kt:122"
+],
+[
+"Eintrag bearbeiten",
+"ui/UserPresetsScreen.kt:122"
+],
+[
+"Hinweis (optional)",
+"ui/UserPresetsScreen.kt:126"
+],
+[
+"Frequenz (MHz)",
+"ui/UserPresetsScreen.kt:128"
+],
+[
+"Schritt",
+"ui/UserPresetsScreen.kt:149"
+],
+[
+"Diesen Namen hat schon ein eingebauter Eintrag.",
+"ui/UserPresetsScreen.kt:161"
+],
+[
+"Mehrere Kanäle gleichzeitig",
+"ui/PagerScreen.kt:179"
+],
+[
+"{0} bekannte Kanäle bis 500 kHz neben der Frequenz",
+"ui/PagerScreen.kt:181"
+],
+[
+"Kein weiterer bekannter Kanal bis 500 kHz neben der Frequenz",
+"ui/PagerScreen.kt:182"
+],
+[
+"außerhalb",
+"ui/PagerScreen.kt:198"
+],
+[
+"Trennen",
+"ui/SettingsSheet.kt:377"
+],
+[
+"Server {0} nicht erreichbar. Läuft rtl_tcp dort und ist dieses Gerät im selben Netz?",
+"sdr/Radio.kt:777"
+],
+[
+"Geräteuhr gegenüber DCF77: {0} s (nur Anzeige, ±0,1 s)",
+"ui/Dcf77Screen.kt:129"
+],
+[
+"Amateurfunk-Digimode: Rufzeichen, Locator, Rapport in 15-s- (FT8) oder 7,5-s-Schlitzen (FT4). Geräteuhr auf ±1 s genau.",
+"ui/Ft8Screen.kt:102"
+],
+[
+"Pocket Spectra macht dein Gerät mit einem RTL-SDR-Stick zum Funkempfänger:",
+"ui/Onboarding.kt:72"
+],
+[
+"Stick anstecken, am Handy per USB-OTG-Adapter; unter Android die Frage mit „OK“ bestätigen.",
+"ui/Onboarding.kt:81"
+],
+[
+"Am Fenster oder draußen ist der Empfang viel besser. Ein USB-Verlängerungskabel hält Störungen des Geräts fern.",
+"ui/Onboarding.kt:94"
+],
+[
+"Die Vorhersage braucht deinen ungefähren Standort. „Eingeben“: von Hand. „Bestimmen“ (am Handy): letzter bekannter Standort (offline).",
+"ui/SatelliteScreen.kt:336"
+],
+[
+"Gespräche nicht hörbar; Netzanzeige (Digital → TETRA)",
+"data/BandPlan.kt:105"
+],
+[
+"Funkempfänger für RTL-SDR-Sticks am USB-Anschluss oder im Netzwerk. Funktioniert ohne Internet.",
+"ui/About.kt:146"
+],
+[
+"Funksensoren (433/868 MHz), DMR, dPMR und M17, D-STAR und YSF ohne Sprache, Pager, SSTV-Bilder, Wetterfax, RTTY, Wettersatelliten, Schiffe (AIS), ACARS, APRS, Wetterballons, VDL2, FT8, DCF77 sowie die Netzanzeigen für TETRA, Tetrapol und P25",
+"ui/Onboarding.kt:74"
+],
+[
+"Für unterwegs kannst du Straßenkarten für deine Region herunterladen (Karte → „Karten“).",
+"ui/Onboarding.kt:98"
+],
+[
+"Freigabe …",
+"AppUi.kt:418"
+],
+[
+"Angehalten: Es wird weiter empfangen, der neue Text erscheint mit „Fortsetzen“.",
+"ui/RttyScreen.kt:148"
+],
+[
+"wird abgeglichen …",
+"ui/SatelliteScreen.kt:298"
+],
+[
+"Bitte abgleichen, Vorhersage wird ungenau",
+"ui/SatelliteScreen.kt:300"
+],
+[
+" Schalte „Nur ACARS-Nachrichten“ aus, um alle Rahmen zu sehen.",
+"ui/Vdl2Screen.kt:121"
+],
+[
+"Zeitzeichen der PTB (Mainflingen, 77,5 kHz): Uhrzeit, Datum, Ankündigungen.",
+"ui/Dcf77Screen.kt:64"
+],
+[
+"0,97 Rohr, Teleskop",
+"ui/ExtrasScreen.kt:76"
+],
+[
+"Verkürzungsfaktor",
+"ui/ExtrasScreen.kt:120"
+],
+[
+"Wetterballons (RS41, DFM, M10, M20)",
+"ui/SondeScreen.kt:122"
+],
+[
+"Digitalradio (Tab DAB+)",
+"data/BandPlan.kt:103"
+],
+[
+"69 Kanäle, Handfunkgeräte",
+"data/BandPlan.kt:109"
+],
+[
+"Wettersensoren, Fernbedienungen (Digital → Sensoren)",
+"data/BandPlan.kt:110"
+],
+[
+"Flugzeug-Transponder (Tab ADS-B)",
+"data/BandPlan.kt:116"
+],
+[
+"Schaltet schwache oder verrauschte Sender stumm, z. B. beim Durchstimmen. UKW hat einen eigenen Wert.",
+"ui/RadioScreen.kt:329"
+],
+[
+"Offline-Grundkarte",
+"data/Prefs.kt:421"
+],
+[
+"Einträge für einen Decoder erscheinen im Digital-Tab über dessen Spektrum.",
+"ui/UserPresetsScreen.kt:69"
+],
+[
+"Für",
+"ui/UserPresetsScreen.kt:161"
+],
+[
+"Sendet ICAO-Adresse und Rufzeichen an adsbdb.com (Typ, Kennzeichen, Route, Foto), ohne Foto dort die ICAO-Adresse an planespotters.net",
+"ui/AdsbScreen.kt:175"
+],
+[
+"Aus: nur, was die Flugzeuge senden. An: ICAO-Adresse und Rufzeichen gehen an adsbdb.com für Typ, Kennzeichen, Route und Foto; hat adsbdb kein Foto, geht die ICAO-Adresse an planespotters.net. Später: Radar → „Fotos & Details online“.",
+"ui/AdsbScreen.kt:382"
+],
+[
+"Foto: {0} / planespotters.net",
+"ui/AircraftDetail.kt:55"
+],
+[
+"Zuweisung eines Verkehrskanals",
+"sdr/Mpt1327.kt:21"
+],
+[
+"Aloha: Einladung zum Senden",
+"sdr/Mpt1327.kt:22"
+],
+[
+"Ahoy oder Anfrage",
+"sdr/Mpt1327.kt:24"
+],
+[
+"Steuerkanal-Marke",
+"sdr/Mpt1327.kt:25"
+],
+[
+"Verbindungserhalt",
+"sdr/Mpt1327.kt:26"
+],
+[
+"Kanalfreigabe",
+"sdr/Mpt1327.kt:27"
+],
+[
+"Wechsel des Steuerkanals",
+"sdr/Mpt1327.kt:28"
+],
+[
+"Rundsendung von Systemparametern",
+"sdr/Mpt1327.kt:29"
+],
+[
+"Reserviert",
+"sdr/Mpt1327.kt:30"
+],
+[
+"Einzeladressnachricht",
+"sdr/Mpt1327.kt:31"
+],
+[
+"Kurzdatennachricht",
+"sdr/Mpt1327.kt:32"
+],
+[
+"Standarddaten",
+"sdr/Mpt1327.kt:33"
+],
+[
+"Frei belegbare oder reservierte Kategorie",
+"sdr/Mpt1327.kt:34"
+],
+[
+"MPT1327-Kanalanzeige: Steuerkanal, Systemkennung und Nachrichtenarten. Ohne Teilnehmer, Gruppen und Gespräche.",
+"ui/Mpt1327Screen.kt:54"
+],
+[
+"Steuerkanal eingerastet",
+"ui/Mpt1327Screen.kt:61"
+],
+[
+"MPT1327-Nachrichten mit SYNT, kein Steuerkanal",
+"ui/Mpt1327Screen.kt:62"
+],
+[
+"MPT1327-Codewörter, warte auf den Steuerkanal …",
+"ui/Mpt1327Screen.kt:63"
+],
+[
+"Kein MPT1327-Signal",
+"ui/Mpt1327Screen.kt:64"
+],
+[
+"Nachrichtenarten",
+"ui/Mpt1327Screen.kt:78"
+],
+[
+"Liest nur die Art jeder Nachricht und die Systemkennung. Keine Adressen, Gruppen, Kanäle oder Gespräche.",
+"ui/Mpt1327Screen.kt:92"
+],
+[
+"Systemkennung noch nicht empfangen",
+"ui/Mpt1327Screen.kt:112"
+],
+[
+"Kanalart",
+"ui/Mpt1327Screen.kt:117"
+],
+[
+"Steuerkanal (SYNC)",
+"ui/Mpt1327Screen.kt:119"
+],
+[
+"Verkehrs- oder Datenkanal (SYNT)",
+"ui/Mpt1327Screen.kt:120"
+],
+[
+"Gute Codewörter",
+"ui/Mpt1327Screen.kt:124"
+],
+[
+"Fehlerhafte Codewörter",
+"ui/Mpt1327Screen.kt:125"
+],
+[
+"Systemcodewörter",
+"ui/Mpt1327Screen.kt:126"
+],
+[
+"Datencodewörter (nicht gelesen)",
+"ui/Mpt1327Screen.kt:127"
+],
+[
+"Analog-Radio",
+"sdr/AutoRecorder.kt:192"
+],
+[
+"Für Überflüge braucht es den Standort (im Satelliten-Bildschirm).",
+"sdr/AutoRecorder.kt:275"
+],
+[
+"Kein passender Überflug in den nächsten 3 Tagen.",
+"sdr/AutoRecorder.kt:276"
+],
+[
+"Die Startzeit ist vorbei.",
+"sdr/AutoRecorder.kt:277"
+],
+[
+"Ein Programm „Von Hand“ startet mit der Starttaste.",
+"sdr/AutoRecorder.kt:278"
+],
+[
+"Programm beendet",
+"sdr/AutoRecorder.kt:331"
+],
+[
+"Abgebrochen: eine andere Funktion wurde von Hand gestartet",
+"sdr/AutoRecorder.kt:339"
+],
+[
+"Von Hand gestoppt",
+"sdr/AutoRecorder.kt:344"
+],
+[
+"Fehler: {0}",
+"sdr/AutoRecorder.kt:348"
+],
+[
+"Von Hand unterbrochen",
+"sdr/AutoRecorder.kt:378"
+],
+[
+"Stick-Fehler: {0}",
+"sdr/AutoRecorder.kt:381"
+],
+[
+"Stick nicht verbunden",
+"sdr/AutoRecorder.kt:382"
+],
+[
+"Die Funktion ist nicht gestartet (Stick?)",
+"sdr/AutoRecorder.kt:392"
+],
+[
+", Handy weicht {0} ms ab",
+"sdr/AutoRecorder.kt:513"
+],
+[
+"Zeit empfangen: {0} UTC",
+"sdr/AutoRecorder.kt:514"
+],
+[
+"Suchlauf nicht fertig geworden",
+"sdr/AutoRecorder.kt:529"
+],
+[
+"Steuerkanal: {0}, System {1}, Codewörter gut {2}, schlecht {3}",
+"sdr/AutoRecorder.kt:532"
+],
+[
+"Kein Träger gefunden",
+"sdr/AutoRecorder.kt:534"
+],
+[
+"Rahmen",
+"sdr/AutoRecorder.kt:560"
+],
+[
+"Farbe",
+"sdr/AutoRecorder.kt:569"
+],
+[
+"Land {0} Netz {1} BS {2}",
+"sdr/AutoRecorder.kt:570"
+],
+[
+"Auto-Recorder: {0}, {1}",
+"sdr/AutoRecorder.kt:605"
+],
+[
+"Start {0}, Ende {1}, Dauer {2}",
+"sdr/AutoRecorder.kt:615"
+],
+[
+"Quelle: {0}",
+"sdr/AutoRecorder.kt:616"
+],
+[
+"Übersicht",
+"sdr/AutoRecorder.kt:617"
+],
+[
+"Resultate",
+"sdr/AutoRecorder.kt:618"
+],
+[
+"SNR Ø / max",
+"sdr/AutoRecorder.kt:618"
+],
+[
+"Pegel Ø",
+"sdr/AutoRecorder.kt:618"
+],
+[
+"{0} Resultate insgesamt",
+"sdr/AutoRecorder.kt:626"
+],
+[
+"Übersteuerung bis {0} %",
+"sdr/AutoRecorder.kt:630"
+],
+[
+"Nichts empfangen",
+"sdr/AutoRecorder.kt:634"
+],
+[
+"Zeit",
+"sdr/AutoRecorder.kt:637"
+],
+[
+"Inhalt",
+"sdr/AutoRecorder.kt:637"
+],
+[
+"… und {0} weitere",
+"sdr/AutoRecorder.kt:644"
+],
+[
+"USB-Stick",
+"sdr/AutoRecorder.kt:663"
+],
+[
+"jeder Überflug",
+"ui/AutoRecorderScreen.kt:79"
+],
+[
+"täglich",
+"ui/AutoRecorderScreen.kt:79"
+],
+[
+"Start von Hand",
+"ui/AutoRecorderScreen.kt:81"
+],
+[
+"Start {0}",
+"ui/AutoRecorderScreen.kt:82"
+],
+[
+"Uhrzeit {0} (nicht geplant)",
+"ui/AutoRecorderScreen.kt:82"
+],
+[
+"Überflug {0}: Start {1}",
+"ui/AutoRecorderScreen.kt:85"
+],
+[
+"Überflug {0} (nicht geplant)",
+"ui/AutoRecorderScreen.kt:85"
+],
+[
+"endlos",
+"ui/AutoRecorderScreen.kt:92"
+],
+[
+"{0} Durchläufe",
+"ui/AutoRecorderScreen.kt:92"
+],
+[
+"Ein Programm nimmt nacheinander mit Analog oder Decodern auf, auch mit ausgeschaltetem Bildschirm, und schreibt am Ende einen Bericht mit allen Resultaten (HTML, als PDF druckbar).",
+"ui/AutoRecorderScreen.kt:118"
+],
+[
+"Läuft: {0}",
+"ui/AutoRecorderScreen.kt:127"
+],
+[
+"Durchlauf {0}",
+"ui/AutoRecorderScreen.kt:131"
+],
+[
+"Schritt {0}/{1}",
+"ui/AutoRecorderScreen.kt:132"
+],
+[
+"noch {0} · {1} Resultate",
+"ui/AutoRecorderScreen.kt:137"
+],
+[
+"Android erlaubt keine genauen Startzeiten: geplante Programme können einige Minuten zu spät beginnen.",
+"ui/AutoRecorderScreen.kt:151"
+],
+[
+"Genaue Startzeit erlauben",
+"ui/AutoRecorderScreen.kt:152"
+],
+[
+"Programme",
+"ui/AutoRecorderScreen.kt:159"
+],
+[
+"Neues Programm",
+"ui/AutoRecorderScreen.kt:162"
+],
+[
+"Noch keine Programme.",
+"ui/AutoRecorderScreen.kt:166"
+],
+[
+"geplant",
+"ui/AutoRecorderScreen.kt:176"
+],
+[
+"Berichte",
+"ui/AutoRecorderScreen.kt:188"
+],
+[
+"Noch keine Berichte.",
+"ui/AutoRecorderScreen.kt:189"
+],
+[
+"Programm löschen?",
+"ui/AutoRecorderScreen.kt:197"
+],
+[
+"Öffnen",
+"ui/AutoRecorderScreen.kt:223"
+],
+[
+"Bericht löschen?",
+"ui/AutoRecorderScreen.kt:233"
+],
+[
+"Programm bearbeiten",
+"ui/AutoRecorderScreen.kt:281"
+],
+[
+"Schritte",
+"ui/AutoRecorderScreen.kt:285"
+],
+[
+"ganzer Überflug",
+"ui/AutoRecorderScreen.kt:289"
+],
+[
+"Schritt hinzufügen",
+"ui/AutoRecorderScreen.kt:299"
+],
+[
+"Durchläufe",
+"ui/AutoRecorderScreen.kt:301"
+],
+[
+"Uhrzeit",
+"ui/AutoRecorderScreen.kt:310"
+],
+[
+"Satelliten-Überflug",
+"ui/AutoRecorderScreen.kt:315"
+],
+[
+"Heute",
+"ui/AutoRecorderScreen.kt:320"
+],
+[
+"Morgen",
+"ui/AutoRecorderScreen.kt:320"
+],
+[
+"Übermorgen",
+"ui/AutoRecorderScreen.kt:320"
+],
+[
+"Uhrzeit (HH:MM)",
+"ui/AutoRecorderScreen.kt:325"
+],
+[
+"Jeden Tag wiederholen",
+"ui/AutoRecorderScreen.kt:330"
+],
+[
+"Mindesthöhe über dem Horizont",
+"ui/AutoRecorderScreen.kt:344"
+],
+[
+"Nächster Überflug: {0}, {1}° hoch, {2} min",
+"ui/AutoRecorderScreen.kt:351"
+],
+[
+"Jeden Überflug aufnehmen",
+"ui/AutoRecorderScreen.kt:358"
+],
+[
+"Für geplante Starts muss der Stick angesteckt bleiben (oder der rtl_tcp-Server laufen).",
+"ui/AutoRecorderScreen.kt:363"
+],
+[
+"Dauer (Minuten)",
+"ui/AutoRecorderScreen.kt:427"
+],
+[
+"Im Programm „Satelliten-Überflug“ dauert der Schritt den ganzen Überflug.",
+"ui/AutoRecorderScreen.kt:435"
+],
+[
+"Auto-Recorder",
+"ui/ExtrasScreen.kt:60"
+],
+[
+"Stick wird zurückgesetzt …",
+"sdr/Radio.kt:782"
 ]
 ]

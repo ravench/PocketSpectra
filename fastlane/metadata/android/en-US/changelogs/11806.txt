@@ -1,0 +1,3 @@
+• Analogue: pin quick-choice bands to the bottom bar (star).
+• Spectrum larger, smaller or closed everywhere: drag or tap the handle below it; kept per screen.
+• ADS-B: spectrum closed at first, more room for the map.

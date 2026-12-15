@@ -1,0 +1,2 @@
+• New: MPT1327 channel display (Digital): control channel, system identity and message counts per type, no contents.
+• Fixes: dragging the digital spectrum on FT8/SSTV, duplicate quick-select names, TETRA search at the band end.

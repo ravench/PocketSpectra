@@ -1,0 +1,4 @@
+• Pager : plusieurs canaux à la fois (p. ex. F1–F4), niveau par canal.
+• APRS : la carte remplit l’écran, liste en volet en bas.
+• ADS-B/APRS : la liste peut monter jusqu’en haut.
+• Spectre fermé en barre ; spectre analogique au plus à mi-hauteur.

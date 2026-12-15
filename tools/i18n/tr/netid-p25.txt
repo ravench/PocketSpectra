@@ -106,12 +106,6 @@ es Estaciones encontradas ({0})
 fr Stations trouvées ({0})
 pt Estações encontradas ({0})
 zh 找到的站点 ({0})
-#1298
-en On a control channel the display reads only the broadcasts in which the station describes itself and its network. Call grants, registrations, unit and group IDs, encryption data and voice are not decoded; stations found stay in the list only until the app is closed.
-es En un canal de control la vista solo lee las difusiones con las que la estación se describe a sí misma y a su red. Las asignaciones de llamada, registros, identificadores de unidades y grupos, datos de cifrado y la voz no se decodifican; las estaciones encontradas permanecen en la lista solo hasta cerrar la app.
-fr Sur un canal de contrôle, l’affichage ne lit que les diffusions par lesquelles la station se décrit elle-même et son réseau. Les attributions d’appel, enregistrements, identifiants d’unités et de groupes, données de chiffrement et la voix ne sont pas décodés ; les stations trouvées restent dans la liste seulement jusqu’à la fermeture de l’app.
-pt Num canal de controle a visão lê apenas as difusões com que a estação descreve a si e à sua rede. Atribuições de chamada, registros, identificadores de unidades e grupos, dados de criptografia e voz não são decodificados; as estações encontradas ficam na lista só até o app ser fechado.
-zh 在控制信道上，本显示只读取站点描述自身及其网络的广播。不解码呼叫分配、登记、单元和群组标识、加密数据和语音；找到的站点只保留在列表中，直到关闭应用。
 #1299
 en Network access code (NAC)
 es Código de acceso a la red (NAC)

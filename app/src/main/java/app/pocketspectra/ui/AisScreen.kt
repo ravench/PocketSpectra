@@ -192,14 +192,7 @@ fun AisScreen() {
                     onSelect = { if (it == null) selected = null }, offlineMaps = offline, focus = focus, focusKey = focusKey,
                     extra = shipLayer, rings = intArrayOf(10, 25, 50),
                 )
-                Surface(
-                    onClick = { mapsSheet = true },
-                    color = Surface1.copy(alpha = 0.92f),
-                    shape = RoundedCornerShape(Corner.M),
-                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-                ) {
-                    Text(tr("Karten") + if (offline.isNotEmpty()) " (${offline.size})" else "", fontSize = Type.Label, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
-                }
+                MapButtons(offline.size, onMaps = { mapsSheet = true }) { focus = it; focusKey++ }
             }
         }
     }

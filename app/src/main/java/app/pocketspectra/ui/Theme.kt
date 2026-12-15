@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.pocketspectra.i18n.N
 
@@ -321,7 +322,8 @@ private fun scheme(p: Palette): ColorScheme {
     )
 }
 
-/** One type scale for the whole app (sizes in sp, German texts tend to be long); font from the theme. */
+/** One type scale for the whole app (sizes in sp, German texts tend to be long); font from the theme.
+ * Body line heights are relative (em): a Text with a smaller fontSize keeps tight lines instead of the fixed 24 sp. */
 private fun typography(p: Palette) = androidx.compose.material3.Typography().let { t ->
     fun TextStyle.f(ff: FontFamily) = copy(fontFamily = ff)
     val b = p.font; val h = p.headlineFont
@@ -331,9 +333,9 @@ private fun typography(p: Palette) = androidx.compose.material3.Typography().let
         titleLarge = t.titleLarge.copy(fontSize = Type.Heading, fontWeight = FontWeight.Bold, fontFamily = h),
         titleMedium = t.titleMedium.copy(fontSize = Type.Title, fontWeight = FontWeight.SemiBold, fontFamily = h),
         titleSmall = t.titleSmall.f(b),
-        bodyLarge = t.bodyLarge.copy(fontSize = Type.Lead, fontFamily = b),
-        bodyMedium = t.bodyMedium.copy(fontSize = Type.Body, fontFamily = b),
-        bodySmall = t.bodySmall.copy(fontSize = Type.Caption, fontFamily = b),
+        bodyLarge = t.bodyLarge.copy(fontSize = Type.Lead, lineHeight = 1.4.em, fontFamily = b),
+        bodyMedium = t.bodyMedium.copy(fontSize = Type.Body, lineHeight = 1.4.em, fontFamily = b),
+        bodySmall = t.bodySmall.copy(fontSize = Type.Caption, lineHeight = 1.35.em, fontFamily = b),
         labelLarge = t.labelLarge.copy(fontSize = Type.Body, fontWeight = FontWeight.SemiBold, fontFamily = b),
         labelMedium = t.labelMedium.f(b), labelSmall = t.labelSmall.f(b),
     )

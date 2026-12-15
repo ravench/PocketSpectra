@@ -1,0 +1,1 @@
+• RDS: ein wechselnder Sendername (dynamisches PS) erscheint nie mehr als Mischung zweier Namen.

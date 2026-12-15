@@ -80,6 +80,21 @@ class OnlineLookupTest {
         assertTrue(off.containsKey("4ca7b1"))
     }
 
+    @Test fun planespottersPhoto() {
+        val o = org.json.JSONObject()
+            .put("url", "https://t.plnspttrs.net/07507/1925310_fb32017700_280.jpg")
+            .put("thumb", "https://t.plnspttrs.net/07507/1925310_fb32017700_t.jpg")
+            .put("by", "A. Spotter")
+            .put("link", "https://www.planespotters.net/photo/1925310/hb-jcj")
+        val p = app.pocketspectra.sdr.parsePlanespotters(o)!!
+        assertEquals("https://t.plnspttrs.net/07507/1925310_fb32017700_280.jpg", p.photoUrl)
+        assertEquals("A. Spotter", p.photoBy)
+        assertEquals("https://www.planespotters.net/photo/1925310/hb-jcj", p.photoLink)
+        org.junit.Assert.assertNull("no photo stored as {}", app.pocketspectra.sdr.parsePlanespotters(org.json.JSONObject()))
+        org.junit.Assert.assertNull("photo page elsewhere is not linked", app.pocketspectra.sdr.parsePlanespotters(o.put("link", "https://evil.example/p"))!!.photoLink)
+        org.junit.Assert.assertNull("image from another host", app.pocketspectra.sdr.parsePlanespotters(o.put("url", "https://evil.example/x.jpg")))
+    }
+
     @Test fun photoCreditNamesTheHostOfTheAddress() {
         assertEquals("Foto: airport-data.com", app.pocketspectra.ui.photoCredit("https://www.airport-data.com/images/aircraft/001/234/001234567.jpg"))
         assertEquals("Foto: cdn.example.org", app.pocketspectra.ui.photoCredit("https://cdn.example.org/a.jpg"))

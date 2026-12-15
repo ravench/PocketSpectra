@@ -1,0 +1,4 @@
+• Karten-Liste (ADS-B, APRS) klappt sanfter auf.
+• Band-Favorit stoppt keinen laufenden Decoder mehr; SSTV/FT8: Antippen trifft das Signal.
+• Eingegebener Standort bleibt erhalten.
+• ADS-B: alte Flugzeuge auch auf Radar und in Details gekennzeichnet, Zähler nur aktuelle.

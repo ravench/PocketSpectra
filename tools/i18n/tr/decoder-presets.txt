@@ -1,0 +1,13 @@
+#1587
+en Entries for a decoder appear in the Digital tab above its spectrum.
+es Las entradas de un decodificador aparecen en la pestaña Digital sobre su espectro.
+fr Les entrées d’un décodeur apparaissent dans l’onglet Numérique au-dessus de son spectre.
+pt As entradas de um decodificador aparecem na aba Digital acima do seu espectro.
+zh 解码器的条目显示在“数字”标签页中其频谱上方。
+
+#1588
+en For
+es Para
+fr Pour
+pt Para
+zh 用于

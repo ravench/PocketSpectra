@@ -1,0 +1,2 @@
+• New: level scale in dB in all spectra.
+• Controls: memory channels use a bookmark instead of a star (the star now only means “show at the bottom”); favourite star in Digital also with the spectrum closed (e.g. ADS-B).

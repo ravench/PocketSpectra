@@ -1,0 +1,78 @@
+#1544
+en Your own entries appear in Analog and Pro under “Quick select”. With the star they go into the navigation at the bottom.
+es Tus propias entradas aparecen en Analógico y Pro bajo «Selección rápida». Con la estrella pasan a la navegación inferior.
+fr Vos propres entrées apparaissent dans Analogique et Pro sous « Sélection rapide ». Avec l’étoile, elles vont dans la navigation en bas.
+pt As suas entradas aparecem em Analógico e Pro em «Seleção rápida». Com a estrela vão para a navegação em baixo.
+zh 自定义条目显示在“模拟”和“专业”的“快速选择”中。点星标可放入底部导航。
+#1545
+en Current setting
+es Ajuste actual
+fr Réglage actuel
+pt Configuração atual
+zh 当前设置
+#1546
+en New
+es Nuevo
+fr Nouveau
+pt Novo
+zh 新建
+#1547
+en No entries of your own yet.
+es Aún no hay entradas propias.
+fr Pas encore d’entrées personnelles.
+pt Ainda sem entradas próprias.
+zh 还没有自定义条目。
+#1548
+en Move up
+es Subir
+fr Monter
+pt Subir
+zh 上移
+#1549
+en Move down
+es Bajar
+fr Descendre
+pt Descer
+zh 下移
+#1550
+en New entry
+es Nueva entrada
+fr Nouvelle entrée
+pt Nova entrada
+zh 新条目
+#1551
+en Edit entry
+es Editar entrada
+fr Modifier l’entrée
+pt Editar entrada
+zh 编辑条目
+#1552
+en Hint (optional)
+es Nota (opcional)
+fr Remarque (facultatif)
+pt Nota (opcional)
+zh 备注（可选）
+#1553
+en Frequency (MHz)
+es Frecuencia (MHz)
+fr Fréquence (MHz)
+pt Frequência (MHz)
+zh 频率（MHz）
+#1554
+en Step
+es Paso
+fr Pas
+pt Passo
+zh 步进
+#1555
+en A built-in entry already has this name.
+es Una entrada integrada ya tiene este nombre.
+fr Une entrée intégrée porte déjà ce nom.
+pt Uma entrada integrada já tem este nome.
+zh 已有内置条目使用此名称。
+#1543
+en Your own entries: Extras → Quick select
+es Entradas propias: Extras → Selección rápida
+fr Entrées personnelles : Extras → Sélection rapide
+pt Entradas próprias: Extras → Seleção rápida
+zh 自定义条目：工具 → 快速选择

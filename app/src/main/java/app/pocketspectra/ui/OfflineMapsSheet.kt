@@ -62,7 +62,7 @@ fun OfflineMapsSheet(onDismiss: () -> Unit) {
         Column(Modifier.padding(horizontal = 16.dp)) {
             Text(tr("Offline-Karten"), fontSize = Type.Sheet, fontWeight = FontWeight.Bold)
             Text(
-                tr("Straßenkarten mit Gebäuden für die Nutzung ohne Internet (Mapsforge, © OpenStreetMap-Mitwirkende). Einmal laden, danach offline. Belegt: {0}.", formatSize(installed.sumOf { it.length() })),
+                tr("Straßenkarten für offline (Mapsforge, © OpenStreetMap). Einmal laden. Belegt: {0}.", formatSize(installed.sumOf { it.length() })),
                 color = TextDim,
                 fontSize = Type.Caption,
             )

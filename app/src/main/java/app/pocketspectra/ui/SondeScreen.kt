@@ -119,11 +119,11 @@ fun SondeScreen() {
         }
         // own line: next to the two buttons the text was squeezed into a narrow column
         Text(
-            tr("Wetterballons (RS41, DFM, M10, M20) · Frequenz suchen lassen oder antippen"), color = TextDim, fontSize = Type.Caption,
+            tr("Wetterballons (RS41, DFM, M10, M20)"), color = TextDim, fontSize = Type.Caption,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp),
         )
         Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(onClick = { keypad = true }, color = Surface2, shape = RoundedCornerShape(Corner.M)) {
+            if (!LocalDigitalFrame.current) Surface(onClick = { keypad = true }, color = Surface2, shape = RoundedCornerShape(Corner.M)) {
                 Text(formatMhz(freq, 3), fontSize = Type.Lead, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
             }
             if (scan.running) OutlinedButton(onClick = { Radio.stopSondeScan() }) { Text(tr("Abbrechen"), maxLines = 1, softWrap = false) }
@@ -152,9 +152,9 @@ fun SondeScreen() {
                 Column(Modifier.fillMaxWidth().fillMaxHeight(0.92f).padding(horizontal = 12.dp)) {
                     if (sel == null) {
                         Text(
-                            if (scan.running) tr("Suche 400–406 MHz nach einer Sonde ab und bleibe bei der ersten stehen. Starts meist 30 bis 45 Minuten vor 0 und 12 Uhr UTC, an manchen Stationen auch vor 6 und 18 Uhr.")
-                            else if (active) tr("Warte auf eine Sonde … Frequenz unbekannt? „Suchen“ geht 400–406 MHz durch und bleibt bei der ersten Sonde stehen. Starts meist 30 bis 45 Minuten vor 0 und 12 Uhr UTC, an manchen Stationen auch vor 6 und 18 Uhr.")
-                            else tr("„Suchen“ findet die Frequenz einer Sonde selbst, oder Frequenz oben antippen und Empfang starten. Antenne ca. 17 cm senkrecht."),
+                            if (scan.running) tr("Sucht 400–406 MHz und hält bei der ersten Sonde. Starts meist 30–45 min vor 0 und 12 Uhr UTC.")
+                            else if (active) tr("Warte auf eine Sonde … Frequenz unbekannt? „Suchen“ geht 400–406 MHz durch. Starts meist 30–45 min vor 0 und 12 Uhr UTC.")
+                            else tr("„Suchen“ findet die Sonde selbst, oder Frequenz oben eingeben. Antenne ca. 17 cm senkrecht."),
                             fontSize = Type.Label, color = TextDim,
                         )
                     } else {
@@ -218,14 +218,7 @@ fun SondeScreen() {
                     onSelect = { }, offlineMaps = offline, focus = focus, focusKey = focusKey,
                     extra = layer, rings = intArrayOf(50, 100, 200),
                 )
-                Surface(
-                    onClick = { mapsSheet = true },
-                    color = Surface1.copy(alpha = 0.92f),
-                    shape = RoundedCornerShape(Corner.M),
-                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-                ) {
-                    Text(tr("Karten") + if (offline.isNotEmpty()) " (${offline.size})" else "", fontSize = Type.Label, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
-                }
+                MapButtons(offline.size, onMaps = { mapsSheet = true }) { focus = it; focusKey++ }
             }
         }
     }

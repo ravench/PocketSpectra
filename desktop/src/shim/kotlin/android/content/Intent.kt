@@ -22,12 +22,14 @@ class Intent() {
     fun putExtra(name: String, v: Any?): Intent = apply { extras[name] = v }
     fun putExtra(name: String, v: ArrayList<*>?): Intent = apply { extras[name] = v }
     fun putParcelableArrayListExtra(name: String, v: ArrayList<*>?): Intent = apply { extras[name] = v }
+    fun getIntExtra(name: String, default: Int): Int = extras[name] as? Int ?: default
     fun addFlags(flags: Int): Intent = this
     fun setFlags(flags: Int): Intent = this
     fun setType(t: String?): Intent = apply { type = t }
     fun setDataAndType(uri: Uri?, t: String?): Intent = apply { data = uri; type = t }
 
     companion object {
+        const val ACTION_BATTERY_CHANGED = "android.intent.action.BATTERY_CHANGED"
         const val ACTION_VIEW = "android.intent.action.VIEW"
         const val ACTION_SEND = "android.intent.action.SEND"
         const val ACTION_SEND_MULTIPLE = "android.intent.action.SEND_MULTIPLE"

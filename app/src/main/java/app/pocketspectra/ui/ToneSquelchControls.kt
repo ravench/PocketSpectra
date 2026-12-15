@@ -75,7 +75,7 @@ fun ToneSquelchControls(compact: Boolean = false) {
             }
         } else if (!compact && t.mode != 0) {
             Text(
-                tr("Der Lautsprecher öffnet nur bei Stationen mit diesem {0} (z. B. PMR446-Kanal mit Unterkanal, Relais). Der Ton selbst wird herausgefiltert.", if (t.mode == 1) tr("Pilotton") else tr("Code")),
+                tr("Öffnet nur bei Stationen mit diesem {0} (z. B. PMR446-Unterkanal, Relais). Der Ton wird herausgefiltert.", if (t.mode == 1) tr("Pilotton") else tr("Code")),
                 color = TextDim, fontSize = Type.Hint,
             )
         }

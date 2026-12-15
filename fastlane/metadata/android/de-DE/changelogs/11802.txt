@@ -1,0 +1,2 @@
+• Gain „Automatisch“ nutzt wieder die Regelung des Sticks für UKW, DAB+, Digitalfunk, TETRA/Tetrapol/P25, Wettersatelliten und Sonden (wie bis 1.15). DMR, RDS und die DAB+-Suche empfangen wieder.
+• Neu: unter „Wer regelt“ fest „Stick“ oder „App“ wählbar.

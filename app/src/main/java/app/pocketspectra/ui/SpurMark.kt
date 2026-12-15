@@ -67,17 +67,17 @@ fun MarkSpurButton(freqHz: Long, channelHz: Int, modifier: Modifier = Modifier) 
     val close = { result = null }
     val (title, text) = when (r.code) {
         0 -> tr("Störsignal wird gefiltert") to
-            tr("Bei {0} MHz: {1} kHz breit, {2} dB über dem Rauschen. Es wird ab jetzt aus dem Empfang entfernt, wo der Filter es halten kann; ein schwacher Pfeifton dicht neben einem starken Träger bleibt manchmal. Was gerade entfernt wird, zeigen „FILTER“ und ein gefülltes Dreieck im Spektrum. Die Markierung bleibt auch nach einem Neustart; löschen unter Einstellungen → Störungen.",
+            tr("Bei {0} MHz: {1} kHz breit, {2} dB über Rauschen. Wird ab jetzt entfernt („FILTER“, gefülltes Dreieck). Bleibt gespeichert; löschen: Einstellungen → Störungen.",
                 mhz(r.hz), khz(r.widthHz), r.promDb.toInt())
         1 -> tr("Kein Störsignal gefunden") to
-            tr("Im Empfangskanal ist keine schmale Linie deutlich über dem Rauschen. Stelle so ein, dass die Störung im Kanal liegt, und versuche es nochmal.")
+            tr("Keine schmale Linie deutlich über dem Rauschen im Kanal. Störung in den Kanal legen und nochmal versuchen.")
         2 -> tr("Zu breit zum Filtern") to
-            tr("Das Signal bei {0} MHz ist {1} kHz breit: ein Sender oder eine breite Störung. Ein Filter würde das Nutzsignal mit entfernen.", mhz(r.hz), khz(r.widthHz))
+            tr("Signal bei {0} MHz ist {1} kHz breit: Sender oder breite Störung – ein Filter würde das Nutzsignal treffen.", mhz(r.hz), khz(r.widthHz))
         4 -> tr("Mitte des Sticks") to
             tr("Hier liegt die Gleichspannungsspitze des Sticks selbst; sie wird schon ausgeblendet.")
         5 -> tr("Schon in der Liste") to tr("Dieses Störsignal wird bereits gefiltert.")
         6 -> tr("Träger des Senders") to
-            tr("Bei {0} MHz liegt die stärkste Linie im Kanal. In AM und FM gilt sie als Träger des Senders und wird nie als Störung markiert, auch nicht, wenn etwas daneben eingestellt ist; ein schwächerer Pfeifton daneben wird gefunden. Ist die Linie selbst die Störung (allein im Kanal oder stärker als der Sender), markiere sie in CW genau auf sie eingestellt oder in USB etwa 1 kHz darunter. In AM und FM wird sie dann nur entfernt, solange der Träger des Senders genau in der Kanalmitte zu sehen ist.", mhz(r.hz))
+            tr("Bei {0} MHz ist die stärkste Linie im Kanal der Träger des Senders – der wird in AM/FM nie markiert. Ist sie selbst die Störung, markiere sie in CW (genau drauf) oder USB (ca. 1 kHz darunter).", mhz(r.hz))
         else -> tr("Noch kein Spektrum") to tr("Starte den Empfang und warte eine Sekunde, dann nochmal.")
     }
     AlertDialog(
@@ -112,7 +112,7 @@ fun spurShape(l: Radio.SpurLine): SpurShape = when {
 fun ManualSpurList() {
     var list by remember { mutableStateOf(Radio.manualSpurs()) }
     if (list.isEmpty()) {
-        Text(tr("Eigene Störsignale: keine. Im Radio so einstellen, dass die Störung im Kanal liegt, und über dem Spektrum „Störung“ tippen. In AM und FM wird der Träger des Senders nie markiert; eine Linie allein im Kanal markierst du in CW oder USB."), color = TextDim, fontSize = Type.Caption)
+        Text(tr("Eigene Störsignale: keine. Störung in den Kanal legen und „Störung“ tippen."), color = TextDim, fontSize = Type.Caption)
         return
     }
     Column(Modifier.fillMaxWidth()) {
@@ -157,7 +157,7 @@ fun SpurFilterBadge(freqHz: Long, bandwidth: Int, active: Boolean) {
             Column {
                 Text(if (n == 1) tr("1 von Hand markierte Störlinie wird im Empfangskanal entfernt.") else tr("{0} von Hand markierte Störlinien werden im Empfangskanal entfernt.", n))
                 Spacer(Modifier.height(8.dp))
-                Text(tr("Automatisch gefundene Linien werden im Empfangskanal nie entfernt. Um eine markierte Linie wieder zu hören, lösche ihre Markierung (✕)."), color = TextDim, fontSize = Type.Caption)
+                Text(tr("Automatisch gefundene Linien bleiben im Empfangskanal. Markierte wieder hören: ✕."), color = TextDim, fontSize = Type.Caption)
                 Spacer(Modifier.height(8.dp))
                 ManualSpurList()
             }

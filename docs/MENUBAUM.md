@@ -1,0 +1,158 @@
+# Menübaum
+
+Aufbau der App (1.18.6). Unten: Analog · Digital · bis zu 3 Favoriten (Decoder oder Analog-Band) · Extras; oben: Einstellungen. Jedes Spektrum: Griff darunter zum Vergrößern, Verkleinern, Zuklappen.
+
+- **Pocket Spectra**
+  - **Kopfleiste**
+    - SNR-Anzeige
+    - Stick-Status (USB / Netzwerk)
+    - Zahnrad → Einstellungen
+  - **Analog**
+    - Frequenz
+      - Tastenfeld
+      - Ziffern wischen
+      - ‹ › Schritt
+      - Bänder-Schnellwahl (Stern = Favorit unten)
+    - Spektrum + Wasserfall
+      - Lupe 1–8×, zwei Finger bis 16×
+      - Spektrum / Fokus
+      - Störung markieren
+      - Bandplan-Leiste
+    - Modulation
+      - WFM · NFM · AM · AM-Sync
+      - USB · LSB · CW · DSB
+    - Bandbreite
+    - Rauschsperre
+      - Rauschen · CTCSS · DCS
+    - Rauschunterdrückung
+      - Aus · Leicht · Mittel · Stark
+    - AFC (Auto-Feinabstimmung)
+    - RDS (nur UKW)
+    - Morse-Decoder (nur CW)
+    - Speicher
+      - Stern, Gruppen, Bearbeiten
+      - Export / Import
+    - Scanner
+      - Quelle: Spektrum · Speicher · Band · Bereich
+      - Schwelle: Auto · Von Hand
+      - Stopp · Weiter · Halten · Sperren
+      - Trefferliste
+    - Aufnahme: Ton (WAV) · Rohsignal
+    - Querformat: Profi-Ansicht
+  - **Digital**
+    - Oben: Frequenz (Tastenfeld, wo abstimmbar) · Stern = Favorit unten · Spektrum
+    - Darunter: Decoder-Reihe
+    - Sensoren
+      - Geräte erkennen
+      - Band 433,92 · 868,3 · 315 · 915 MHz
+      - Signalanalyse
+    - DAB+
+      - Suchlauf
+      - Senderliste · Favoriten · Suche
+      - Radiotext · Slideshow
+    - ADS-B
+      - Liste
+      - Karte
+        - Zum eigenen Standort
+      - Radar
+      - Flugdetail (Foto, Route online)
+      - Offline-Karten
+    - DMR / dPMR / M17
+      - Filter
+      - Rauschsperre
+      - Kanalsuche
+        - 70 cm · 2 m · PMR446 · Eigener Bereich
+      - Spektrum: Tippen, Ziehen
+      - Gesprächsliste (auch D-STAR, YSF)
+    - Pager
+      - POCSAG · FLEX
+      - Mehrere Kanäle gleichzeitig (Pegel je Kanal)
+      - Bekannte Kanäle
+      - Spektrum: Tippen, Ziehen
+    - SSTV
+      - Galerie
+    - Fax
+      - DWD · Northwood
+      - Galerie
+    - RTTY
+      - Baud · Shift · Polarität
+      - DWD-Sender
+      - Abstimmhilfe
+    - Satelliten
+      - Standort · Überflüge
+      - Meteor LRPT
+      - WAV dekodieren
+    - AIS
+      - Karte · Schiffe
+      - Zum eigenen Standort
+    - ACARS
+      - 4 Kanäle · Suche · Filter
+    - APRS
+      - Karte
+        - Zum eigenen Standort
+      - Stationen
+      - Pakete
+      - 1200 / 9600 Bd
+    - Sonden
+      - Suche 400–406 MHz
+      - Karte · Landeplatz
+      - Zum eigenen Standort
+    - VDL2
+      - Nur ACARS
+    - FT8
+      - FT8 / FT4
+      - Bänder
+      - Stationen
+    - DCF77
+      - Uhrzeit · Mithören
+    - TETRA · Tetrapol · P25
+      - Netzanzeige · Suchen
+      - Spektrum: Tippen, Ziehen
+    - MPT1327
+      - Kanalanzeige · Frequenz in 12,5-kHz-Schritten
+      - Spektrum: Tippen, Ziehen
+  - **Extras**
+    - Bandplan
+    - Antennen-Rechner
+    - Aufnahmen
+      - Abspielen · Teilen · Löschen
+    - Schnellwahl (eigene Einträge, für Analog oder einen Decoder)
+      - Aktuelle Einstellung · Neu · Bearbeiten/Löschen · Reihenfolge · Stern = Favorit unten
+    - Auto-Recorder
+      - Programme: Neues Programm · Starten · Bearbeiten · Löschen · Schalter „geplant“
+        - Schritte (Funktion, Frequenz, Modulation, Satellit, Minuten) · Durchläufe · Start: von Hand / Uhrzeit / Satelliten-Überflug
+      - Läuft: Schritt, Restzeit, Resultate · Stopp
+      - Berichte: Öffnen · PDF · Teilen · Löschen
+  - **Einstellungen**
+    - Verstärkung (Gain)
+      - Automatisch · fest
+    - Frequenzkorrektur
+      - ppm
+      - Automatisch kalibrieren
+    - UKW
+      - Stereo
+      - Deemphasis 50 / 75 µs
+    - Störungen
+      - Tunerfilter
+      - Störlinien automatisch
+      - Eigene Störsignale
+      - Werksabgleich
+    - Hardware
+      - Bias-T
+      - Direct Sampling
+    - Stick-Anschluss
+      - USB · Netzwerk (rtl_tcp)
+      - Server suchen
+    - Karten
+      - Kachelserver
+    - Gespeicherte Daten
+      - DAB+-Liste löschen
+    - Darstellung
+      - Theme · Hell / Dunkel
+    - Sprache
+    - Hilfe
+      - Einführung
+      - Fehlerbericht
+    - Über
+      - Lizenzen · Datenschutz
+      - Updates

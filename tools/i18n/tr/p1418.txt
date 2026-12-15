@@ -1,72 +1,426 @@
 #1418
-en Gain auto (stick)
-es Ganancia auto (stick)
-fr Gain auto (clé)
-pt Ganho auto (stick)
-zh 增益自动（接收器）
+en Wi-Fi too slow: %.0f of %.0f Mbit/s. Move closer to the router or cable the server.
+es Wi-Fi demasiado lento: %.0f de %.0f Mbit/s. Acércate al router o conecta el servidor por cable.
+fr Wi-Fi trop lent : %.0f sur %.0f Mbit/s. Rapproche-toi du routeur ou relie le serveur par câble.
+pt Wi-Fi lento demais: %.0f de %.0f Mbit/s. Chegue mais perto do roteador ou ligue o servidor por cabo.
+zh Wi-Fi 太慢：%.0f / %.0f Mbit/s。靠近路由器或用网线连接服务器。
 #1419
-en Who regulates
-es Quién regula
-fr Qui régule
-pt Quem regula
-zh 由谁调节
+en Air–ground data link, four channels at once. Antenna approx. 55 cm (130 MHz), up to approx. 200 km.
+es Datos avión–tierra, cuatro canales a la vez. Antena aprox. 55 cm (130 MHz), hasta aprox. 200 km.
+fr Liaison de données avion–sol, quatre canaux à la fois. Antenne env. 55 cm (130 MHz), jusqu’à env. 200 km.
+pt Dados avião–solo, quatro canais ao mesmo tempo. Antena aprox. 55 cm (130 MHz), até aprox. 200 km.
+zh 飞机与地面的数据通信，同时接收四个信道。天线约 55 cm（130 MHz），距离可达约 200 km。
 #1420
-en Stick
-es Stick
-fr Clé
-pt Stick
-zh 接收器
+en Sends ICAO address and callsign to adsbdb.com (type, registration, route, photo)
+es Envía la dirección ICAO y el indicativo a adsbdb.com (tipo, matrícula, ruta, foto)
+fr Envoie l’adresse ICAO et l’indicatif à adsbdb.com (type, immatriculation, route, photo)
+pt Envia o endereço ICAO e o indicativo para adsbdb.com (tipo, matrícula, rota, foto)
+zh 将 ICAO 地址和呼号发送到 adsbdb.com（机型、注册号、航线、照片）
 #1421
-en App
-es App
-fr Appli
-pt App
-zh 应用
+en Off: only what the aircraft transmit. On: ICAO address and callsign go to adsbdb.com for type, registration, route and photo. Later: Radar → “Photos & details online”.
+es Desactivado: solo lo que emiten los aviones. Activado: la dirección ICAO y el indicativo se envían a adsbdb.com para tipo, matrícula, ruta y foto. Después: Radar → «Fotos y detalles en línea».
+fr Désactivé : seulement ce que les avions émettent. Activé : l’adresse ICAO et l’indicatif partent vers adsbdb.com pour le type, l’immatriculation, la route et la photo. Plus tard : Radar → « Photos et détails en ligne ».
+pt Desligado: só o que os aviões transmitem. Ligado: o endereço ICAO e o indicativo vão para adsbdb.com para tipo, matrícula, rota e foto. Depois: Radar → “Fotos e detalhes online”.
+zh 关闭：只显示飞机自己发送的内容。开启：ICAO 地址和呼号发送到 adsbdb.com，查询机型、注册号、航线和照片。之后可在：雷达 → “在线照片和详情”。
 #1422
-en The right one per function: the stick for FM broadcast, DAB+, TETRA, Tetrapol, P25 and weather satellites, the app for AM, short wave, traffic with pauses, data packets and ADS-B.
-es Lo adecuado para cada función: el stick en FM, DAB+, TETRA, Tetrapol, P25 y satélites meteorológicos, la app en AM, onda corta, tráfico con pausas, paquetes de datos y ADS-B.
-fr Le bon choix pour chaque fonction : la clé pour la FM, le DAB+, TETRA, Tetrapol, P25 et les satellites météo, l’appli pour l’AM, les ondes courtes, le trafic avec des pauses, les paquets de données et l’ADS-B.
-pt O adequado a cada função: o stick em FM, DAB+, TETRA, Tetrapol, P25 e satélites meteorológicos, o app em AM, ondas curtas, tráfego com pausas, pacotes de dados e ADS-B.
-zh 按功能选择合适的方式：调频广播、DAB+、TETRA、Tetrapol、P25 和气象卫星由接收器调节，AM、短波、有间歇的通话、数据包和 ADS-B 由应用调节。
+en Checks 5A–13F in 1–2 minutes and adds to the station list. Best antenna: approx. 200 MHz (Band III).
+es Revisa 5A–13F en 1–2 minutos y amplía la lista. Mejor antena: aprox. 200 MHz (Banda III).
+fr Parcourt 5A–13F en 1–2 minutes et complète la liste. Meilleure antenne : env. 200 MHz (bande III).
+pt Verifica 5A–13F em 1–2 minutos e amplia a lista. Melhor antena: aprox. 200 MHz (Banda III).
+zh 1–2 分钟内检查 5A–13F 并补充电台列表。最佳天线：约 200 MHz（III 波段）。
 #1423
-en The tuner regulates itself: fast and seeing the whole band in front of its filter, as up to version 1.15.
-es El sintonizador regula por sí mismo: rápido y viendo toda la banda delante de su filtro, como hasta la versión 1.15.
-fr Le tuner régule lui-même : vite et en voyant toute la bande devant son filtre, comme jusqu’à la version 1.15.
-pt O sintonizador regula sozinho: rápido e vendo toda a banda antes do seu filtro, como até a versão 1.15.
-zh 由调谐器自行调节：速度快，并能看到其滤波器之前的整个频段，与 1.15 版之前相同。
+en PTB time signal (Mainflingen, 77.5 kHz): time, date, announcements. First time after 2–3 minutes.
+es Señal horaria de la PTB (Mainflingen, 77,5 kHz): hora, fecha, avisos. Primera hora tras 2–3 minutos.
+fr Signal horaire de la PTB (Mainflingen, 77,5 kHz) : heure, date, annonces. Première heure après 2–3 minutes.
+pt Sinal horário da PTB (Mainflingen, 77,5 kHz): hora, data, avisos. Primeira hora após 2–3 minutos.
+zh PTB 授时信号（Mainflingen，77.5 kHz）：时间、日期、预告。2–3 分钟后显示首个时间。
 #1424
-en The app regulates slowly so that it neither follows the modulation of an AM station nor turns up in the pauses between overs.
-es La app regula despacio para no seguir la modulación de una emisora AM ni subir en las pausas entre transmisiones.
-fr L’appli régule lentement pour ne suivre ni la modulation d’un émetteur AM ni remonter pendant les pauses entre les passages.
-pt O app regula devagar para não seguir a modulação de uma emissora AM nem subir nas pausas entre transmissões.
-zh 应用缓慢调节，既不跟随 AM 电台的调制，也不会在通话间歇中调高。
+en Long wave: V4 or V3 with direct sampling and a long wire antenna. The transmitter is strong, often less will do.
+es Onda larga: V4 o V3 con muestreo directo y una antena de hilo larga. El emisor es fuerte, a menudo basta con menos.
+fr Grandes ondes : V4 ou V3 en échantillonnage direct et une longue antenne filaire. L’émetteur est puissant, souvent moins suffit.
+pt Onda longa: V4 ou V3 com amostragem direta e uma antena de fio longa. O transmissor é forte, muitas vezes basta menos.
+zh 长波：需要 V4 或开启直接采样的 V3，以及长导线天线。发射台很强，通常要求更低也行。
 #1425
-en The stick regulates itself now (tuner AGC).
-es Ahora regula el propio stick (CAG del sintonizador).
-fr La clé régule elle-même en ce moment (CAG du tuner).
-pt Agora regula o próprio stick (CAG do sintonizador).
-zh 现在由接收器自行调节（调谐器 AGC）。
+en Digital voice: DMR repeaters (mostly 438–439 MHz) and dPMR446 (446.1–446.2 MHz). Encrypted calls stay muted.
+es Voz digital: repetidores DMR (sobre todo 438–439 MHz) y dPMR446 (446,1–446,2 MHz). Lo cifrado queda en silencio.
+fr Voix numérique : relais DMR (surtout 438–439 MHz) et dPMR446 (446,1–446,2 MHz). Le chiffré reste muet.
+pt Voz digital: repetidoras DMR (geralmente 438–439 MHz) e dPMR446 (446,1–446,2 MHz). O criptografado fica mudo.
+zh 数字语音：DMR 中继（多为 438–439 MHz）和 dPMR446（446.1–446.2 MHz）。加密通话保持静音。
 #1426
-en Per function
-es Según la función
-fr Selon la fonction
-pt Por função
-zh 按功能
+en Auto: {0} kHz, best for {1}. Narrower against strong neighbours, wider for an offset station.
+es Auto: {0} kHz, ideal para {1}. Más estrecho contra vecinos fuertes, más ancho si hay desvío.
+fr Auto : {0} kHz, idéal pour {1}. Plus étroit contre un voisin fort, plus large en cas de décalage.
+pt Auto: {0} kHz, ideal para {1}. Mais estreito contra vizinhos fortes, mais largo se houver desvio.
+zh 自动：{0} kHz，最适合 {1}。邻台强时调窄，电台偏离时调宽。
 #1427
-en The right one per function: the stick for FM broadcast, DAB+, DMR/dPMR/M17, TETRA, Tetrapol, P25, radiosondes and weather satellites, the app for AM, short wave, voice traffic with pauses (NFM), data packets and ADS-B.
-es Lo adecuado para cada función: el stick en FM, DAB+, DMR/dPMR/M17, TETRA, Tetrapol, P25, radiosondas y satélites meteorológicos, la app en AM, onda corta, radio de voz con pausas (NFM), paquetes de datos y ADS-B.
-fr Le bon choix pour chaque fonction : la clé pour la FM, le DAB+, DMR/dPMR/M17, TETRA, Tetrapol, P25, les radiosondes et les satellites météo, l’appli pour l’AM, les ondes courtes, la phonie avec des pauses (NFM), les paquets de données et l’ADS-B.
-pt O adequado a cada função: o stick em FM, DAB+, DMR/dPMR/M17, TETRA, Tetrapol, P25, radiossondas e satélites meteorológicos, o app em AM, ondas curtas, rádio de voz com pausas (NFM), pacotes de dados e ADS-B.
-zh 按功能选择合适的方式：调频广播、DAB+、DMR/dPMR/M17、TETRA、Tetrapol、P25、探空仪和气象卫星由接收器调节，AM、短波、有间歇的语音通信（NFM）、数据包和 ADS-B 由应用调节。
+en {0}: callsign, repeater, text, position. No voice, audio muted.
+es {0}: indicativo, repetidor, texto, posición. Sin voz, audio en silencio.
+fr {0} : indicatif, relais, texte, position. Pas de voix, son coupé.
+pt {0}: indicativo, repetidora, texto, posição. Sem voz, áudio mudo.
+zh {0}：呼号、中继、文本、位置。不解码语音，静音。
 #1428
-en The tuner regulates its input stages itself, fast, as up to version 1.15.
-es El sintonizador regula sus etapas de entrada por sí mismo, rápido, como hasta la versión 1.15.
-fr Le tuner régule lui-même ses étages d’entrée, vite, comme jusqu’à la version 1.15.
-pt O sintonizador regula sozinho seus estágios de entrada, rápido, como até a versão 1.15.
-zh 调谐器自行快速调节其输入级，与 1.15 版之前相同。
+en Searches for {0} channels, stops on calls, continues 2 s after the end.
+es Busca canales {0}, se detiene en llamadas y sigue 2 s después.
+fr Cherche des canaux {0}, s’arrête sur les appels, reprend 2 s après.
+pt Procura canais {0}, para nas chamadas e continua 2 s depois.
+zh 搜索 {0} 信道，遇到通话停下，结束 2 秒后继续。
 #1429
-en This tuner has no regulation of its own: the app regulates.
-es Este sintonizador no tiene regulación propia: regula la app.
-fr Ce tuner n’a pas de régulation propre : l’appli régule.
-pt Este sintonizador não tem regulação própria: quem regula é o app.
-zh 此调谐器没有自身的调节功能：由应用调节。
+en Motorola trunking: rest channel, site, neighbours and busy channels. The app does not follow the rest channel.
+es Trunking Motorola: canal de reposo, sitio, vecinos y canales ocupados. La app no sigue el canal de reposo.
+fr Ressources partagées Motorola : canal de repos, site, voisins et canaux occupés. L’app ne suit pas le canal de repos.
+pt Trunking Motorola: canal de repouso, site, vizinhos e canais ocupados. O app não segue o canal de repouso.
+zh 摩托罗拉集群：空闲信道、站点、邻站和占用信道。应用不会跟随空闲信道。
+#1430
+en Guide values: cut longer, then trim. The telescopic antenna is a dipole: extend each element to “Each element”.
+es Valores orientativos: corta más largo y luego recorta. La antena telescópica es un dipolo: extiende cada elemento a «Cada elemento».
+fr Valeurs indicatives : couper plus long, puis raccourcir. L’antenne télescopique est un dipôle : déployer chaque élément à « Chaque élément ».
+pt Valores de referência: corte mais longo e depois apare. A antena telescópica é um dipolo: estique cada elemento até “Cada elemento”.
+zh 参考值：先留长再修短。伸缩天线是偶极子：每节拉到“每个振子”的长度。
+#1431
+en Learns the stick’s own spurs: antenna off, 50 Ω terminator on, start (approx. 5 min). The app then filters these lines – never on a carrier or under a stronger signal – and places the stick centre so the tuner filter keeps them out.
+es Aprende las espurias del stick: quita la antena, pon una carga de 50 Ω e inicia (aprox. 5 min). Después la app filtra esas líneas – nunca sobre una portadora ni bajo una señal más fuerte – y sitúa el centro del stick para que el filtro del sintonizador las deje fuera.
+fr Apprend les parasites de la clé : antenne retirée, charge 50 Ω en place, démarrer (env. 5 min). L’app filtre ensuite ces raies – jamais sur une porteuse ni sous un signal plus fort – et place le centre de la clé pour que le filtre du tuner les écarte.
+pt Aprende os espúrios do stick: tire a antena, coloque a carga de 50 Ω e inicie (aprox. 5 min). Depois o app filtra essas linhas – nunca sobre uma portadora nem sob um sinal mais forte – e posiciona o centro do stick para o filtro do sintonizador mantê-las fora.
+zh 学习接收棒自身的干扰线：拆下天线，接上 50 Ω 终端，开始（约 5 分钟）。之后应用过滤这些干扰线——绝不作用于载波或更强信号——并设置中心频率，让调谐器滤波器挡住它们。
+#1432
+en Many wide signals: was an antenna still connected? Repeat with the terminator.
+es Muchas señales anchas: ¿seguía conectada una antena? Repite con la carga.
+fr Beaucoup de signaux larges : une antenne était-elle encore branchée ? Recommence avec la charge.
+pt Muitos sinais largos: ainda havia uma antena ligada? Repita com a carga.
+zh 宽信号很多：是否还接着天线？请接终端电阻重做。
+#1433
+en Filters fixed lines and picks the stick centre accordingly. Off: the measurement stays saved.
+es Filtra las líneas fijas y elige el centro del stick según ellas. Desactivado: la medición se conserva.
+fr Filtre les raies fixes et choisit le centre de la clé en conséquence. Désactivé : la mesure reste enregistrée.
+pt Filtra as linhas fixas e escolhe o centro do stick conforme elas. Desligado: a medição fica salva.
+zh 过滤固定干扰线并据此选择接收棒中心频率。关闭：测量结果保留。
+#1434
+en Antenna off, 50 Ω terminator on? With an antenna the app takes stations for spurs. Current reception stops.
+es ¿Antena quitada y carga de 50 Ω puesta? Con antena la app toma emisoras por espurias. La recepción actual se detiene.
+fr Antenne retirée, charge 50 Ω en place ? Avec une antenne, l’app prend des stations pour des parasites. La réception en cours s’arrête.
+pt Antena tirada e carga de 50 Ω colocada? Com antena o app confunde emissoras com espúrios. A recepção atual para.
+zh 已拆下天线并接上 50 Ω 终端？接着天线时应用会把电台当成干扰线。当前接收将停止。
+#1435
+en Weather charts by radiofax (short wave, 120 lines/min), e.g. DWD. Starts on the start tone or with “Start now”.
+es Mapas del tiempo por radiofax (onda corta, 120 líneas/min), p. ej. DWD. Empieza con el tono de inicio o «Empezar ahora».
+fr Cartes météo par radiofax (ondes courtes, 120 lignes/min), p. ex. DWD. Démarre au signal de début ou avec « Démarrer maintenant ».
+pt Cartas do tempo por radiofax (ondas curtas, 120 linhas/min), ex.: DWD. Começa com o tom inicial ou “Iniciar agora”.
+zh 无线电传真天气图（短波，每分钟 120 行），如 DWD。收到起始音或点“立即开始”时开始。
+#1436
+en Margin and slant apply to this image; the slant also to the next ones.
+es El margen y la inclinación valen para esta imagen; la inclinación también para las siguientes.
+fr La marge et l’inclinaison valent pour cette image ; l’inclinaison aussi pour les suivantes.
+pt Margem e inclinação valem para esta imagem; a inclinação também para as próximas.
+zh 边距和倾斜适用于此图像；倾斜也用于后续图像。
+#1437
+en Amateur digital mode: callsign, locator, report in 15 s (FT8) or 7.5 s slots (FT4). Phone clock within ±1 s.
+es Modo digital de radioaficionados: indicativo, locator, reporte en ranuras de 15 s (FT8) o 7,5 s (FT4). Reloj del móvil con ±1 s.
+fr Mode numérique radioamateur : indicatif, locator, report en créneaux de 15 s (FT8) ou 7,5 s (FT4). Horloge du téléphone à ±1 s.
+pt Modo digital de radioamador: indicativo, locator, relatório em janelas de 15 s (FT8) ou 7,5 s (FT4). Relógio do celular com ±1 s.
+zh 业余无线电数字模式：呼号、网格、信号报告，时隙 15 秒（FT8）或 7.5 秒（FT4）。手机时钟误差需在 ±1 秒内。
+#1438
+en Shows modulation, pulses, level and offset of every signal. Unknown ones are saved as raw data.
+es Muestra modulación, pulsos, nivel y desvío de cada señal. Lo desconocido se guarda como datos en bruto.
+fr Affiche modulation, impulsions, niveau et décalage de chaque signal. L’inconnu est enregistré en données brutes.
+pt Mostra modulação, pulsos, nível e desvio de cada sinal. O desconhecido é salvo como dados brutos.
+zh 显示每个信号的调制、脉冲、电平和频偏。未知信号保存为原始数据。
+#1439
+en {0} radio signals, {1} from known devices. Unknown ones are in the signal analysis.
+es {0} señales, {1} de dispositivos conocidos. Las desconocidas están en el análisis de señal.
+fr {0} signaux, {1} d’appareils connus. Les inconnus sont dans l’analyse du signal.
+pt {0} sinais, {1} de dispositivos conhecidos. Os desconhecidos estão na análise de sinal.
+zh {0} 个信号，其中 {1} 个来自已知设备。未知信号见信号分析。
+#1440
+en Street maps for offline use (Mapsforge, © OpenStreetMap). Download once. Used: {0}.
+es Mapas de calles sin conexión (Mapsforge, © OpenStreetMap). Descargar una vez. Ocupado: {0}.
+fr Cartes routières hors ligne (Mapsforge, © OpenStreetMap). Télécharger une fois. Occupé : {0}.
+pt Mapas de ruas offline (Mapsforge, © OpenStreetMap). Baixar uma vez. Ocupado: {0}.
+zh 离线街道地图（Mapsforge，© OpenStreetMap）。下载一次即可。已用：{0}。
+#1441
+en Plug the stick in with a USB OTG adapter and confirm Android’s prompt with “OK”.
+es Conecta el stick con un adaptador USB OTG y confirma la pregunta de Android con «Aceptar».
+fr Branche la clé avec un adaptateur USB OTG et confirme la demande d’Android avec « OK ».
+pt Conecte o stick com um adaptador USB OTG e confirme a pergunta do Android com “OK”.
+zh 用 USB OTG 转接头插上接收棒，并在 Android 提示时点“确定”。
+#1442
+en Some phones switch OTG off (e.g. Ulefone, Oppo, Realme): Settings → More connections → OTG.
+es Algunos móviles desactivan OTG (p. ej. Ulefone, Oppo, Realme): Ajustes → Más conexiones → OTG.
+fr Certains téléphones coupent l’OTG (p. ex. Ulefone, Oppo, Realme) : Paramètres → Autres connexions → OTG.
+pt Alguns celulares desligam o OTG (ex.: Ulefone, Oppo, Realme): Configurações → Mais conexões → OTG.
+zh 部分手机会关闭 OTG（如 Ulefone、Oppo、Realme）：设置 → 更多连接 → OTG。
+#1443
+en RTL2832U sticks, e.g. RTL-SDR Blog V3/V4, Nooelec. Short wave below 24 MHz: V4 or V3 with direct sampling.
+es Sticks RTL2832U, p. ej. RTL-SDR Blog V3/V4, Nooelec. Onda corta bajo 24 MHz: V4 o V3 con muestreo directo.
+fr Clés RTL2832U, p. ex. RTL-SDR Blog V3/V4, Nooelec. Ondes courtes sous 24 MHz : V4 ou V3 en échantillonnage direct.
+pt Sticks RTL2832U, ex.: RTL-SDR Blog V3/V4, Nooelec. Ondas curtas abaixo de 24 MHz: V4 ou V3 com amostragem direta.
+zh 支持 RTL2832U 接收棒，如 RTL-SDR Blog V3/V4、Nooelec。24 MHz 以下短波：V4 或开启直接采样的 V3。
+#1444
+en The telescopic antenna works when set to the frequency. Length per element (exact: Extras → Antennas):
+es La antena telescópica sirve si la ajustas a la frecuencia. Longitud por elemento (exacta: Extras → Antenas):
+fr L’antenne télescopique convient si tu la règles sur la fréquence. Longueur par élément (précise : Extras → Antennes) :
+pt A antena telescópica serve se ajustada à frequência. Comprimento por elemento (exato: Extras → Antenas):
+zh 伸缩天线调到对应频率即可使用。每节长度（精确值：工具 → 天线）：
+#1445
+en Reception is much better at a window or outdoors. A USB extension cable keeps the phone’s interference away.
+es La recepción es mucho mejor junto a una ventana o al aire libre. Un alargador USB aleja las interferencias del móvil.
+fr La réception est bien meilleure près d’une fenêtre ou dehors. Une rallonge USB éloigne les parasites du téléphone.
+pt A recepção é bem melhor na janela ou ao ar livre. Um cabo extensor USB afasta as interferências do celular.
+zh 在窗边或室外接收效果好得多。USB 延长线可远离手机干扰。
+#1446
+en Everything works offline. With internet also: map tiles, satellite orbits and – only if switched on – aircraft details. List: Settings → About.
+es Todo funciona sin conexión. Con internet además: teselas de mapa, órbitas de satélites y – solo si lo activas – detalles de aviones. Lista: Ajustes → Acerca de.
+fr Tout fonctionne hors ligne. Avec internet en plus : tuiles de carte, orbites des satellites et – seulement si activé – détails des avions. Liste : Paramètres → À propos.
+pt Tudo funciona offline. Com internet também: blocos de mapa, órbitas de satélites e – só se ativado – detalhes de aviões. Lista: Configurações → Sobre.
+zh 全部功能可离线使用。联网后另有：地图瓦片、卫星轨道数据，以及（仅在开启时）飞机详情。列表：设置 → 关于。
+#1447
+en Messages stay on the device. Listening to or passing on transmissions not meant for you is illegal in many countries; that is your responsibility. More: Settings → About.
+es Los mensajes quedan en el dispositivo. Escuchar o difundir transmisiones no destinadas a ti está prohibido en muchos países; es tu responsabilidad. Más: Ajustes → Acerca de.
+fr Les messages restent sur l’appareil. Écouter ou transmettre des émissions qui ne te sont pas destinées est interdit dans beaucoup de pays ; c’est ta responsabilité. Plus : Paramètres → À propos.
+pt As mensagens ficam no aparelho. Ouvir ou repassar transmissões não destinadas a você é proibido em muitos países; a responsabilidade é sua. Mais: Configurações → Sobre.
+zh 消息只保存在本机。在许多国家，收听或转发不是发给你的通信是违法的，责任由你自负。详情：设置 → 关于。
+#1448
+en P25 network display (Phase 1): network access code, carrier type, network data. No calls or users.
+es Red P25 (Fase 1): código de acceso, tipo de portadora, datos de red. Sin llamadas ni usuarios.
+fr Réseau P25 (Phase 1) : code d’accès, type de porteuse, données du réseau. Sans appels ni abonnés.
+pt Rede P25 (Fase 1): código de acesso, tipo de portadora, dados da rede. Sem chamadas nem usuários.
+zh P25 网络显示（第一阶段）：网络接入码、载波类型、网络数据。不含通话和用户。
+#1449
+en Reads only the control channel broadcasts. No grants, IDs, keys or voice; the list lasts until the app closes.
+es Lee solo las difusiones del canal de control. Sin asignaciones, identificadores, claves ni voz; la lista dura hasta cerrar la app.
+fr Lit seulement les diffusions du canal de contrôle. Ni attributions, identifiants, clés ni voix ; la liste dure jusqu’à la fermeture.
+pt Lê só as difusões do canal de controle. Sem atribuições, IDs, chaves ou voz; a lista vale até fechar o app.
+zh 只读取控制信道的广播。不解码分配、标识、密钥或语音；列表保留到关闭应用。
+#1450
+en Type other channels (e.g. fire brigade paging) at the top.
+es Escribe otros canales (p. ej. avisos de bomberos) arriba.
+fr Saisis d’autres canaux (p. ex. alerte des pompiers) en haut.
+pt Digite outros canais (ex.: alerta de bombeiros) no topo.
+zh 其他信道（如消防寻呼）请在上方输入。
+#1451
+en Note: listening to, reading or passing on messages not meant for you is illegal in many countries, a criminal offence in Germany (§ 5, § 27 TDDDG). Messages stay on this device only. More: Settings → About.
+es Aviso: escuchar, leer o difundir mensajes ajenos está prohibido en muchos países y es delito en Alemania (§ 5, § 27 TDDDG). Los mensajes solo quedan en este dispositivo. Más: Ajustes → Acerca de.
+fr Remarque : écouter, lire ou transmettre des messages qui ne te sont pas destinés est interdit dans beaucoup de pays, punissable en Allemagne (§ 5, § 27 TDDDG). Les messages restent sur cet appareil. Plus : Paramètres → À propos.
+pt Aviso: ouvir, ler ou repassar mensagens alheias é proibido em muitos países e crime na Alemanha (§ 5, § 27 TDDDG). As mensagens ficam só neste aparelho. Mais: Configurações → Sobre.
+zh 提示：在许多国家收听、阅读或转发不是发给你的消息是违法的，在德国属于犯罪（TDDDG 第 5、27 条）。消息只保存在本机。详情：设置 → 关于。
+#1452
+en Auto narrows with a strong neighbour or weak signal and blends softly to mono.
+es Auto se estrecha con un vecino fuerte o señal débil y pasa suavemente a mono.
+fr Auto se rétrécit avec un voisin fort ou un signal faible et passe en douceur en mono.
+pt Auto fica mais estreito com vizinho forte ou sinal fraco e passa suavemente para mono.
+zh 自动：邻台强或信号弱时变窄，并平滑过渡到单声道。
+#1453
+en Your stick is off by approx. {0} ppm ({1} stations). Apply the correction?
+es Tu stick se desvía aprox. {0} ppm ({1} emisoras). ¿Aplicar la corrección?
+fr Ta clé est décalée d’env. {0} ppm ({1} stations). Appliquer la correction ?
+pt Seu stick está desviado aprox. {0} ppm ({1} emissoras). Aplicar a correção?
+zh 你的接收棒偏差约 {0} ppm（{1} 个电台）。应用校正？
+#1454
+en The app plays raw signals (.cu8) like a stick; also for rtl_433, SDR++, SDR#. Analogue approx. 230 MB/min, sensors approx. 30 MB/min.
+es La app reproduce señales en bruto (.cu8) como un stick; también para rtl_433, SDR++, SDR#. Analógico aprox. 230 MB/min, sensores aprox. 30 MB/min.
+fr L’app lit les signaux bruts (.cu8) comme une clé ; aussi pour rtl_433, SDR++, SDR#. Analogique env. 230 Mo/min, capteurs env. 30 Mo/min.
+pt O app reproduz sinais brutos (.cu8) como um stick; também para rtl_433, SDR++, SDR#. Analógico aprox. 230 MB/min, sensores aprox. 30 MB/min.
+zh 应用可像接收棒一样回放原始信号（.cu8），也可用 rtl_433、SDR++、SDR# 打开。模拟约 230 MB/分钟，传感器约 30 MB/分钟。
+#1455
+en Radioteletype (short wave): Deutscher Wetterdienst weather and amateur radio, 45.45–75 baud, ITA2.
+es Radioteletipo (onda corta): tiempo del Deutscher Wetterdienst y radioaficionados, 45,45–75 baudios, ITA2.
+fr Radiotélétype (ondes courtes) : météo du Deutscher Wetterdienst et radioamateurs, 45,45–75 bauds, ITA2.
+pt Radioteletipo (ondas curtas): tempo do Deutscher Wetterdienst e radioamadores, 45,45–75 baud, ITA2.
+zh 无线电传打字（短波）：德国气象局天气报和业余无线电，45.45–75 波特，ITA2。
+#1456
+en “Unshift on space”: a space switches to letters. Off if letters appear instead of figures after it.
+es «Unshift on space»: un espacio pasa a letras. Desactívalo si luego salen letras en vez de cifras.
+fr « Unshift on space » : une espace repasse en lettres. À couper si des lettres apparaissent au lieu de chiffres.
+pt “Unshift on space”: um espaço volta para letras. Desligue se depois aparecerem letras em vez de números.
+zh “空格回字母”：空格切回字母。若之后出现字母而非数字，请关闭。
+#1457
+en Normal: mark is the higher tone. Character set ITA2 (CCITT). Text stays until the app closes.
+es Normal: mark es el tono más alto. Juego ITA2 (CCITT). El texto dura hasta cerrar la app.
+fr Normal : le mark est la tonalité haute. Jeu ITA2 (CCITT). Le texte reste jusqu’à la fermeture.
+pt Normal: mark é o tom mais alto. Conjunto ITA2 (CCITT). O texto fica até fechar o app.
+zh 正常：Mark 为较高音调。字符集 ITA2（CCITT）。文本保留到关闭应用。
+#1458
+en When which satellite is above you. 137 MHz, best with a V dipole or QFH outdoors.
+es Cuándo pasa cada satélite. 137 MHz, mejor con dipolo en V o QFH al aire libre.
+fr Quand chaque satellite passe au-dessus de toi. 137 MHz, idéalement dipôle en V ou QFH dehors.
+pt Quando cada satélite passa sobre você. 137 MHz, de preferência dipolo em V ou QFH ao ar livre.
+zh 哪颗卫星何时经过你上空。137 MHz，最好在室外使用 V 形偶极子或 QFH 天线。
+#1459
+en Pick a satellite and receive at once (stop by hand). For a pass, the button starts and stops by itself.
+es Elige un satélite y recibe ya (parada manual). En un pase, el botón empieza y para solo.
+fr Choisis un satellite et reçois tout de suite (arrêt manuel). Pour un passage, le bouton démarre et s’arrête seul.
+pt Escolha um satélite e receba já (parada manual). Numa passagem, o botão inicia e para sozinho.
+zh 选择卫星立即接收（手动停止）。过境时，按钮会自动开始和停止。
+#1460
+en The forecast needs your approximate location. “Locate”: last known location (offline). “Enter”: by hand.
+es La previsión necesita tu ubicación aproximada. «Determinar»: última ubicación conocida (sin conexión). «Introducir»: a mano.
+fr La prévision a besoin de ta position approximative. « Déterminer » : dernière position connue (hors ligne). « Saisir » : à la main.
+pt A previsão precisa da sua localização aproximada. “Determinar”: última localização conhecida (offline). “Digitar”: à mão.
+zh 预测需要你的大致位置。“定位”：最后已知位置（离线）。“输入”：手动输入。
+#1461
+en No images yet. NOAA (APT) has been off since 2025, APT only from old WAV recordings. New images: Meteor (LRPT) on a pass.
+es Aún no hay imágenes. NOAA (APT) está apagado desde 2025, APT solo de grabaciones WAV antiguas. Nuevas imágenes: Meteor (LRPT) en un pase.
+fr Pas encore d’images. NOAA (APT) est arrêté depuis 2025, APT seulement depuis d’anciens WAV. Nouvelles images : Meteor (LRPT) lors d’un passage.
+pt Ainda sem imagens. NOAA (APT) está desligado desde 2025, APT só de gravações WAV antigas. Novas imagens: Meteor (LRPT) numa passagem.
+zh 尚无图像。NOAA（APT）自 2025 年起已关闭，APT 只能来自旧的 WAV 录音。新图像：Meteor（LRPT）过境时。
+#1462
+en Auto: the threshold follows the noise. In NFM/AM the scanner checks each hit with the squelch and learns interfering carriers.
+es Auto: el umbral sigue al ruido. En NFM/AM el escáner comprueba cada hallazgo con el silenciador y aprende portadoras parásitas.
+fr Auto : le seuil suit le bruit. En NFM/AM le scanner vérifie chaque trouvaille au squelch et apprend les porteuses parasites.
+pt Auto: o limiar segue o ruído. Em NFM/AM o scanner verifica cada achado com o squelch e aprende portadoras parasitas.
+zh 自动：门限跟随噪声。NFM/AM 下扫描器用静噪检查每个结果，并学习干扰载波。
+#1463
+en 1 channel skipped for now, checked again in a few minutes
+es 1 canal omitido por ahora, se revisa de nuevo en unos minutos
+fr 1 canal ignoré pour l’instant, revérifié dans quelques minutes
+pt 1 canal ignorado por enquanto, verificado de novo em alguns minutos
+zh 暂时跳过 1 个信道，几分钟后重新检查
+#1464
+en {0} channels skipped for now, checked again in a few minutes
+es {0} canales omitidos por ahora, se revisan de nuevo en unos minutos
+fr {0} canaux ignorés pour l’instant, revérifiés dans quelques minutes
+pt {0} canais ignorados por enquanto, verificados de novo em alguns minutos
+zh 暂时跳过 {0} 个信道，几分钟后重新检查
+#1465
+en Sets the tuner’s IF filter as narrow as the function needs and keeps strong neighbours away from the converter. The receive channel stays clear. Off: full bandwidth.
+es Ajusta el filtro FI del sintonizador tan estrecho como la función necesita y aleja vecinos fuertes del convertidor. El canal recibido queda libre. Desactivado: ancho completo.
+fr Règle le filtre FI du tuner aussi étroit que la fonction l’exige et écarte les voisins forts du convertisseur. Le canal reçu reste libre. Désactivé : largeur complète.
+pt Ajusta o filtro FI do sintonizador tão estreito quanto a função precisa e afasta vizinhos fortes do conversor. O canal recebido fica livre. Desligado: largura total.
+zh 把调谐器中频滤波器调到功能所需的宽度，使强邻台远离模数转换器。接收信道不受影响。关闭：全带宽。
+#1466
+en Finds fixed lines without a station (crystal harmonics, lines moving with tuning), marks them and lets the scanner skip them. Never removed in the channel you hear (except DAB+, AIS, ACARS outside the wanted signal).
+es Encuentra líneas fijas sin emisora (armónicos del cristal, líneas que se mueven con la sintonía), las marca y el escáner las salta. Nunca se quitan en el canal escuchado (salvo DAB+, AIS, ACARS fuera de la señal útil).
+fr Trouve les raies fixes sans station (harmoniques du quartz, raies qui suivent l’accord), les marque et le scanner les saute. Jamais retirées dans le canal écouté (sauf DAB+, AIS, ACARS hors du signal utile).
+pt Encontra linhas fixas sem emissora (harmônicos do cristal, linhas que acompanham a sintonia), marca-as e o scanner as pula. Nunca removidas no canal ouvido (exceto DAB+, AIS, ACARS fora do sinal útil).
+zh 查找没有电台的固定干扰线（晶振谐波、随调谐移动的线），加以标记并让扫描器跳过。正在收听的信道中绝不移除（DAB+、AIS、ACARS 有用信号之外除外）。
+#1467
+en Lines marked by hand are removed everywhere, even in the channel you hear – just not on the carrier in AM/FM. Right next to a strong carrier the filter sometimes cannot hold them.
+es Las líneas marcadas a mano se quitan en todas partes, también en el canal escuchado – salvo sobre la portadora en AM/FM. Junto a una portadora fuerte el filtro a veces no puede.
+fr Les raies marquées à la main sont retirées partout, même dans le canal écouté – sauf sur la porteuse en AM/FM. Tout près d’une porteuse forte, le filtre n’y arrive pas toujours.
+pt Linhas marcadas à mão são removidas em todo lugar, também no canal ouvido – só não sobre a portadora em AM/FM. Muito perto de uma portadora forte o filtro às vezes não consegue.
+zh 手动标记的干扰线在所有地方移除，包括正在收听的信道——AM/FM 中的载波除外。紧挨强载波时滤波器有时无法消除。
+#1468
+en Tile source for maps (internet only). Empty: tile.openstreetmap.org. Own: https://…/{z}/{x}/{y}. Applies from the next map opened.
+es Fuente de teselas (solo con internet). Vacío: tile.openstreetmap.org. Propia: https://…/{z}/{x}/{y}. Vale desde el próximo mapa abierto.
+fr Source des tuiles (internet seulement). Vide : tile.openstreetmap.org. Propre : https://…/{z}/{x}/{y}. Vaut dès la prochaine carte ouverte.
+pt Fonte de blocos (só com internet). Vazio: tile.openstreetmap.org. Própria: https://…/{z}/{x}/{y}. Vale a partir do próximo mapa aberto.
+zh 地图瓦片来源（仅联网时）。留空：tile.openstreetmap.org。自定义：https://…/{z}/{x}/{y}。下次打开地图时生效。
+#1469
+en Crash or stuck stick? The report holds the log, crashes, device, system, stick and USB devices – no location, no messages. You choose who gets it.
+es ¿Cierre o stick bloqueado? El informe incluye registro, cierres, dispositivo, sistema, stick y dispositivos USB – sin ubicación ni mensajes. Tú eliges a quién se envía.
+fr Plantage ou clé bloquée ? Le rapport contient journal, plantages, appareil, système, clé et appareils USB – sans position ni messages. Tu choisis à qui l’envoyer.
+pt Travamento ou stick parado? O relatório traz log, falhas, aparelho, sistema, stick e dispositivos USB – sem localização nem mensagens. Você escolhe para quem enviar.
+zh 崩溃或接收棒卡住？报告包含日志、崩溃记录、设备、系统、接收棒和 USB 设备——不含位置和消息。由你决定发给谁。
+#1470
+en Stick on another computer running rtl_tcp (rtl_tcp -a 0.0.0.0), on the same network. Sensors, Meteor, ACARS work over weak Wi-Fi; Analogue, DAB+, ADS-B need up to 40 Mbit/s. No password: own network only.
+es Stick en otro ordenador con rtl_tcp (rtl_tcp -a 0.0.0.0), en la misma red. Sensores, Meteor y ACARS van con Wi-Fi débil; Analógico, DAB+ y ADS-B necesitan hasta 40 Mbit/s. Sin contraseña: solo en tu red.
+fr Clé sur un autre ordinateur avec rtl_tcp (rtl_tcp -a 0.0.0.0), sur le même réseau. Capteurs, Meteor, ACARS passent en Wi-Fi faible ; Analogique, DAB+, ADS-B demandent jusqu’à 40 Mbit/s. Sans mot de passe : réseau privé seulement.
+pt Stick em outro computador com rtl_tcp (rtl_tcp -a 0.0.0.0), na mesma rede. Sensores, Meteor e ACARS funcionam com Wi-Fi fraco; Analógico, DAB+ e ADS-B precisam de até 40 Mbit/s. Sem senha: só na sua rede.
+zh 接收棒插在运行 rtl_tcp 的另一台电脑上（rtl_tcp -a 0.0.0.0），须在同一网络。传感器、Meteor、ACARS 在弱 Wi-Fi 下可用；模拟、DAB+、ADS-B 需要最高 40 Mbit/s。无密码：只在自己的网络中使用。
+#1471
+en Now {0} MHz wide. Outside the dashed lines the band is attenuated.
+es Ahora {0} MHz de ancho. Fuera de las líneas discontinuas la banda se atenúa.
+fr Maintenant {0} MHz de large. Hors des lignes pointillées, la bande est atténuée.
+pt Agora {0} MHz de largura. Fora das linhas tracejadas a banda é atenuada.
+zh 当前带宽 {0} MHz。虚线以外的频段被衰减。
+#1472
+en Searches 400–406 MHz and stops at the first sonde. Launches mostly 30–45 min before 0 and 12 UTC.
+es Busca en 400–406 MHz y se detiene en la primera sonda. Lanzamientos sobre todo 30–45 min antes de las 0 y 12 UTC.
+fr Cherche 400–406 MHz et s’arrête à la première sonde. Lâchers surtout 30–45 min avant 0 h et 12 h UTC.
+pt Procura em 400–406 MHz e para na primeira sonda. Lançamentos geralmente 30–45 min antes de 0 e 12 UTC.
+zh 搜索 400–406 MHz，找到第一个探空仪即停。通常在 UTC 0 点和 12 点前 30–45 分钟施放。
+#1473
+en Waiting for a sonde … Frequency unknown? “Search” scans 400–406 MHz. Launches mostly 30–45 min before 0 and 12 UTC.
+es Esperando una sonda … ¿Frecuencia desconocida? «Buscar» recorre 400–406 MHz. Lanzamientos sobre todo 30–45 min antes de las 0 y 12 UTC.
+fr En attente d’une sonde … Fréquence inconnue ? « Chercher » parcourt 400–406 MHz. Lâchers surtout 30–45 min avant 0 h et 12 h UTC.
+pt Aguardando uma sonda … Frequência desconhecida? “Procurar” percorre 400–406 MHz. Lançamentos geralmente 30–45 min antes de 0 e 12 UTC.
+zh 等待探空仪 … 不知道频率？“搜索”会扫描 400–406 MHz。通常在 UTC 0 点和 12 点前 30–45 分钟施放。
+#1474
+en “Search” finds the sonde itself, or enter the frequency at the top. Antenna approx. 17 cm, vertical.
+es «Buscar» encuentra la sonda sola, o escribe la frecuencia arriba. Antena aprox. 17 cm, vertical.
+fr « Chercher » trouve la sonde tout seul, ou saisis la fréquence en haut. Antenne env. 17 cm, verticale.
+pt “Procurar” encontra a sonda sozinho, ou digite a frequência no topo. Antena aprox. 17 cm, vertical.
+zh “搜索”会自动找到探空仪，或在上方输入频率。天线约 17 cm，垂直放置。
+#1475
+en At {0} MHz: {1} kHz wide, {2} dB above noise. Removed from now on (“FILTER”, filled triangle). Stays saved; delete: Settings → Interference.
+es En {0} MHz: {1} kHz de ancho, {2} dB sobre el ruido. Se quita desde ahora («FILTRO», triángulo relleno). Queda guardada; borrar: Ajustes → Interferencias.
+fr À {0} MHz : {1} kHz de large, {2} dB au-dessus du bruit. Retirée dès maintenant (« FILTRE », triangle plein). Reste enregistrée ; supprimer : Paramètres → Parasites.
+pt Em {0} MHz: {1} kHz de largura, {2} dB acima do ruído. Removida a partir de agora (“FILTRO”, triângulo cheio). Fica salva; apagar: Configurações → Interferências.
+zh {0} MHz：宽 {1} kHz，高于噪声 {2} dB。从现在起移除（“滤波”，实心三角）。已保存；删除：设置 → 干扰。
+#1476
+en No narrow line clearly above the noise in the channel. Put the interference in the channel and try again.
+es Ninguna línea estrecha claramente sobre el ruido en el canal. Pon la interferencia en el canal y prueba otra vez.
+fr Aucune raie étroite nettement au-dessus du bruit dans le canal. Place le parasite dans le canal et réessaie.
+pt Nenhuma linha estreita claramente acima do ruído no canal. Coloque a interferência no canal e tente de novo.
+zh 信道内没有明显高于噪声的窄线。把干扰放进信道后再试。
+#1477
+en The signal at {0} MHz is {1} kHz wide: a station or wide interference – a filter would hit the wanted signal.
+es La señal en {0} MHz mide {1} kHz: emisora o interferencia ancha – un filtro dañaría la señal útil.
+fr Le signal à {0} MHz fait {1} kHz : une station ou un parasite large – un filtre toucherait le signal utile.
+pt O sinal em {0} MHz tem {1} kHz: emissora ou interferência larga – um filtro atingiria o sinal útil.
+zh {0} MHz 处信号宽 {1} kHz：是电台或宽带干扰——滤波会损伤有用信号。
+#1478
+en At {0} MHz the strongest line in the channel is the station’s carrier – never marked in AM/FM. If it is the interference itself, mark it in CW (tuned right on it) or USB (approx. 1 kHz below).
+es En {0} MHz la línea más fuerte del canal es la portadora de la emisora – nunca se marca en AM/FM. Si ella es la interferencia, márcala en CW (justo encima) o USB (aprox. 1 kHz por debajo).
+fr À {0} MHz, la raie la plus forte du canal est la porteuse de la station – jamais marquée en AM/FM. Si c’est elle le parasite, marque-la en CW (pile dessus) ou en USB (env. 1 kHz en dessous).
+pt Em {0} MHz a linha mais forte do canal é a portadora da emissora – nunca marcada em AM/FM. Se ela for a interferência, marque-a em CW (exatamente nela) ou USB (aprox. 1 kHz abaixo).
+zh {0} MHz 处信道内最强的线是电台载波——AM/FM 中绝不标记。若它本身就是干扰，请在 CW（正对它）或 USB（约低 1 kHz）中标记。
+#1479
+en Your own interference lines: none. Put the interference in the channel and tap “Interference”.
+es Interferencias propias: ninguna. Pon la interferencia en el canal y toca «Interferencia».
+fr Parasites personnels : aucun. Place le parasite dans le canal et touche « Parasite ».
+pt Interferências próprias: nenhuma. Coloque a interferência no canal e toque em “Interferência”.
+zh 自定义干扰：无。把干扰放进信道，然后点“干扰”。
+#1480
+en Lines found automatically stay in the receive channel. To hear a marked one again: ✕.
+es Las líneas automáticas quedan en el canal recibido. Para volver a oír una marcada: ✕.
+fr Les raies trouvées automatiquement restent dans le canal reçu. Pour réentendre une raie marquée : ✕.
+pt Linhas automáticas ficam no canal recebido. Para ouvir de novo uma marcada: ✕.
+zh 自动发现的干扰线在接收信道中保留。要重新听到已标记的线：✕。
+#1481
+en Slow-scan TV (Robot, Martin, Scottie, PD, Wraase), mode detected. ISS on special occasions on 145.800 MHz.
+es TV de barrido lento (Robot, Martin, Scottie, PD, Wraase), modo automático. La ISS en ocasiones en 145,800 MHz.
+fr Télévision à balayage lent (Robot, Martin, Scottie, PD, Wraase), mode détecté. ISS lors d’événements sur 145,800 MHz.
+pt TV de varredura lenta (Robot, Martin, Scottie, PD, Wraase), modo automático. ISS em ocasiões especiais em 145,800 MHz.
+zh 慢扫描电视（Robot、Martin、Scottie、PD、Wraase），自动识别模式。ISS 在特殊活动时使用 145.800 MHz。
+#1482
+en TETRA network display: identity, frequency and services of the base station. No calls or users.
+es Red TETRA: identidad, frecuencia y servicios de la estación base. Sin llamadas ni usuarios.
+fr Réseau TETRA : identité, fréquence et services de la station de base. Sans appels ni abonnés.
+pt Rede TETRA: identidade, frequência e serviços da estação base. Sem chamadas nem usuários.
+zh TETRA 网络显示：基站标识、频率和服务。不含通话和用户。
+#1483
+en Searches from here in 25 kHz steps to the band end and stops at the first cell.
+es Busca desde aquí en pasos de 25 kHz hasta el final de la banda y se detiene en la primera celda.
+fr Cherche à partir d’ici par pas de 25 kHz jusqu’à la fin de la bande et s’arrête à la première cellule.
+pt Procura a partir daqui em passos de 25 kHz até o fim da banda e para na primeira célula.
+zh 从此处以 25 kHz 步进搜索到频段末尾，找到第一个小区即停。
+#1484
+en Reads only the base station’s open identity data, no calls, users or short messages. Listening to or passing on messages not meant for you is illegal in many countries, a criminal offence in Germany (§ 5, § 27 TDDDG).
+es Lee solo los datos abiertos de la estación base, sin llamadas, usuarios ni mensajes cortos. Escuchar o difundir mensajes ajenos está prohibido en muchos países y es delito en Alemania (§ 5, § 27 TDDDG).
+fr Lit seulement les données ouvertes de la station de base, ni appels, ni abonnés, ni SMS. Écouter ou transmettre des messages qui ne te sont pas destinés est interdit dans beaucoup de pays, punissable en Allemagne (§ 5, § 27 TDDDG).
+pt Lê só os dados abertos da estação base, sem chamadas, usuários ou mensagens curtas. Ouvir ou repassar mensagens alheias é proibido em muitos países e crime na Alemanha (§ 5, § 27 TDDDG).
+zh 只读取基站公开的标识数据，不读取通话、用户或短消息。在许多国家收听或转发不是发给你的消息是违法的，在德国属于犯罪（TDDDG 第 5、27 条）。
+#1485
+en Tetrapol network display: country, network, area, cell, radio parameters. No calls or users.
+es Red Tetrapol: país, red, zona, celda, parámetros de radio. Sin llamadas ni usuarios.
+fr Réseau Tetrapol : pays, réseau, zone, cellule, paramètres radio. Sans appels ni abonnés.
+pt Rede Tetrapol: país, rede, área, célula, parâmetros de rádio. Sem chamadas nem usuários.
+zh Tetrapol 网络显示：国家、网络、区域、小区、无线参数。不含通话和用户。
+#1486
+en Reads only the system information on the broadcast channel. No groups, addresses or calls; the list lasts until the app closes.
+es Lee solo la información del sistema del canal de difusión. Sin grupos, direcciones ni llamadas; la lista dura hasta cerrar la app.
+fr Lit seulement l’information système du canal de diffusion. Ni groupes, ni adresses, ni appels ; la liste dure jusqu’à la fermeture.
+pt Lê só a informação do sistema do canal de difusão. Sem grupos, endereços ou chamadas; a lista vale até fechar o app.
+zh 只读取广播信道的系统信息。不解码组、地址或通话；列表保留到关闭应用。
+#1487
+en Opens only for stations with this {0} (e.g. PMR446 sub-channel, repeater). The tone is filtered out.
+es Solo abre con emisoras que usan este {0} (p. ej. subcanal PMR446, repetidor). El tono se filtra.
+fr S’ouvre seulement pour les stations avec ce {0} (p. ex. sous-canal PMR446, relais). Le ton est filtré.
+pt Só abre para estações com este {0} (ex.: subcanal PMR446, repetidora). O tom é filtrado.
+zh 仅在电台使用此 {0} 时打开（如 PMR446 子信道、中继）。该音调会被滤除。
+#1488
+en Aircraft data link, successor of ACARS. Antenna approx. 52 cm (137 MHz), up to approx. 200 km.
+es Datos de aviones, sucesor de ACARS. Antena aprox. 52 cm (137 MHz), hasta aprox. 200 km.
+fr Liaison de données des avions, successeur d’ACARS. Antenne env. 52 cm (137 MHz), jusqu’à env. 200 km.
+pt Dados de aviões, sucessor do ACARS. Antena aprox. 52 cm (137 MHz), até aprox. 200 km.
+zh 飞机数据链，ACARS 的后继。天线约 52 cm（137 MHz），距离可达约 200 km。

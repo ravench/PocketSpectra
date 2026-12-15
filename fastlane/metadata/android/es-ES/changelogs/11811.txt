@@ -1,0 +1,4 @@
+• La lista del mapa (ADS-B, APRS) se abre con más suavidad.
+• El favorito de banda ya no detiene un decodificador; SSTV/FT8: tocar acierta la señal.
+• Se conserva la posición introducida a mano.
+• ADS-B: aviones antiguos marcados también en radar y detalles; contadores solo actuales.

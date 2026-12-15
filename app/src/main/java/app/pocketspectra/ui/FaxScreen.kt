@@ -71,7 +71,7 @@ fun FaxScreen() {
             ScreenHeader(
                 icon = Icons.Default.Map,
                 title = tr("Wetterfax"),
-                description = tr("Wetterkarten per Funkfax auf Kurzwelle (120 Zeilen pro Minute), z. B. vom Deutschen Wetterdienst. Ein Bild beginnt mit dem Startton von selbst oder mit „Jetzt starten“."),
+                description = tr("Wetterkarten per Funkfax (Kurzwelle, 120 Zeilen/min), z. B. DWD. Start mit Startton oder „Jetzt starten“."),
                 running = active,
                 startLabel = tr("Empfangen"),
                 onStart = { Radio.startFax() },
@@ -86,7 +86,7 @@ fun FaxScreen() {
                     fontSize = Type.Hint,
                 )
                 if (!hfCapable()) {
-                    Text(tr("Unter 24 MHz empfängt nur ein RTL-SDR Blog V4 oder ein V3 mit Direct Sampling (Einstellungen)."), color = Warn, fontSize = Type.Hint)
+                    Text(tr("Unter 24 MHz nur mit V4 oder V3 mit Direct Sampling."), color = Warn, fontSize = Type.Hint)
                 }
                 FaxStations.ALL.forEach { st ->
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -163,7 +163,7 @@ fun FaxScreen() {
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            tr("Rand und Schräglage gelten für das Bild oben und werden mit ihm gespeichert. Die Schräglage bleibt für die nächsten Bilder."),
+                            tr("Rand und Schräglage gelten für dieses Bild; die Schräglage auch für die nächsten."),
                             color = TextDim,
                             fontSize = Type.Hint,
                             modifier = Modifier.weight(1f),

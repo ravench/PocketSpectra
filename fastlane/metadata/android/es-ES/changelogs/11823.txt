@@ -1,0 +1,3 @@
+• FM: perfil de ganancia propio, más bajo (mejor RDS, medido en el stick).
+• USB: si el stick se bloquea, la app lo reinicia como al desconectarlo y conectarlo.
+• Limpieza, documentación actualizada.

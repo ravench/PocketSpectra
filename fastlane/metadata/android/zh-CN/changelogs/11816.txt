@@ -1,0 +1,1 @@
+• 数字解码器也支持快速选择：为寻呼、DMR/dPMR/M17、探空仪、TETRA、Tetrapol、P25、SSTV、传真、RTTY 和 FT8 保存自己的频率，显示为频谱上方的标签。

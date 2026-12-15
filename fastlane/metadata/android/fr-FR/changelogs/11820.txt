@@ -1,0 +1,1 @@
+• Nouveau : enregistreur auto (Extras) : programmes en analogique et décodeurs avec fréquence et durée, en arrière-plan, manuellement, à une heure donnée ou au prochain passage de satellite ; à la fin un rapport avec tous les résultats (HTML, imprimable en PDF).

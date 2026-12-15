@@ -1,0 +1,2 @@
+• Eigene Schnellwahl: unter Extras anlegen, in Analog und Pro wählbar, auch als Favorit unten.
+• Pager F1: Beschriftung POCSAG 512/1200.

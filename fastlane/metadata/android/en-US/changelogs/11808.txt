@@ -1,0 +1,2 @@
+• Developer mode (settings): sample rate, tuner filter, gain, level, SNR, ppm and more at the top.
+• TETRA, Tetrapol and P25 search runs continuously until a carrier is found or Stop.

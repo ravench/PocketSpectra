@@ -131,6 +131,7 @@ add_library(pocketspectra SHARED
     cw.cpp
     noise_reduction.cpp
     rs41.cpp
+    pager_multi.cpp
     sonde_fsk.cpp
     dfm.cpp
     m10.cpp
@@ -140,6 +141,7 @@ add_library(pocketspectra SHARED
     tetra.cpp
     tetrapol.cpp
     p25.cpp
+    mpt1327.cpp
     dmr.cpp
     dpmr.cpp
     dstar.cpp
@@ -155,6 +157,7 @@ add_library(pocketspectra SHARED
     fifo_writer.cpp
     audio_out.cpp
     spectrum.cpp
+    search_spectrum.cpp
     spur_filter.cpp
     spur_cal.cpp
     jni.cpp)

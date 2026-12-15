@@ -22,6 +22,8 @@ object NativeSdr {
     const val MODE_CAL = 7
 
     const val SPECTRUM_BINS = 1024
+    /** bins of the searches' spectrum ([searchSpectrumRead]) */
+    const val SEARCH_BINS = 4096
     /** analog input: normal and reduced (one narrow channel, AnalogRx::kNarrowRate) */
     const val RATE_ANALOG = 1_920_000
     const val RATE_NARROW = 240_000
@@ -49,6 +51,8 @@ object NativeSdr {
     external fun isStreamError(): Boolean
     /** ms since the stick delivered data, -1 when not streaming. */
     external fun msSinceData(): Int
+    /** USB port reset of the stick behind [fd] (USBDEVFS_RESET); 0 = done, else -errno. Only with the engine closed. */
+    external fun usbReset(fd: Int): Int
     external fun overruns(): Long
     /** Input level since the last call: [clipped share, RMS dBFS, samples] (gain control). */
     external fun takeLevel(): DoubleArray
@@ -125,6 +129,10 @@ object NativeSdr {
     external fun setP25Decoder(on: Boolean)
     /** P25 site and decoder state, records separated by 0x1E, fields by 0x1F (see jni.cpp p25Poll). */
     external fun p25Poll(): ByteArray
+    /** MPT1327 control channel display on the complex channel samples (NFM 12.5 kHz). */
+    external fun setMpt1327Decoder(on: Boolean)
+    /** MPT1327 decoder state, fields separated by 0x1F (see jni.cpp mpt1327Poll). */
+    external fun mpt1327Poll(): ByteArray
     /** Sonde frames of all types, one per line: type|serial|frame|lat|lon|alt|vE|vN|vU|sats|battery|hasPos (sats, battery empty = not sent) */
     /** 9600 Bd packet radio decoder (G3RUH) on the NFM receiver (25 kHz filter). */
     external fun setPacketDecoder(on: Boolean)
@@ -191,6 +199,18 @@ object NativeSdr {
     external fun spectrumCenter(): Long
     /** Latest spectrum without consuming it; returns the frame number. */
     external fun peekSpectrum(out: FloatArray): Int
+    /**
+     * Starts one dwell of the searches' spectrum ([SEARCH_BINS] bins, every sample, from the first
+     * sample after the last retune); returns its id for [searchSpectrumRead]. A retune, a change
+     * of the tuner filter or of the sample rate drops it. While the engine receives nothing (no
+     * stick, stopped) a dwell never completes: callers must time out.
+     */
+    external fun searchSpectrumBegin(dwellMs: Int): Int
+    /**
+     * Mean and maximum power (dB, DC in the middle) of dwell [id]: 1 = copied, 0 = still running,
+     * -1 = dropped (retuned or rate changed meanwhile, a newer dwell asked for) or unknown.
+     */
+    external fun searchSpectrumRead(id: Int, mean: FloatArray, max: FloatArray): Int
     /** 48 kHz demodulated audio (before squelch/mute) for decoders in Kotlin/Java. */
     external fun setAudioTap(on: Boolean)
     /** true: the tap carries the narrow-mode audio before the AGC (amplitude measurements, DCF77). */
@@ -214,5 +234,7 @@ object NativeSdr {
     external fun rawSetFifo(path: String?)
     /** NFM discriminator as 22050 Hz s16 PCM into a FIFO (multimon-ng). null/"" disables. */
     external fun setPcmTap(path: String?)
+    external fun setPagerChannels(hz: LongArray, fifos: Array<String>)
+    external fun pagerLevels(): FloatArray
     external fun setAudioMuted(muted: Boolean)
 }

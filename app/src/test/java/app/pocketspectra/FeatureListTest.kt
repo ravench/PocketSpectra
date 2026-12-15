@@ -35,6 +35,9 @@ class FeatureListTest {
     // src/test and the tests of one distribution only (src/testStore, src/testDirect)
     private val junitClasses = File("src").listFiles { f -> f.name.startsWith("test") }!!.flatMap { File(it, "java").walkTopDown() }
         .filter { it.extension == "kt" }.map { it.nameWithoutExtension }.toSet()
+    // tests of the Linux edition (desktop/src/test, run with: cd desktop && ../gradlew -p . test)
+    private val linuxClasses = File(root, "desktop/src/test/kotlin").walkTopDown()
+        .filter { it.extension == "kt" }.map { it.nameWithoutExtension }.toSet()
     private val uiIds = Regex("""see\("([A-Z]-\d\d)"""").findAll(ui).map { it.groupValues[1] }.toSet()
 
     /** Numbers of removed features, from the table under "Entfernt". */
@@ -63,6 +66,7 @@ class FeatureListTest {
             when (kind) {
                 "host" -> name !in hostTests
                 "junit" -> name.substringBefore('.') !in junitClasses
+                "linux" -> name.substringBefore('.') !in linuxClasses
                 "ui" -> name !in uiIds
                 "galerie" -> "\"$name\"" !in gallery
                 else -> true
@@ -86,6 +90,7 @@ class FeatureListTest {
         val named = tokens.map { "${it.second}:${it.third.substringBefore('.')}" }.toSet()
         val loose = hostTests.map { "host:$it" }.filter { it !in named } +
             junitClasses.map { "junit:$it" }.filter { it !in named } +
+            linuxClasses.map { "linux:$it" }.filter { it !in named } +
             uiIds.map { "ui:$it" }.filter { it !in named }
         assertTrue("tests without a line in docs/FUNKTIONSLISTE.md:\n" + loose.joinToString("\n"), loose.isEmpty())
     }

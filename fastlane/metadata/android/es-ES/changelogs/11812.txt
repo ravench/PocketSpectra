@@ -1,0 +1,2 @@
+• El ajuste «Quién regula» ahora se llama «Control de ganancia».
+• Manual: lista de perfiles de ganancia y texto de enfoque corregidos.

@@ -1,0 +1,5 @@
+• La recherche DAB+ avec le gain « Appli » trouve de nouveau des stations.
+• Les émissions fortes ne maintiennent plus le gain bas pendant des heures.
+• DMR/dPMR/M17 : recherche de canaux sur une plage personnalisée avec pas.
+• Cartes : bouton de retour à la position propre.
+• Pager, DMR, TETRA, Tetrapol, P25 : toucher ou glisser dans le spectre pour accorder.

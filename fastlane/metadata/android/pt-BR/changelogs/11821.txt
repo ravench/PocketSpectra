@@ -1,0 +1,2 @@
+• Novo: escala de nível em dB em todos os espectros.
+• Uso: canais de memória usam um marcador em vez de estrela (a estrela agora só significa “mostrar embaixo”); estrela de favorito no Digital também com o espectro recolhido (ex.: ADS-B).

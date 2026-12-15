@@ -1,0 +1,3 @@
+• En bas seulement Analogique, Numérique et Extras ; DAB+ et ADS-B sont désormais sous Numérique.
+• Numérique : en haut fréquence et spectre pour chaque décodeur, en dessous la rangée de décodeurs.
+• Étoile à côté de la fréquence : épingler un décodeur en bas (3 au plus).

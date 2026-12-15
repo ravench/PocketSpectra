@@ -99,7 +99,7 @@ fun SstvScreen() {
             ScreenHeader(
                 icon = androidx.compose.material.icons.Icons.Default.Image,
                 title = "SSTV",
-                description = tr("Bilder per Slow-Scan-TV (Robot, Martin, Scottie, PD, Wraase), Modus wird erkannt. Die ISS sendet zu besonderen Anlässen auf 145,800 MHz."),
+                description = tr("Slow-Scan-TV (Robot, Martin, Scottie, PD, Wraase), Modus automatisch. ISS zu Anlässen auf 145,800 MHz."),
                 running = active,
                 startLabel = tr("Empfangen"),
                 onStart = { Radio.startSstv() },

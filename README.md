@@ -25,7 +25,7 @@
 | | |
 |---|---|
 | 📻 **Radio** | UKW-Stereo mit RDS (Sendername meist nach unter 1 s, Radiotext, Verkehrsfunk), NFM, AM, AM-Sync, USB, LSB, CW, DSB; Lang-, Mittel- und Kurzwelle mit RTL-SDR Blog V4 oder Direct Sampling |
-| 📈 **Spektrum & Wasserfall** | Mit Bandplan-Streifen, Zwei-Finger-Zoom, großes Spektrum im Querformat; Filter im Tuner so eng wie nötig (R820T/R828D); Störlinien von Hand oder per Werksabgleich herausfiltern |
+| 📈 **Spektrum & Wasserfall** | Mit dB-Skala und Bandplan-Streifen, Zwei-Finger-Zoom, großes Spektrum im Querformat; Filter im Tuner so eng wie nötig (R820T/R828D); Störlinien von Hand oder per Werksabgleich herausfiltern |
 | 🔎 **Scanner** | Sichtbares Spektrum, Speicherkanäle, Bänder und Bereiche, mit automatischer Rauschsperre; CTCSS und DCS |
 | 🎶 **DAB+** | Sendersuchlauf 5A–13F, Favoriten, Radiotext und Slideshow |
 | ✈️ **Flugzeuge** | ADS-B auf 1090 MHz mit Karte, Flugspuren, Radar, Foto, Airline und Route; ACARS (4 Kanäle) und VDL2 |
@@ -33,10 +33,13 @@
 | 🎙️ **Digitaler Sprechfunk** | DMR, dPMR und M17 mit Sprache; D-STAR und System Fusion: wer sendet |
 | 🛰️ **Satelliten & Wetter** | Überflugvorhersage, Meteor-LRPT, automatischer Empfang am Überflug; Radiosonden (RS41, DFM, M10/M20) mit Flugbahn und Landeschätzung |
 | 🚢 **Schiffe & APRS** | AIS auf beiden Kanälen, APRS 1200/9600 Bd mit Karte und Paket-Monitor |
-| 📟 **Digitale Betriebsarten** | Pager (POCSAG, FLEX), SSTV, Wetterfax, RTTY, FT8/FT4, DCF77-Zeitzeichen, Netzanzeige für TETRA, Tetrapol und P25, Morse-Decoder |
+| 📟 **Digitale Betriebsarten** | Pager (POCSAG, FLEX), SSTV, Wetterfax, RTTY, FT8/FT4, DCF77-Zeitzeichen, Netzanzeige für TETRA, Tetrapol und P25, MPT1327-Kanalanzeige, Morse-Decoder |
 | 📶 **SNR-Anzeige** | Signal-Rausch-Abstand der laufenden Funktion oben in der App und in der Benachrichtigung |
+| 🎚️ **Eigene Gain-Regelung** | Ein Profil je Signalart (UKW, Analog, DAB+, ADS-B, Pakete, Digital, Satellit), auf echten Sticks eingemessen; wahlweise die Tuner-AGC |
+| 🔌 **Stabil am USB** | Verbindet nach Wackelkontakt selbst neu; ein hängender Stick wird zurückgesetzt wie Ab- und Anstecken |
+| ⭐ **Favoriten-Leiste** | Jede Funktion, auch DAB+ oder ADS-B, und eigene Frequenzen als Favorit unten in der Leiste |
 | 🌐 **Stick im Netzwerk** | Stick an einem Raspberry Pi oder BeagleBone mit rtl_tcp; die App sucht Server im eigenen WLAN und bietet sie an, verbunden wird nur auf Tipp |
-| 📐 **Extras** | Bandplan, Antennenrechner (startet mit der Frequenz der aktuellen Funktion), Aufnahmen als WAV und Rohsignal |
+| 📐 **Extras** | Bandplan, Antennenrechner (startet mit der Frequenz der aktuellen Funktion), Aufnahmen als WAV und Rohsignal, Auto-Recorder (Programme im Hintergrund, geplant oder beim Satelliten-Überflug, Bericht als HTML/PDF) |
 | 🎨 **5 Designs** | Standard, Kontrast, Feuilleton, Magazin, Terminal, jeweils hell und dunkel, gleich wie in allen Pocket-Apps |
 | 🌍 **6 Sprachen** | Englisch, Deutsch, Spanisch, Französisch, Portugiesisch, Chinesisch; Handy und Tablet, hoch und quer |
 | ⬆️ **Update in der App** | Testversion vom Branch `apk`: *Einstellungen → Nach Updates suchen* lädt die neue Version und prüft Paket, Version und Signatur, bevor Android installiert |
@@ -56,21 +59,24 @@
 3. RTL-SDR-Stick über einen USB-OTG-Adapter anstecken, oder einen rtl_tcp-Server im WLAN verwenden ([docs/RTL_TCP_SERVER.md](docs/RTL_TCP_SERVER.md)).
 4. Spätere Versionen: Die Testversion sucht beim Start selbst nach Updates (abschaltbar unter *Einstellungen* mit „Beim Start nach Updates suchen“) und auf *Einstellungen → Nach Updates suchen*. Nur diese Testversion hat ein Update in der App; Store- und F-Droid-Versionen enthalten es nicht.
 
+Die neueste Version ist immer die APK oben. Die [Releases](https://github.com/Krypt0pr0xy/PocketSpectra/releases) mit Versions-Tag (z. B. `v1.18.15`) sind getestete Stände, auf die sich Fehlerberichte beziehen können; bitte im Bericht die Version aus *Einstellungen → Über* angeben.
+
 ### Linux (Debian, Ubuntu, Raspberry Pi)
 
-Die gleiche App lässt sich als .deb für PC (amd64) und Raspberry Pi (arm64) bauen: `scripts/build-linux.sh`, dann `sudo apt install ./build/linux/pocketspectra_<version>_<arch>.deb`. Fertige Pakete hängen ab dem ersten Versions-Tag mit Linux-Build an den [Releases](https://github.com/Krypt0pr0xy/PocketSpectra/releases). Mehr dazu in [docs/LINUX.md](docs/LINUX.md).
+Die gleiche App lässt sich als .deb für PC (amd64) und Raspberry Pi (arm64) bauen: `scripts/build-linux.sh`, dann `sudo apt install ./build/linux/pocketspectra_<version>_<arch>.deb`. Fertige Pakete hängen ab dem ersten Versions-Tag mit Linux-Build an den [Releases](https://github.com/Krypt0pr0xy/PocketSpectra/releases). Unter Linux gibt es zusätzlich eine Kommandozeile ohne Fenster (`pocketspectra run adsb --json`, auch als Dienst auf einem Pi ohne Bildschirm). Mehr dazu in [docs/LINUX.md](docs/LINUX.md).
 
 ## Offline und Datenschutz
 
 Alles funktioniert ohne Internet. Mit Internet kommen dazu: Kartenkacheln, solange eine Karte offen ist
 (tile.openstreetmap.org oder ein eigener Kachelserver), aktuelle Satelliten-Bahndaten beim Öffnen der
 Satellitenseite (celestrak.org), auf Wunsch Offline-Straßenkarten (download.mapsforge.org), nur wenn
-eingeschaltet Flugzeugtyp und -route (adsbdb.com) und das Foto von der Adresse, die adsbdb.com nennt, und in der Testversion die
+eingeschaltet Flugzeugtyp und -route (adsbdb.com) und das Foto von der Adresse, die adsbdb.com nennt (ohne Foto dort: planespotters.net, nur mit der ICAO-Adresse), und in der Testversion die
 Update-Prüfung bei GitHub (beim Start, abschaltbar). „Pulse online“ in der Signalanalyse öffnet nur auf Tipp
 triq.org im Browser, die Pulsdaten des Signals stehen in der Adresse; ebenso öffnet ein Tipp auf eine Adresse
 unter „Lizenzen und Quellcode“ die Projektseite im Browser. Ein rtl_tcp-Server, den du einträgst,
 kann auch außerhalb des eigenen Netzes stehen. Ohne Stick sucht die App einmal beim Start und auf Knopfdruck
-im eigenen privaten Netz nach rtl_tcp-Servern; das bleibt im lokalen Netz. Keine Werbung,
+im eigenen privaten Netz nach rtl_tcp-Servern; das bleibt im lokalen Netz. Der Standort bleibt auf dem Gerät; neu bestimmt wird er nur
+auf Tipp auf „Zum eigenen Standort“ auf einer Karte (einmal, über den Standortdienst des Geräts). Keine Werbung,
 kein Tracking, kein Konto. Liste in der App unter *Einstellungen → Über* und in [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
 
 ## Für Entwickler
