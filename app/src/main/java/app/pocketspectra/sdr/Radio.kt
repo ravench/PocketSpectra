@@ -2105,7 +2105,8 @@ object Radio : UsbConnector.Listener {
         Function.DAB -> "DAB:" + _dab.value.channel
         // UKW and CW lie in different bands; WFM under its own key since its profile (1.18.23): the old value was found for the analog window
         Function.RADIO -> if (_analog.value.demod == Demod.WFM) "RADIO:UKW" else "RADIO:" + _analog.value.demod.name
-        else -> f.name
+        // signals that come and go: the gain is set for the bursts of the band, which differ from band to band
+        else -> if (AutoGain.profileFor(f)?.bursts != null) f.name + ":" + Engine.centerFrequency() / GAIN_ACQUIRE_HZ else f.name
     }
 
     /** Time for the gain control (ms): monotonic, a clock set by the network or the user does not stop it. Tests replace it. */
@@ -2163,9 +2164,9 @@ object Radio : UsbConnector.Listener {
         _gainStick.value = false
         val where = autoGainWhere(f)
         if (autoGain?.profile == profile && autoGainWhere == where) { Engine.setGain(autoGainTenth); return }
-        autoGain = AutoGain(profile).also { it.acquire(gainClock()) }
-        autoGainWhere = where
         val stored = deviceKey?.let { prefs.autoGainFor(it, where) }
+        autoGain = AutoGain(profile).also { it.acquire(gainClock(), stored = stored != null) }
+        autoGainWhere = where
         autoGainStored = stored
         autoGainTenth = AutoGain.nearest(gains, stored ?: profile.startTenthDb)
         Engine.setGain(autoGainTenth)

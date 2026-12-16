@@ -315,14 +315,17 @@ class AutoGainTest {
 
     /**
      * A level between two steps: with the E4000's 8 dB step and ADS-B's 5 dB window the noise sits
-     * 1 dB under the window at 34 dB and 7 dB over it at 42 dB. The gain must stay, not hunt.
+     * 1 dB under the window at 34 dB and 7 dB over it at 42 dB. The gain must stay, not hunt. The
+     * burst tracking ([AutoGain.Profile.bursts]) takes the noise up to its ceiling once, then stays.
      */
     @Test
     fun noHuntingBetweenTwoSteps() {
-        val p = AutoGain.ADSB
-        val s = Sim(p, e4000, 340)
-        s.run(600_000) { _, g -> reading(g, -66.0) }
-        assertEquals("changes: ${s.changes}", 0, s.changes.size)
+        val w = Sim(AutoGain.ADSB.copy(bursts = null), e4000, 340)
+        w.run(600_000) { _, g -> reading(g, -66.0) }
+        assertEquals("changes: ${w.changes}", 0, w.changes.size)
+        val b = Sim(AutoGain.ADSB, e4000, 340)
+        b.run(600_000) { _, g -> reading(g, -66.0) }
+        assertTrue("changes: ${b.changes}", b.changes.size <= 1 && b.changes.all { it.first < 60_000 })
     }
 
     /** The level jitters around the window's upper edge: one step down, then rest. */

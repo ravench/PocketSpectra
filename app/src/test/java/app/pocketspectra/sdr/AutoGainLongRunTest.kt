@@ -190,7 +190,9 @@ class AutoGainLongRunTest {
             val r = run("busy repeater -35/-45/-60/-80 dB (${p.name}), 3 h", p, 3.0) { t -> o.at(t) }
             assertTrue("${p.name}: changes per hour ${r.changesPerHour}", r.changesPerHour <= 45)
             assertTrue("${p.name}: clipped ${r.clippedShare}", r.clippedShare <= 0.01)
-            assertTrue("${p.name}: band ${r.bandDb} against ${band / 10.0}", r.bandDb * 10 >= band - 30)
+            if (p.bursts == null) assertTrue("${p.name}: band ${r.bandDb} against ${band / 10.0}", r.bandDb * 10 >= band - 30)
+            // with the burst tracking the stored gain is what the overs allow: where the strongest fit, not lower
+            else assertTrue("${p.name}: band ${r.bandDb}", r.bandDb * 10 >= gains.last { reading(it, listOf(-35.0))[0] <= p.clipDown } - 40)
         }
     }
 
@@ -235,8 +237,10 @@ class AutoGainLongRunTest {
         assertTrue("DAB+ clipped ${dab.clippedShare}", dab.clippedShare == 0.0)
         for (p in listOf(AutoGain.ADSB, AutoGain.ANALOG, AutoGain.PACKET)) {
             val r = run("noise only (${p.name}), 2 h", p, 2.0) { emptyList() }
-            assertTrue("${p.name} changes per hour ${r.changesPerHour}", r.changesPerHour <= 1)
-            assertTrue("${p.name} at the band's gain: ${r.endDb}", r.endDb * 10 == quietGain(p).toDouble())
+            assertTrue("${p.name} changes per hour ${r.changesPerHour}", r.changesPerHour <= if (p.bursts == null) 1.0 else 2.0)
+            if (p.bursts == null) assertTrue("${p.name} at the band's gain: ${r.endDb}", r.endDb * 10 == quietGain(p).toDouble())
+            // the burst tracking takes the noise up to its ceiling, not over it
+            else assertTrue("${p.name} noise under the ceiling: ${r.endDb}", reading((r.endDb * 10).toInt(), emptyList())[1] <= p.bursts!!.floorMaxDbfs)
         }
     }
 }

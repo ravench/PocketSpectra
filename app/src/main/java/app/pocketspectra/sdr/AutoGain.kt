@@ -83,7 +83,8 @@ class AutoGain(val profile: Profile) {
      * of samples at the ADC's ends above which the gain goes down regardless of the level.
      * A step up is taken only if clipping stays under [clipUpMax]. One slow decision per
      * [intervalMs] after [settleMs]; no step up for [holdMs] after the last strong reading;
-     * [acquireMs]: length of one acquisition measurement.
+     * [acquireMs]: length of one acquisition measurement. [bursts]: after acquisition the gain is
+     * tracked for signals that come and go ([BurstGain]) instead of by the window.
      */
     data class Profile(
         val name: String,
@@ -96,6 +97,7 @@ class AutoGain(val profile: Profile) {
         val settleMs: Long,
         val holdMs: Long = 60_000,
         val acquireMs: Long = 600,
+        val bursts: BurstGain.Rules? = null,
     )
 
     companion object {
@@ -106,7 +108,7 @@ class AutoGain(val profile: Profile) {
          * aircraft are not lost behind the ADC, while near ones still have room. Loud bursts that
          * clip push it down.
          */
-        val ADSB = Profile("ADS-B", startTenthDb = 400, lowDbfs = -31.0, highDbfs = -26.0, clipDown = 5e-4, clipUpMax = 5e-5, intervalMs = 10_000, settleMs = 2_000)
+        val ADSB = Profile("ADS-B", startTenthDb = 400, lowDbfs = -31.0, highDbfs = -26.0, clipDown = 5e-4, clipUpMax = 5e-5, intervalMs = 10_000, settleMs = 2_000, bursts = BurstGain.Rules(floorMaxDbfs = -24.0))
 
         /**
          * DAB+: a continuous OFDM block whose peaks lie about 10 dB over its mean. The mean is kept
@@ -121,7 +123,7 @@ class AutoGain(val profile: Profile) {
          * problem as ADS-B, the tuner's AGC follows the gaps. The noise floor is held a little
          * lower than for ADS-B, VHF/UHF bands often carry strong broadcast nearby.
          */
-        val PACKET = Profile("Pakete", startTenthDb = 330, lowDbfs = -32.0, highDbfs = -25.0, clipDown = 5e-4, clipUpMax = 5e-5, intervalMs = 8_000, settleMs = 1_500)
+        val PACKET = Profile("Pakete", startTenthDb = 330, lowDbfs = -32.0, highDbfs = -25.0, clipDown = 5e-4, clipUpMax = 5e-5, intervalMs = 8_000, settleMs = 1_500, bursts = BurstGain.Rules(floorMaxDbfs = -14.0))
 
         /** Continuous digital channels (TETRA, TETRAPOL, P25, an MPT1327 control channel): like DAB+, a little more headroom. */
         val DIGITAL = Profile("Digital", startTenthDb = 330, lowDbfs = -26.0, highDbfs = -18.0, clipDown = 2e-4, clipUpMax = 2e-5, intervalMs = 4_000, settleMs = 1_500)
@@ -131,7 +133,10 @@ class AutoGain(val profile: Profile) {
          * silence between them, like analog voice. The noise of a silent channel is held as low as
          * there ([ANALOG]'s lower edge), the overs keep DIGITAL's headroom.
          */
-        val DIGITAL_VOICE = DIGITAL.copy(lowDbfs = -30.0)
+        val DIGITAL_VOICE = DIGITAL.copy(lowDbfs = -30.0, bursts = BurstGain.Rules(floorMaxDbfs = -22.0))
+
+        /** MPT1327: a control channel is continuous, a traffic or data channel comes and goes: tracked by its bursts. */
+        val MPT1327 = DIGITAL.copy(bursts = BurstGain.Rules(floorMaxDbfs = -28.0))
 
         /**
          * Weather satellites: mostly noise until the pass, then a signal that rises and falls within
@@ -228,7 +233,8 @@ class AutoGain(val profile: Profile) {
             Function.ADSB -> ADSB
             Function.DAB -> DAB
             Function.ISM, Function.AIS, Function.ACARS, Function.APRS, Function.VDL2, Function.PAGER, Function.SONDE -> PACKET
-            Function.TETRA, Function.TETRAPOL, Function.P25, Function.MPT1327 -> DIGITAL
+            Function.TETRA, Function.TETRAPOL, Function.P25 -> DIGITAL
+            Function.MPT1327 -> MPT1327
             Function.DIGIVOICE -> DIGITAL_VOICE
             Function.WXSAT, Function.LRPT -> SAT
             Function.SSTV, Function.FAX, Function.RTTY, Function.FT8, Function.DCF77 -> ANALOG
@@ -343,14 +349,32 @@ class AutoGain(val profile: Profile) {
     private var upTo = Int.MAX_VALUE   // ... and not above this (where every reading of the hold stays in the window)
     private var overshootCheck = false // a blind 20 dB step down: the first clean reading of the same transmission may correct it
 
+    /** Tracking for signals that come and go, for profiles with [Profile.bursts]. */
+    private val bursts: BurstGain? = profile.bursts?.let { BurstGain(profile, it) }
+
+    /**
+     * The first measurement after the control starts may still be the stick's own AGC (an rtl_tcp
+     * server keeps it on until the first manual gain arrives and has more in its queue than the
+     * engine can skip): a heavily clipped first measurement is measured once more before it counts.
+     */
+    private var firstMeasurement = true
+
+    /** Acquiring from a gain stored for bursts: only clipping takes it down. */
+    private var storedBursts = false
+
     /**
      * The old gain says nothing about what comes now (another function, band, sample rate, stick,
      * a channel of the DAB+ scan): find the gain anew, quickly, in at most [maxRounds] rounds.
-     * Forgets the strong signal's memory: it belonged to the old situation.
+     * Forgets the strong signal's memory: it belonged to the old situation. [stored]: the gain
+     * comes from what was found here before; with [Profile.bursts] it was set for the bursts, which
+     * a short measurement cannot judge (between them it is too quiet, during one too loud), so
+     * acquisition only takes it down, and only on clipping.
      */
-    fun acquire(now: Long, maxRounds: Int = ACQUIRE_ROUNDS) {
+    fun acquire(now: Long, maxRounds: Int = ACQUIRE_ROUNDS, stored: Boolean = false) {
         acquiring = true
-        downOnly = false
+        downOnly = stored && bursts != null
+        storedBursts = downOnly
+        bursts?.reset(now)
         upOnly = false
         upTo = Int.MAX_VALUE
         correctionDue = false
@@ -520,8 +544,17 @@ class AutoGain(val profile: Profile) {
         }
         if (acquiring) {
             if (now - firstAt < p.acquireMs) return null
+            if (firstMeasurement) {
+                firstMeasurement = false
+                if (clipSum / samples > p.clipDown * 10) {
+                    restart(now)
+                    return null
+                }
+            }
             var g = acquireStep(p, clipSum / samples, level(), peak, sorted, current)
             if (downOnly) g = minOf(g, current)
+            // a gain stored for bursts: a level over the window may be one of them, only clipping counts
+            if (storedBursts && clipSum / samples <= p.clipDown) g = current
             if (upOnly) {
                 val free = maxOf(current, minOf(g, limit(sorted)))
                 g = maxOf(current, minOf(free, floorStepOrMin(sorted, upTo)))
@@ -531,13 +564,23 @@ class AutoGain(val profile: Profile) {
             round++
             if (g == current || round >= rounds) {
                 acquiring = false
-                if (!downOnly && !upOnly) correctionDue = true
+                if (!downOnly && !upOnly && bursts == null) correctionDue = true
+                bursts?.changed(now, jump = !storedBursts)
                 bandTenth = if (downOnly) minOf(band, g) else if (upOnly) maxOf(band, g) else g
                 downOnly = false
                 upOnly = false
+                storedBursts = false
             }
             restart(now)
             return g.takeIf { it != current }
+        }
+
+        if (bursts != null) {
+            // what the bursts allowed is the band's own gain: stored for the next start
+            val g = bursts.step(clip, rms, now, sorted, current)
+            bandTenth = g ?: current
+            if (g != null) restart(now)
+            return g?.takeIf { it != current }
         }
 
         sight(clip, rms, current, sorted, now)

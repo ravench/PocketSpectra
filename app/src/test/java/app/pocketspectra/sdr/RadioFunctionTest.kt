@@ -152,7 +152,7 @@ class RadioFunctionTest {
             Radio.updateSettings { it.copy(gain = -1, directSampling = true) }
             start(Function.RADIO)
             val g0 = fake.last("setGain") as Int
-            ticks(1_300)
+            ticks(2_000)  // a hard-clipping first measurement is measured once more (it may still be the stick's AGC)
             val g1 = fake.last("setGain") as Int
             assert(g1 <= g0 - 150) { "acquisition on hard clipping: $g0 -> $g1" }
             center = 7_000_000L  // short wave: direct sampling, no tuner gain
@@ -262,7 +262,9 @@ class RadioFunctionTest {
             Radio.updateSettings { it.copy(gain = Engine.GAIN_AUTO) }
             start(Function.RADIO)
             val g0 = fake.last("setGain") as Int
-            ticks(900)  // the first round: the reading dropped after the change, 600 ms measured
+            ticks(900)  // the first round: the reading dropped after the change, 600 ms measured ...
+            assertEquals("first clipped measurement trusted", g0, fake.last("setGain"))
+            ticks(750)  // ... and measured once more, as it may still be the stick's own AGC
             val g1 = fake.last("setGain") as Int
             assert(g1 <= g0 - 200) { "blind drop: $g0 -> $g1" }
             assertEquals("stored during the acquisition", null, stored())
