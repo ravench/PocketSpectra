@@ -28,6 +28,7 @@ public class Decoder {
 	private final float[] last5msFrequencyOffsets;
 	private final float[] last9msFrequencyOffsets;
 	private final float[] last20msFrequencyOffsets;
+	private final float[] visCodeBitFrequencies;
 	private final int pulseFilterDelay;
 	private final int scanLineMinSamples;
 	private final int syncPulseToleranceSamples;
@@ -66,7 +67,7 @@ public class Decoder {
 		double scanLineMaxSeconds = 7;
 		int scanLineMaxSamples = (int) Math.round(scanLineMaxSeconds * sampleRate);
 		scanLineBuffer = new float[scanLineMaxSamples];
-		double scratchBufferSeconds = 1.5;  // the longest line: MP175, 1.37 s
+		double scratchBufferSeconds = 1.1;
 		int scratchBufferSamples = (int) Math.round(scratchBufferSeconds * sampleRate);
 		scratchBuffer = new float[scratchBufferSamples];
 		double leaderToneSeconds = 0.3;
@@ -79,6 +80,7 @@ public class Decoder {
 		visCodeBitSamples = (int) Math.round(visCodeBitSeconds * sampleRate);
 		double visCodeSeconds = 0.3;
 		visCodeSamples = (int) Math.round(visCodeSeconds * sampleRate);
+		visCodeBitFrequencies = new float[10];
 		int scanLineCount = 4;
 		last5msScanLines = new int[scanLineCount];
 		last9msScanLines = new int[scanLineCount];
@@ -105,14 +107,12 @@ public class Decoder {
 		syncPulse5msModes.add(RGBModes.Wraase_SC2_180(sampleRate));
 		syncPulse5msModes.add(RGBModes.Martin("1", 44, 0.146432, sampleRate));
 		syncPulse5msModes.add(RGBModes.Martin("2", 40, 0.073216, sampleRate));
-		MoreModes.add5ms(syncPulse5msModes, sampleRate);
 		syncPulse9msModes = new ArrayList<>();
 		syncPulse9msModes.add(robot36);
 		syncPulse9msModes.add(new Robot_72_Color(sampleRate));
 		syncPulse9msModes.add(RGBModes.Scottie("1", 60, 0.138240, sampleRate));
 		syncPulse9msModes.add(RGBModes.Scottie("2", 56, 0.088064, sampleRate));
 		syncPulse9msModes.add(RGBModes.Scottie("DX", 76, 0.3456, sampleRate));
-		MoreModes.add9ms(syncPulse9msModes, sampleRate);
 		syncPulse20msModes = new ArrayList<>();
 		syncPulse20msModes.add(new PaulDon("50", 93, 320, 256, 0.09152, sampleRate));
 		syncPulse20msModes.add(new PaulDon("90", 99, 320, 256, 0.17024, sampleRate));
@@ -281,38 +281,29 @@ public class Decoder {
 		if (visBeginIndex >= visEndIndex)
 			return false;
 		visBeginIndex -= pulseFilterDelay;
+		visEndIndex = visBeginIndex + visCodeSamples;
+		Arrays.fill(visCodeBitFrequencies, 0);
+		for (int j = 0; j < 10; ++j)
+			for (int i = transitionSamples; i < visCodeBitSamples - transitionSamples; ++i)
+				visCodeBitFrequencies[j] += scanLineBuffer[visBeginIndex + visCodeBitSamples * j + i] - leaderFreqOffset;
+		for (int i = 0; i < 10; ++i)
+			visCodeBitFrequencies[i] = visCodeBitFrequencies[i] * halfBandWidth / (visCodeBitSamples - 2 * transitionSamples) + centerFrequency;
+		if (Math.abs(visCodeBitFrequencies[0] - stopBitFrequency) > toleranceFrequency || Math.abs(visCodeBitFrequencies[9] - stopBitFrequency) > toleranceFrequency)
+			return false;
 		float oneBitFrequency = 1100;
 		float zeroBitFrequency = 1300;
-		// start bit, 8 bits, stop bit; MMSSTV's modes have 8 more bits before the stop bit
-		int bits = 8;
-		int visCode = 0;
-		for (int j = 0; j < bits + 2; ++j) {
-			float sum = 0;
-			for (int i = transitionSamples; i < visCodeBitSamples - transitionSamples; ++i)
-				sum += scanLineBuffer[visBeginIndex + visCodeBitSamples * j + i] - leaderFreqOffset;
-			float frequency = sum * halfBandWidth / (visCodeBitSamples - 2 * transitionSamples) + centerFrequency;
-			if (j == 0 || j == bits + 1) {
-				if (Math.abs(frequency - stopBitFrequency) > toleranceFrequency)
-					return false;
-				continue;
-			}
-			if (Math.abs(frequency - oneBitFrequency) > toleranceFrequency && Math.abs(frequency - zeroBitFrequency) > toleranceFrequency)
+		for (int i = 1; i < 9; ++i)
+			if (Math.abs(visCodeBitFrequencies[i] - oneBitFrequency) > toleranceFrequency && Math.abs(visCodeBitFrequencies[i] - zeroBitFrequency) > toleranceFrequency)
 				return false;
-			visCode |= (frequency < stopBitFrequency ? 1 : 0) << (j - 1);
-			if (j == 8 && visCode == MoreModes.EXTENDED_VIS) {
-				bits = 16;
-				if (currentSample < visBeginIndex + visCodeBitSamples * (bits + 3)) {  // not all there yet
-					leaderBreakIndex = breakPulseIndex;
-					return false;
-				}
-			}
-		}
-		visEndIndex = visBeginIndex + visCodeBitSamples * (bits + 2);
-		boolean even = Integer.bitCount(visCode) % 2 == 0;  // over both octets: each is odd in a 16-bit code
-		if (!even)
+		int visCode = 0;
+		for (int i = 0; i < 8; ++i)
+			visCode |= (visCodeBitFrequencies[i + 1] < stopBitFrequency ? 1 : 0) << i;
+		boolean check = true;
+		for (int i = 0; i < 8; ++i)
+			check ^= (visCode & 1 << i) != 0;
+		visCode &= 127;
+		if (!check)
 			return false;
-		if (bits == 8)
-			visCode &= 127;
 		float syncPorchFrequency = 1500;
 		float syncPulseFrequency = 1200;
 		float syncThresholdFrequency = (syncPulseFrequency + syncPorchFrequency) / 2;
@@ -430,11 +421,7 @@ public class Decoder {
 			}
 		}
 		if (syncPulseDetected) {
-			Demodulator.SyncPulseWidth width = demodulator.syncPulseWidth;
-			// the 7 ms pulses of the Robot black-and-white modes lie between 5 and 9 ms: counted as 9 during such a picture
-			if (width == Demodulator.SyncPulseWidth.FiveMilliSeconds && imageBuffer.line >= 0 && imageBuffer.line < imageBuffer.height && syncPulse9msModes.contains(currentMode))
-				width = Demodulator.SyncPulseWidth.NineMilliSeconds;
-			switch (width) {
+			switch (demodulator.syncPulseWidth) {
 				case FiveMilliSeconds:
 					newLinesPresent = processSyncPulse(syncPulse5msModes, last5msFrequencyOffsets, last5msSyncPulses, last5msScanLines, syncPulseIndex);
 					break;

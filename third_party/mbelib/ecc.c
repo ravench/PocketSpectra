@@ -116,7 +116,7 @@ mbe_hamming1511 (char *in, char *out)
   if (syndrome > 0)
     {
       errs++;
-      block ^= hammingMatrix[syndrome];
+      block ^= imbe7200x4400hammingMatrix[syndrome];
     }
 
   for (i = 14; i >= 0; i--)

@@ -37,10 +37,12 @@ AnalogRx::AnalogRx(AudioOut& audio) : audio_(audio) {
     // DMR/dPMR/NXDN speech: frames of the slot that talks first go through mbelib, then voicePcm()
     auto voice = std::make_shared<DmrVoice>();
     dmrVoice_ = voice;
-    auto sink = [this, voice](int slot, const char f[4][24]) {
+    auto fullRate = std::make_shared<bool>(false);  // the codec's last frame was NXDN full rate
+    auto sink = [this, voice, fullRate](int slot, const char f[4][24]) {
         if (slot != dmrPlaySlot_.load() && dmrPlaySlot_.load() != 0 && samplesIn_ - dmrLastVoice_ <= kAudioRate / 2)
             return;  // the other slot talks
-        if (slot != dmrPlaySlot_.load()) voice->reset();  // codec state belongs to one speaker
+        if (slot != dmrPlaySlot_.load() || *fullRate) voice->reset();  // codec state belongs to one speaker and one codec
+        *fullRate = false;
         float pcm[160];
         voice->frame(f, pcm);
         voicePcm(slot, pcm);
@@ -53,6 +55,19 @@ AnalogRx::AnalogRx(AudioOut& audio) : audio_(audio) {
     dpmr.setVoiceSink(gated(1));
     nxdn.setVoiceSink(gated(2));
     nxdnHi.setVoiceSink(gated(3));
+    // NXDN with the full rate vocoder (NXDN96 only): the same output, mbelib's IMBE 7200x4400
+    auto full = [this, voice, fullRate](int kind) {
+        return [this, voice, fullRate, kind](const char f[8][23]) {
+            if (autoPlays_ && !autoPlays_(kind)) return;
+            if (dmrPlaySlot_.load() != 1 || !*fullRate) voice->reset();
+            *fullRate = true;
+            float pcm[160];
+            voice->imbe(f, pcm);
+            voicePcm(1, pcm);
+        };
+    };
+    nxdn.setFullRateSink(full(2));  // a single NXDN decoder may run at NXDN96 (setNxdnDecoder)
+    nxdnHi.setFullRateSink(full(3));
 #endif
     nxdnHi.setRate(4800);
     std::lock_guard<std::mutex> l(mtx_);

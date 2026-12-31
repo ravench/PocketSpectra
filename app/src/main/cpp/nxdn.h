@@ -25,12 +25,18 @@
 //   - VCH: the 72 bits of an AMBE+2 EHR frame (3600 bit/s with FEC). They are handed to the voice
 //     sink in mbelib's 4x24 layout with the same tables as DMR; TS 1-A 7.2.1 gives two coded test
 //     frames that decode to their 49-bit values through exactly this layout (tests/nxdn). At 9600
-//     bit/s with EHR every other frame carries FACCH1 instead of voice (TS 1-B 4.1.2.1); 9600 bit/s
-//     with the full rate vocoder (EFR, 2 x 144-bit VCH) is recognised by its VCALL and not played,
+//     bit/s with EHR every other frame carries FACCH1 instead of voice (TS 1-B 4.1.2.1),
+//   - full rate voice (EFR, 9600 bit/s only, told by the transmission mode in VCALL, TS 1-A table
+//     6.5-9): each half of a frame is one VCH of 144 bits, 20 ms of 4400 bit/s voice with 56 bits
+//     of FEC (TS 1-A 7.1), and every frame carries voice. TS 1-A names the coder (AMBE+2) but not
+//     its bit layout. Its four coded test frames (7.2.2) decode without an error to their 88 bits
+//     as IMBE 7200x4400 with the interleaving of P25 Phase 1, the same as in System Fusion's Voice
+//     FR (tests/nxdn); dsd-fme's experimental NXDN96_EFR build reads them the same way. They go to
+//     a sink of their own in mbelib's 8x23 layout,
 //   - a call starts only with a frame that carries voice or a VCALL / VCALL_IV (not with the IDLE
 //     frames of a repeater's hang time or repeated TX_RELs); its voice is handed out only once its
 //     VCALL is known (from FACCH1, or on late entry from a whole SACCH superframe) and says clear
-//     EHR: until then it is held (at most 16 frames, 320 ms), then played or dropped,
+//     and which vocoder: until then it is held (at most 320 ms of speech), then played or dropped,
 //   - a call (one transmission) ends with TX_REL; without it at the first frame that carries only
 //     IDLE (a repeater's hang time), after three frames in a row without voice or VCALL, at a VCALL
 //     with other IDs, call type, cipher or vocoder (the next transmission, which starts at once), or
@@ -57,7 +63,7 @@ public:
         bool group = true;         // call type broadcast or conference (TS 1-A 6.5.12)
         int callType = -1;         // the 3-bit call type, -1 = no VCALL yet
         bool encrypted = false;    // cipher type other than 0 or a VCALL_IV: no voice is handed out
-        bool efr = false;          // 9600 bit/s full rate vocoder: not decoded, no voice is handed out
+        bool efr = false;          // 9600 bit/s full rate vocoder: its voice goes to the full rate sink
     };
     // What a control channel says about its site (only from CACs that passed the CRC).
     struct Site {
@@ -68,6 +74,7 @@ public:
         int64_t lastAt = -1;
     };
     using VoiceSink = std::function<void(int slot, const char frame[4][24])>;
+    using FullRateSink = std::function<void(const char frame[8][23])>;  // mbe_processImbe7200x4400Frame's layout
 
     // baud: 2400 (NXDN48) or 4800 (NXDN96); clears everything
     void setRate(int baud);
@@ -81,6 +88,7 @@ public:
     // changes. Not during feed().
     void retuned(int64_t hz);
     void setVoiceSink(VoiceSink s) { sink_ = std::move(s); }
+    void setFullRateSink(FullRateSink s) { fullSink_ = std::move(s); }
     // discriminator samples at 48 kHz
     void feed(const float* x, size_t n);
     // call events since the last call (thread-safe)
@@ -113,6 +121,9 @@ public:
     static bool decode(Channel c, const float* soft, uint8_t* info);
     // block interleaver of TS 1-A 4.5.4 (written in rows of `cols`, read in columns)
     static void interleave(const uint8_t* in, int n, int rows, uint8_t* out);
+    // the 72 dibits of a half frame as sent -> its two EHR frames, or its one EFR frame
+    static void halfRate(const uint8_t* dibits, char frame[2][4][24]);
+    static void fullRate(const uint8_t* dibits, char frame[8][23]);
     // receive (D(f) = 1) or transmit (P(f) = sinc) shaping of TS 1-A 3.4/3.5, sps samples per symbol
     static std::vector<float> shaping(int sps, int spanSymbols, bool transmit);
 
@@ -134,7 +145,7 @@ private:
     void controlFrame(int64_t se, const uint8_t* cac);
     void takeVcall(const uint8_t* o);
     void tell(bool start);
-    void play(const char (*f)[4][24], int n);
+    void play();
     void endCall();
     void expect(const Pending& q);
 
@@ -150,12 +161,13 @@ private:
     int64_t lastFrame_ = 0;   // sync of the last frame counted for the call
     int64_t firstAt_ = -1;    // a checked frame that may start a call, -1: none
     bool firstCall_ = false;  // it carried voice or a VCALL / VCALL_IV
-    // Voice held until the call's VCALL says whether it may be played (cipher type, vocoder): at most
-    // kHeld frames (the newest), played when a clear EHR VCALL comes, dropped when it says otherwise.
-    static constexpr int kHeld = 16;
-    char held_[kHeld][4][24];
+    // Voice held until the call's VCALL says whether and how it may be played (cipher type, vocoder), as
+    // the dibits of half frames (two EHR frames or one EFR frame: the vocoder is not known yet). The
+    // newest kHeld are kept: 320 ms of EFR; of EHR the newest kHeldEhr are played, 320 ms as well.
+    static constexpr int kHeld = 16, kHeldEhr = 8;
+    uint8_t held_[kHeld][72];
     int heldN_ = 0;
-    void voice(const char (*f)[4][24], int n);
+    void voice(const uint8_t (*halves)[72], int n);
     int misses_ = 0;          // expected frames in a row that were not confirmed
     int noVoice_ = 0;         // frames of the call in a row without voice and without VCALL
     struct Call {
@@ -174,6 +186,7 @@ private:
     int64_t prevChecked_ = -1;  // sync of the last checked voice frame (counted by syncs() in pairs)
 
     VoiceSink sink_;
+    FullRateSink fullSink_;
     std::mutex mtx_;
     std::vector<Event> out_;
     void pushOut(const Event& e) { if (out_.size() >= 256) out_.erase(out_.begin()); out_.push_back(e); }
