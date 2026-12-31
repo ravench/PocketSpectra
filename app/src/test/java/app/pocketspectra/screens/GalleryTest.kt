@@ -620,6 +620,26 @@ abstract class GalleryBase(private val dir: String, private val fontScale: Float
             ) { calls.forEach { app.pocketspectra.ui.CallCard(it, highlight = it.running) } }
         }
     }
+    // TETRA: a running Direct Mode call, one from a base station and an encrypted one
+    @Test fun digitalVoiceTetra() {
+        demo(Function.DIGIVOICE)
+        val now = System.currentTimeMillis()
+        val t = app.pocketspectra.sdr.VoiceMode.TETRA
+        setFlow(Radio, "_voiceMode", t)
+        setFlow(Radio, "_voiceChoice", app.pocketspectra.sdr.VoiceChoice.TETRA)
+        setFlow(Radio, "_voiceFreq", 433_450_000L)
+        val calls = listOf(
+            app.pocketspectra.sdr.VoiceCall(t, now - 7_000, source = "2620001", target = "9", info = "Direktmodus · MCC 262 · MNC 1001", freq = 433_450_000),
+            app.pocketspectra.sdr.VoiceCall(t, now - 90_000, now - 72_000, slot = 2, info = "Basisstation · MCC 262 · MNC 1001", freq = 438_112_500),
+            app.pocketspectra.sdr.VoiceCall(t, now - 200_000, now - 190_000, source = "2620003", target = "9", info = "Direktmodus · MCC 262 · MNC 1001", encrypted = true, freq = 433_450_000),
+        )
+        setFlow(Radio.voice, "_calls", calls)
+        shot("g13a_tetra_sprache") {
+            androidx.compose.foundation.layout.Column(
+                Modifier.padding(16.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            ) { app.pocketspectra.ui.VoiceChoiceMenu(app.pocketspectra.sdr.VoiceChoice.TETRA, null, 433_450_000L); calls.forEach { app.pocketspectra.ui.CallCard(it, highlight = it.running) } }
+        }
+    }
     // P25: a running group call, a unit to unit call, an emergency call and an encrypted one
     @Test fun digitalVoiceP25() {
         demo(Function.DIGIVOICE)

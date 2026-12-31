@@ -329,6 +329,42 @@ void TetraDecoder::process() {
     }
 }
 
+void TetraDecoder::softBits(long long b0, cf rot, float soft[511]) const {
+    float mag = 0;
+    cf z[256];
+    const cf cr = std::conj(rot);
+    for (int j = 1; j <= kSlotSyms; j++) {
+        z[j] = diff(b0 + (long long)kSps * (j - 1)) * cr;
+        mag += std::abs(z[j]);
+    }
+    mag = std::max(mag / kSlotSyms, 1e-9f);
+    for (int j = 1; j <= kSlotSyms; j++) {
+        soft[2 * j - 1] = -z[j].imag() / mag;
+        soft[2 * j] = -z[j].real() / mag;
+    }
+}
+
+int TetraDecoder::directBurst(long long start, float soft[511]) const {
+    // block 2 ends with bit 468 (EN 300 396-2, tables 15 and 16)
+    if (start + (long long)kSps * 234 + 4 >= outN_) return -1;
+    if (start < outN_ - (long long)kRing + 64 || start < 64) return 0;
+    float best = 0;
+    int type = 0;
+    long long b0 = start;
+    cf rot(1, 0);
+    for (int o = -3; o <= 3; o++) {
+        cf r;
+        float c = trainCorr(start + o, kSyncSeq, 215, 38, &r);
+        if (c > best && c > 0.7f) { best = c; type = 1; b0 = start + o; rot = r; }
+        c = trainCorr(start + o, kNormal1, 231, 22, &r);
+        if (c > best && c > 0.75f) { best = c; type = 2; b0 = start + o; rot = r; }
+        c = trainCorr(start + o, kNormal2, 231, 22, &r);
+        if (c > best && c > 0.75f) { best = c; type = 3; b0 = start + o; rot = r; }
+    }
+    if (type) softBits(b0, rot, soft);
+    return type;
+}
+
 void TetraDecoder::burst() {
     // which training sequence fits, at which fine timing
     float best = 0;
@@ -371,18 +407,7 @@ void TetraDecoder::burst() {
     qAvg_ += 0.1f * (best - qAvg_);
     // soft bits of the whole burst, carrier error removed with the training sequence's phase
     float soft[511];
-    float mag = 0;
-    cf z[256];
-    const cf cr = std::conj(rot);
-    for (int j = 1; j <= kSlotSyms; j++) {
-        z[j] = diff(b0 + (long long)kSps * (j - 1)) * cr;
-        mag += std::abs(z[j]);
-    }
-    mag = std::max(mag / kSlotSyms, 1e-9f);
-    for (int j = 1; j <= kSlotSyms; j++) {
-        soft[2 * j - 1] = -z[j].imag() / mag;
-        soft[2 * j] = -z[j].real() / mag;
-    }
+    softBits(b0, rot, soft);
     const float ferr = std::arg(rot) / (2 * kPi) * kSymRate;
     const float e2 = evm2(b0);
     evmPow_ = evmPow_ < 0 ? e2 : evmPow_ + 0.1f * (e2 - evmPow_);
@@ -410,6 +435,9 @@ void TetraDecoder::burst() {
             dropped = 1;
         }
     }
+    // the traffic slots: frame 18 carries only signalling
+    if (traffic_ && type != 1 && c.valid && now_ >= 0 && now_ / 4 % 18 != 17)
+        traffic_(soft, type == 2, (int)(now_ % 4) + 1, extendedColour(c.mcc, c.mnc, c.colour), b0);
     std::lock_guard<std::mutex> l(mtx_);
     // noise matches a training sequence now and then, never several slots in a row
     if (run_ >= kLockRun) st_.locked = true;

@@ -81,6 +81,7 @@ internal fun voiceDecoder(mode: VoiceMode): Int = when (mode) {
     VoiceMode.YSF -> 4
     VoiceMode.M17 -> 5
     VoiceMode.P25 -> 6
+    VoiceMode.TETRA -> 7
 }
 
 /**

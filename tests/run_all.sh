@@ -62,6 +62,10 @@
 #          trellis, interleaving and CRC; C4FM) -> AnalogRx NFM 12.5 kHz -> P25Decoder: TSBKs published with SDRTrunk,
 #          site broadcasts exact, offset, clock, polarity; grants, registrations, affiliations, vendor and protected
 #          blocks dropped by opcode, voice/data carriers only counted; noise table, noise alone, all other signals
+#   tetravoice  own TETRA transmitter with speech (OpenACELP's encoder, channel coding, bursts of a Direct Mode radio,
+#          a repeater and a base station; pi/4-DQPSK) -> TetraVoice: who calls whom, network, slot, speech complete at
+#          offsets and noise steps, late entry, stolen half slots, encrypted calls silent, noise and an idle base
+#          station give nothing; one file of 16-bit speech at 8 kHz as an argument replaces the synthetic voice
 #   mpt1327  own MPT1327 transmitter (codewords with the (63,48) check bits and parity, CCSC with its completion
 #          sequence, control channel slots with displacing data codewords, SYNT messages with DCSC; 1200 bit/s FFSK)
 #          -> audio and AnalogRx NFM 12.5 kHz -> Mpt1327Decoder: lock, system identity code, message types, good and
@@ -178,7 +182,7 @@
 set -e -o pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 T=$ROOT/tests; APP=$ROOT/app/src/main/cpp; H=$ROOT/build/host
-TESTS=${*:-dsp wfm snr tone scan spur search tunerfilter perf nr afc sonde sonde_dfm sonde_m10 sonde_m20 sonde_types vdl2 dmr dpmr nxdn rds ais acars engine dab ism adsb pager aprs sstv apt lrpt ft8 cw packet dstar ysf m17 fax rtty psk navtex dcf77 tetra tetrapol p25 p25voice mpt1327 hdlc4800 wmbus iridium lora mbelib selcall}
+TESTS=${*:-dsp wfm snr tone scan spur search tunerfilter perf nr afc sonde sonde_dfm sonde_m10 sonde_m20 sonde_types vdl2 dmr dpmr nxdn rds ais acars engine dab ism adsb pager aprs sstv apt lrpt ft8 cw packet dstar ysf m17 fax rtty psk navtex dcf77 tetra tetrapol p25 p25voice tetravoice mpt1327 hdlc4800 wmbus iridium lora mbelib selcall}
 mkdir -p $H
 
 stage() { # dir files... -> copies app sources + stubs into build/host/<dir>
@@ -194,7 +198,7 @@ stage() { # dir files... -> copies app sources + stubs into build/host/<dir>
 # sources, the headers, the stubs, the flags and the compiler's version: a later run builds the
 # library again only when one of them changed. It is built beside its place and moved there when
 # complete, so two runs at once do not see each other's half. The tests stage the same headers.
-RXLIB="dsp analog_rx pager_multi spur_filter cw noise_reduction rs41 sonde_fsk dfm m10 m20 vdl2 dmr dpmr nxdn rds fifo_writer tetra tetrapol p25 p25_voice dstar ysf m17 packet mpt1327 hdlc4800 tetra_dmo voice_auto"
+RXLIB="dsp analog_rx pager_multi spur_filter cw noise_reduction rs41 sonde_fsk dfm m10 m20 vdl2 dmr dpmr nxdn rds fifo_writer tetra tetrapol p25 p25_voice dstar ysf m17 packet mpt1327 hdlc4800 tetra_dmo tetra_speech tetra_voice voice_auto"
 ASAN="-O2 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
 rxlib() { # name flags... -> prints the library's path (nothing when it did not build)
   local n=$1 f key d tmp; shift
@@ -205,12 +209,17 @@ rxlib() { # name flags... -> prints the library's path (nothing when it did not 
     rm -rf $tmp; mkdir -p $tmp/android || return 1
     cp $T/android/log.h $tmp/android/ && cp $APP/*.h $tmp/ && cp $T/dsp/audio_out.h $tmp/ || return 1
     for f in $RXLIB; do cp $APP/$f.cpp $tmp/ || return 1; done
-    printf '%s\n' $RXLIB | xargs -P "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)" -I{} g++ "$@" -std=c++17 -I$tmp -c $tmp/{}.cpp -o $tmp/{}.o >&2 || return 1
+    printf '%s\n' $RXLIB | xargs -P "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)" -I{} g++ "$@" -std=c++17 -I$tmp -I$ROOT/third_party/openacelp/include -c $tmp/{}.cpp -o $tmp/{}.o >&2 || return 1
     ar rcs $tmp/rx.a $(for f in $RXLIB; do echo $tmp/$f.o; done) || return 1
     mv $tmp $d 2>/dev/null || rm -rf $tmp  # another run was first: its library is the same
     [ -f $d/rx.a ] || return 1
   fi
   echo $d/rx.a
+}
+
+openacelp() { # folder -> TETRA's speech codec with its encoder (third_party/openacelp) as objects in it
+  local f
+  for f in bits dec dsp enc tables_tetra; do gcc -w -O2 -I$ROOT/third_party/openacelp/include -c $ROOT/third_party/openacelp/src/oa_$f.c -o $1/oa_$f.o || return 1; done
 }
 
 samples() { # dmr|dpmr -> prints the folder with the recordings of that test transmitter, made once per library and test source
@@ -343,9 +352,10 @@ for t in $TESTS; do
       g++ -O2 -std=c++17 -I$D -o $D/t $D/tetra_test.cpp $(rxlib plain -O2) -pthread
       $D/t
       # the automatic voice choice, with TETRA main carrier and Direct Mode recognition
-      D=$(stage voiceauto dsp.h dsp.cpp analog_rx.h pager_multi.h spur_filter.h cw.h dfm.h m10.h m20.h sonde_fsk.h dstar.h ysf.h m17.h tetra.h tetrapol.h p25.h p25_voice.h tetra_dmo.h voice_auto.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h rs41.h vdl2.h dmr.h dpmr.h nxdn.h rds.h common.h fifo_writer.h)
-      cp $T/dsp/audio_out.h $T/dstar/dv_signal.h $T/dstar/dstar_tx.h $T/ysf/ysf_tx.h $T/m17/m17_tx.h $T/tetrapol/netid_signals.h $T/tetrapol/tetrapol_tx.h $T/p25/p25_tx.h $T/p25voice/p25_ldus.h $T/nxdn/nxdn_tx.h $T/voiceauto/tetra_dmo_tx.h $T/voiceauto/voiceauto_test.cpp $D/
-      g++ -O2 -std=c++17 -DNETID_P25 -I$D -o $D/t $D/voiceauto_test.cpp $(rxlib plain -O2) -pthread
+      D=$(stage voiceauto dsp.h dsp.cpp analog_rx.h pager_multi.h spur_filter.h cw.h dfm.h m10.h m20.h sonde_fsk.h dstar.h ysf.h m17.h tetra.h tetrapol.h p25.h p25_voice.h tetra_dmo.h tetra_speech.h tetra_voice.h voice_auto.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h rs41.h vdl2.h dmr.h dpmr.h nxdn.h rds.h common.h fifo_writer.h)
+      cp $T/dsp/audio_out.h $T/dstar/dv_signal.h $T/dstar/dstar_tx.h $T/ysf/ysf_tx.h $T/m17/m17_tx.h $T/tetrapol/netid_signals.h $T/tetrapol/tetrapol_tx.h $T/p25/p25_tx.h $T/p25voice/p25_ldus.h $T/nxdn/nxdn_tx.h $T/voiceauto/tetra_dmo_tx.h $T/tetravoice/tetra_voice_tx.h $T/voiceauto/voiceauto_test.cpp $D/
+      openacelp $D
+      g++ -O2 -std=c++17 -DNETID_P25 -I$D -I$ROOT/third_party/openacelp/include -o $D/t $D/voiceauto_test.cpp $(rxlib plain -O2) $D/oa_*.o -pthread
       S=$(samples dmr)
       $D/t $S/dmr_repeater.f32 $S/dmr_late_entry.f32 ;;
     tetrapol)
@@ -360,6 +370,11 @@ for t in $TESTS; do
       g++ $ASAN -std=c++17 -I$D -o $D/t $D/p25_test.cpp $(rxlib asan $ASAN) -pthread
       S=$(samples dmr)
       $D/t $S/dmr_repeater.f32 $S/dmr_weak_100ppm.f32 ;;
+    tetravoice)
+      D=$H/tetravoice; mkdir -p $D
+      openacelp $D
+      g++ -O2 -std=c++17 -I$APP -I$ROOT/third_party/openacelp/include -o $D/t $T/tetravoice/tetravoice_test.cpp $(rxlib plain -O2) $D/oa_*.o -pthread
+      $D/t ;;
     p25voice)
       D=$H/p25voice; mkdir -p $D
       for f in ecc mbelib imbe7200x4400 ambe3600x2400 ambe3600x2450; do gcc -w -O2 -I$ROOT/third_party/mbelib -c $ROOT/third_party/mbelib/$f.c -o $D/$f.o; done

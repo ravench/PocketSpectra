@@ -29,7 +29,7 @@ env:
   #      tests that need the recordings or the host builds of rtl_433, multimon-ng and dump1090,
   #      so those are fetched and built once
   SHARD_1: iridium wmbus dcf77 tetra lrpt mbelib lora
-  SHARD_2: tetrapol hdlc4800 mpt1327 p25 p25voice ysf dstar navtex
+  SHARD_2: tetrapol hdlc4800 mpt1327 p25 p25voice tetravoice ysf dstar navtex
   SHARD_3: rtty sstv fax dpmr cw ft8 apt m17 psk
   SHARD_4: dsp wfm snr tone scan spur search tunerfilter perf nr afc sonde sonde_dfm sonde_m10 sonde_m20 sonde_types vdl2 dmr nxdn rds ais acars engine dab ism adsb pager aprs packet selcall
 jobs:

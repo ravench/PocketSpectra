@@ -18,6 +18,7 @@
 #include "dstar.h"
 #include "dmr_voice.h"
 #include "p25_voice.h"
+#include "tetra_voice.h"
 #include "ysf.h"
 #include "m17.h"
 #include "m17_voice.h"
@@ -274,6 +275,7 @@ JNIEXPORT void JNICALL FN(setNxdnDecoder)(JNIEnv*, jobject, jint baud) { E().ana
 static DstarDecoder dstarRx;
 static YsfDecoder ysfRx;
 static P25VoiceDecoder p25VoiceRx;
+static TetraVoice tetraVoiceRx;
 static DmrVoice dvVoice;  // used only on the processing thread, inside the sink
 // The automatic choice of the digital voice mode (voice_auto.h): all voice decoders side by side,
 // and TETRA, Tetrapol and P25 recognised by their type
@@ -304,8 +306,15 @@ static void p25Speech(const char f[8][23], bool first) {
     dvVoice.imbe(f, pcm);
     E().analog.voicePcm(1, pcm);
 }
-JNIEXPORT void JNICALL FN(setSignallingDecoder)(JNIEnv*, jobject, jint which) {  // 0 off, 1 D-STAR, 2 System Fusion, 3 P25 voice
+static void tetraSpeech(const float* pcm8k, bool first) {
+    if (!voiceAuto.speaks(VoiceAuto::TetraTalk, first)) return;
+    float pcm[160];
+    for (int i = 0; i < 160; i++) pcm[i] = pcm8k[i] / 8;  // 16-bit speech to about mbelib's level, as M17Voice
+    E().analog.voicePcm(1, pcm);
+}
+JNIEXPORT void JNICALL FN(setSignallingDecoder)(JNIEnv*, jobject, jint which) {  // 0 off, 1 D-STAR, 2 System Fusion, 3 P25 voice, 4 TETRA speech
     E().analog.setSignallingSink(nullptr);  // waits for a feed() in progress
+    E().analog.setVoiceIqSink(nullptr);
     if (which == 1) {
         { std::lock_guard<std::mutex> l(voiceRetuneMtx); dstarRx.reset(); }
         dstarRx.setVoiceSink(dstarSpeech);
@@ -318,6 +327,10 @@ JNIEXPORT void JNICALL FN(setSignallingDecoder)(JNIEnv*, jobject, jint which) { 
         { std::lock_guard<std::mutex> l(voiceRetuneMtx); p25VoiceRx.reset(); }
         p25VoiceRx.setVoiceSink(p25Speech);
         E().analog.setSignallingSink([](const float* x, size_t n) { p25VoiceRx.feed(x, n); });
+    } else if (which == 4) {
+        { std::lock_guard<std::mutex> l(voiceRetuneMtx); tetraVoiceRx.reset(); }
+        tetraVoiceRx.setVoiceSink(tetraSpeech);
+        E().analog.setVoiceIqSink([](const cf* x, size_t n) { tetraVoiceRx.feed(x, n); });
     }
 }
 // TETRA network display: decoder kept here, fed with the complex channel samples (AM 25 kHz filter)
@@ -532,6 +545,7 @@ static void voiceRetuned(int64_t hz) {
     ysfRx.retuned(hz);
     m17Rx.retuned(hz);
     p25VoiceRx.retuned(hz);
+    tetraVoiceRx.retuned(hz);
     voiceAuto.retuned(hz);
 }
 // M17's Codec 2 speech to the output; in the automatic choice only once M17 has won
@@ -549,17 +563,19 @@ JNIEXPORT void JNICALL FN(setM17Decoder)(JNIEnv*, jobject, jboolean on) {
     m17Rx.setVoiceSink(m17Speech);
     E().analog.setSignallingSink([](const float* x, size_t n) { m17Rx.feed(x, n); });
 }
-// mask: bit k = the voice mode of ordinal k (DMR, dPMR, NXDN48, NXDN96, D-STAR, YSF, M17, P25)
-// is a candidate, bit 8 = recognise TETRA, Tetrapol and P25, bit 9 = play analogue FM when the channel
+// mask: bit k = the voice mode of ordinal k (DMR, dPMR, NXDN48, NXDN96, D-STAR, YSF, M17, P25,
+// TETRA) is a candidate, bit 9 = recognise TETRA, Tetrapol and P25, bit 10 = play analogue FM when the channel
 // carries no digital signal; 0 = off (the decoder switches apply)
 JNIEXPORT void JNICALL FN(setVoiceAuto)(JNIEnv*, jobject, jint mask) {
     E().analog.setVoiceAuto(nullptr, nullptr);  // waits for a feed() in progress
     if (mask == 0) { voiceAuto.stop(); return; }
     E().analog.setSignallingSink(nullptr);
-    m17Rx.setVoiceSink(m17Speech);  // nothing feeds M17, D-STAR, YSF or P25 now
+    E().analog.setVoiceIqSink(nullptr);
+    m17Rx.setVoiceSink(m17Speech);  // nothing feeds M17, D-STAR, YSF, P25 or TETRA now
     dstarRx.setVoiceSink(dstarSpeech);
     ysfRx.setVoiceSink(ysfSpeech);
     p25VoiceRx.setVoiceSink(p25Speech);
+    tetraVoiceRx.setVoiceSink(tetraSpeech);
     VoiceAuto::Decoders d;
     d.dmr = &E().analog.dmr;
     d.dpmr = &E().analog.dpmr;
@@ -572,6 +588,7 @@ JNIEXPORT void JNICALL FN(setVoiceAuto)(JNIEnv*, jobject, jint mask) {
     d.tetrapol = &tetrapolRx;
     d.p25 = &p25Rx;
     d.p25Voice = &p25VoiceRx;
+    d.tetraVoice = &tetraVoiceRx;
     voiceAuto.start((unsigned)mask, d);
     E().analog.setVoiceAuto([](const cf* pre, const cf* chan, const float* disc, size_t n, int hz, bool carrier) { voiceAuto.feed(pre, chan, disc, n, hz, carrier); },
                             [](int k) { return voiceAuto.plays(k); }, [] { return voiceAuto.fm(); });
@@ -596,6 +613,7 @@ JNIEXPORT jfloatArray JNICALL FN(voiceAutoPoll)(JNIEnv* env, jobject) {
  *  (type: V voice 3200, W voice + data 1600, D data, P packet, empty = LSF not yet received; CAN -1 = unknown;
  *  each M record tells all that is known of the transmission; the text is the last field and holds no '|')
  *  P25: A|kind(V start / H more known / E end)|NAC|caller|talk group or called unit|group|encrypted|emergency (IDs 0 = not known yet)
+ *  TETRA: T|kind(V start / H more known / E end)|1 Direct Mode or 0 base station|timeslot|MCC|MNC|caller|called group or radio|encrypted
  *  DMR Capacity Plus: C|cc|linked|rest LSN|site|neighbours as site:rest separated by ','|busy logical slots as
  *  LSN:G:talk group or LSN:P:radio ID (private or data call) separated by ',' ("" none, "?" not known); 0 = not known.
  *  At most one per poll, when a Capacity Plus CSBK came since the last one and the system was seen at least twice
@@ -661,6 +679,10 @@ JNIEXPORT jstring JNICALL FN(digitalVoicePoll)(JNIEnv* env, jobject) {
         snprintf(line, sizeof line, "A|%c|%d|%u|%u|%d|%d|%d\n", kKind[e.kind], e.nac, e.src, e.dst, e.group ? 1 : 0, e.encrypted ? 1 : 0, e.emergency ? 1 : 0);
         s += line;
     }
+    for (auto& e : tetraVoiceRx.poll()) {
+        snprintf(line, sizeof line, "T|%c|%d|%d|%d|%d|%u|%u|%d\n", kKind[e.kind], e.direct ? 1 : 0, e.slot, e.mcc, e.mnc, e.src, e.dst, e.encrypted ? 1 : 0);
+        s += line;
+    }
     for (auto& e : m17Rx.poll()) {
         static const char kKind[] = {'V', 'H', 'E'};
         const char* type = !e.lsf ? "" : e.packet ? "P" : e.dataType == 2 ? "V" : e.dataType == 3 ? "W" : e.dataType == 1 ? "D" : "?";
@@ -693,10 +715,10 @@ JNIEXPORT void JNICALL FN(setVolume)(JNIEnv*, jobject, jfloat v) { E().audio.set
 
 // Sync words of the digital voice decoders found so far (the channel scan checks whether a
 // channel carries the chosen mode); M17 counts frames that passed their checks
-JNIEXPORT jlong JNICALL FN(voiceSyncs)(JNIEnv*, jobject) { return E().analog.dmr.syncs() + E().analog.dpmr.syncs() + E().analog.nxdn.syncs() + E().analog.nxdnHi.syncs() + dstarRx.syncs() + ysfRx.syncs() + m17Rx.syncs() + p25VoiceRx.syncs(); }
+JNIEXPORT jlong JNICALL FN(voiceSyncs)(JNIEnv*, jobject) { return E().analog.dmr.syncs() + E().analog.dpmr.syncs() + E().analog.nxdn.syncs() + E().analog.nxdnHi.syncs() + dstarRx.syncs() + ysfRx.syncs() + m17Rx.syncs() + p25VoiceRx.syncs() + tetraVoiceRx.good(); }
 // How far beside the tuned frequency the carrier was at the last sync of a decoder (Hz, positive:
 // above): 0 DMR, 1 dPMR, 2 NXDN (the NXDN96 one when the automatic choice found NXDN96), 3 D-STAR,
-// 4 System Fusion, 5 M17, 6 P25; the discriminator's DC there
+// 4 System Fusion, 5 M17, 6 P25 (TETRA tells none: 0); the discriminator's DC there
 JNIEXPORT jfloat JNICALL FN(voiceOffsetHz)(JNIEnv*, jobject, jint decoder) {
     const NxdnDecoder& nxdn = voiceAuto.on() && voiceAuto.plays(VoiceAuto::Nxdn96) ? E().analog.nxdnHi : E().analog.nxdn;
     const float dc = decoder == 0 ? E().analog.dmr.syncDc() : decoder == 1 ? E().analog.dpmr.syncDc() : decoder == 2 ? nxdn.syncDc()

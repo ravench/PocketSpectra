@@ -67,7 +67,7 @@ import java.util.Locale
 /**
  * Digitale Sprache: every digital voice mode in one place. "Auto" (the default) detects the mode
  * of each transmission (DMR, dPMR, NXDN48/96, D-STAR, System Fusion, M17, P25) and recognises
- * TETRA, Tetrapol and a P25 control channel by their type only; a standard picked in the drop-down runs only its decoder
+ * Tetrapol, a P25 control channel and TETRA while nobody speaks by their type only; a standard picked in the drop-down runs only its decoder
  * (NXDN with its rate detected). DMR, dPMR and NXDN: digital radio voice (amateur repeaters,
  * professional users, digital PMR446): who talks (talk group / target, radio ID, time slot, colour
  * code), call log, speech through the phone speaker. Encrypted calls stay silent. D-STAR and System
@@ -107,13 +107,14 @@ fun DigitalVoiceScreen() {
             ScreenHeader(
                 icon = Icons.AutoMirrored.Filled.Message,
                 title = tr("Digitale Sprache"),
-                description = tr("Auto erkennt bei jeder Sendung DMR, dPMR, NXDN, D-STAR, YSF, M17 und P25; TETRA, Tetrapol und P25-Steuerkanäle nur als Netzart. Oder eine Betriebsart fest wählen.") +
+                description = tr("Auto erkennt bei jeder Sendung DMR, dPMR, NXDN, D-STAR, YSF, M17, P25 und TETRA; Tetrapol und P25-Steuerkanäle nur als Netzart. Oder eine Betriebsart fest wählen.") +
                     " " + tr("Ohne Digitalfunk spielt Auto den Kanal als analoges FM.") +
                     " " + tr("Digitaler Sprechfunk: DMR-Relais (meist 438–439 MHz) und dPMR446 (446,0–446,2 MHz). Verschlüsseltes bleibt stumm.") +
                     " " + tr("NXDN48 (6,25 kHz) und NXDN96 (12,5 kHz): wer mit wem spricht, RAN und Sprache.") +
                     " " + tr("D-STAR und YSF: Rufzeichen, Relais und Sprache.") +
                     " " + tr("M17: Rufzeichen, Text, Position und Sprache.") +
-                    " " + tr("P25 (Phase 1): Sprechgruppe, Kennungen und Sprache."),
+                    " " + tr("P25 (Phase 1): Sprechgruppe, Kennungen und Sprache.") +
+                    " " + tr("TETRA: Sprache im Direktmodus (mit Kennungen) und von Basisstationen."),
                 running = active,
                 startLabel = tr("Empfang starten"),
                 onStart = { Radio.startDigitalVoice() },
@@ -295,8 +296,8 @@ internal fun RecognisedCard(s: VoiceSystem, f: VoiceFound, freq: Long) {
                 fontSize = Type.Body,
             )
             Text(
-                if (s == VoiceSystem.TETRA_DMO) tr("Direktmodus von Funkgerät zu Funkgerät: nur erkannt, nichts dekodiert.")
-                else tr("Nur die Netzart wird erkannt, keine Sprache und kein Verkehr."),
+                if (s == VoiceSystem.TETRA_DMO) tr("Direktmodus von Funkgerät zu Funkgerät: noch kein Gespräch zu lesen.")
+                else if (s == VoiceSystem.TETRA) tr("Netz erkannt, gerade kein Gespräch auf diesem Träger.") else tr("Nur die Netzart wird erkannt, keine Sprache und kein Verkehr."),
                 color = TextDim, fontSize = Type.Hint,
             )
             s.function?.let { fn ->
@@ -500,7 +501,7 @@ internal fun CallCard(c: VoiceCall, highlight: Boolean) {
                     c.mode.label,
                     c.info.ifEmpty { null },
                     if (!c.mode.speech || (c.mode.nxdnBaud > 0 && c.info == "EFR") || (c.mode == VoiceMode.YSF && c.info.startsWith("Data FR"))) tr("ohne Sprache") else null,
-                    if (c.mode == VoiceMode.DMR && c.slot > 0) tr("Zeitschlitz {0}", c.slot) else null,
+                    if ((c.mode == VoiceMode.DMR || c.mode == VoiceMode.TETRA) && c.slot > 0) tr("Zeitschlitz {0}", c.slot) else null,
                     if (c.colorCode < 0) null else if (c.mode.nxdnBaud > 0) "RAN ${c.colorCode}" else if (c.mode == VoiceMode.P25) "NAC %03X".format(c.colorCode) else tr("Farbcode {0}", c.colorCode),
                 ).plus(m17Details(c)).joinToString(" · "),
                 color = TextDim, fontSize = Type.Hint,

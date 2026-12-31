@@ -9298,5 +9298,29 @@
 [
 "P25 (Phase 1): Sprechgruppe, Kennungen und Sprache.",
 "ui/DigitalVoiceScreen.kt:116"
+],
+[
+"Direktmodus",
+"sdr/DigitalVoice.kt:494"
+],
+[
+"Basisstation",
+"sdr/DigitalVoice.kt:494"
+],
+[
+"Auto erkennt bei jeder Sendung DMR, dPMR, NXDN, D-STAR, YSF, M17, P25 und TETRA; Tetrapol und P25-Steuerkanäle nur als Netzart. Oder eine Betriebsart fest wählen.",
+"ui/DigitalVoiceScreen.kt:110"
+],
+[
+"TETRA: Sprache im Direktmodus (mit Kennungen) und von Basisstationen.",
+"ui/DigitalVoiceScreen.kt:117"
+],
+[
+"Direktmodus von Funkgerät zu Funkgerät: noch kein Gespräch zu lesen.",
+"ui/DigitalVoiceScreen.kt:299"
+],
+[
+"Netz erkannt, gerade kein Gespräch auf diesem Träger.",
+"ui/DigitalVoiceScreen.kt:300"
 ]
 ]

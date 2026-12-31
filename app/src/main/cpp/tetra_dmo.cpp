@@ -94,6 +94,7 @@ void TetraDmoDetector::step(long long i) {
         level_ = level_ <= 0 ? p : level_ + 0.25f * (p - level_);
         st_.lastAt = (long long)std::llround((double)at * 2.0 / 3.0);
         anchor_ = at;
+        if (sink_) sink_(at);
     };
     // DSB: the peak of the training correlation, then the frequency correction and P3 at it
     const float r = corr(y_, i);

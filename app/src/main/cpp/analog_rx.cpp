@@ -653,6 +653,7 @@ void AnalogRx::processNarrow(const cf* in, size_t n, bool atAudioRate) {
     afcUpdate(m);
     if (vdl2On_.load(std::memory_order_relaxed)) vdl2.feed(nar_.data(), m);
     if (iqSink_) iqSink_(nar_.data(), m);
+    if (voiceIqSink_) voiceIqSink_(nar_.data(), m);
 
     // squelch with 3 dB hysteresis and, in NFM, AM and AM-Sync, a hang time: a dip under the
     // threshold (a carrier fading as its source moves) closes only once it lasted kSqHang. Only
@@ -702,7 +703,7 @@ void AnalogRx::processNarrow(const cf* in, size_t n, bool atAudioRate) {
     const bool tap = tapOn_.load() && demod_ == Demod::NFM;
     if (tap && tapIn_.size() < m) tapIn_.resize(m);
     const bool muted = audioMuted_.load();
-    const bool digitalVoice = dmrOn_.load() || dpmrOn_.load() || nxdnOn_.load() || sigSink_ || autoOn;
+    const bool digitalVoice = dmrOn_.load() || dpmrOn_.load() || nxdnOn_.load() || sigSink_ || voiceIqSink_ || autoOn;
     // tone squelch: decided per block (the detector itself works in 0.1 s steps)
     const int tm = demod_ == Demod::NFM ? toneMode_.load() : 0, tv = toneValue_.load();
     // DCS: the same bit stream has two names (023 inverted = 047 normal), the detector knows one
@@ -828,8 +829,11 @@ void AnalogRx::processNarrow(const cf* in, size_t n, bool atAudioRate) {
             const double rms = std::sqrt(hf / (double)std::max<size_t>(sondeBuf_.size(), 1));
             fmPlays = 20 * std::log10(0.3 * std::max(bandwidth_, 1000) / 2 / (rms + 1e-3)) >= kAutoFmQuietDb;
         }
+        // a radio that sends in one of four timeslots (TETRA Direct Mode) is off for 42 ms in between
+        if (open) voiceOpenAt_ = samplesIn_;
+        const bool on = samplesIn_ - voiceOpenAt_ < kAudioRate * 8 / 100;
         if (!fmPlays)
-            for (size_t i = 0; i < m; i++) stereoOut_[2 * i] = stereoOut_[2 * i + 1] = open ? voiceTmp_[i] : 0.f;
+            for (size_t i = 0; i < m; i++) stereoOut_[2 * i] = stereoOut_[2 * i + 1] = on ? voiceTmp_[i] : 0.f;
         if (samplesIn_ - dmrLastVoice_ > kAudioRate) dmrPlaySlot_.store(0);
     }
     audio_.write(stereoOut_.data(), m);

@@ -23,6 +23,7 @@
 // trunked main carrier (TetraDecoder) win over this.
 #include <complex>
 #include <cstdint>
+#include <functional>
 #include <vector>
 
 class TetraDmoDetector {
@@ -38,6 +39,9 @@ public:
     };
     TetraDmoDetector() { reset(); }
     void reset();
+    // Called from feed() for each burst taken: the 72 kHz sample of the last symbol of its training
+    // sequence (bit 252). For the speech decoder (tetra_voice.h).
+    void setBurstSink(std::function<void(long long at)> f) { sink_ = std::move(f); }
     void feed(const cf* x, size_t n);
     // receive thread only (the caller publishes what it needs)
     const Stats& stats() const { return st_; }
@@ -71,4 +75,5 @@ private:
     float dnbBest_ = 0;
     long long dnbBestAt_ = -1;
     Stats st_;
+    std::function<void(long long)> sink_;
 };

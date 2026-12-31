@@ -29,7 +29,9 @@
 // second, E|z|^4 / (E|z|^2)^2 (1 for a constant envelope, 2 for noise, about 1.2 for TETRA's
 // pi/4-DQPSK; far more for the bursts of Direct Mode with the carrier off between them), and the
 // share of the power inside the channel filter (TETRA is twice as wide as the 12.5 kHz channel). Nothing of these systems is decoded here beyond what their network display
-// decoders already read, and nothing of it is passed on but the type; TETRA voice is never decoded.
+// decoders already read, and nothing of it is passed on but the type.
+// TETRA speech is a voice mode of its own (TetraVoice): fed with the 25 kHz channel while the check
+// above says there may be TETRA, it wins as soon as somebody speaks; the kinds above then rest.
 //
 // With kFm a channel that carries only analogue FM plays as FM (fm(); AnalogRx's own NFM audio and
 // tone detection): while a carrier is there (the receiver's squelch open and its signal detector
@@ -80,11 +82,12 @@ class TetraDecoder;
 class TetrapolDecoder;
 class P25Decoder;
 class P25VoiceDecoder;
+class TetraVoice;
 
 class VoiceAuto {
 public:
     // the order of VoiceMode in the app (sdr/DigitalVoice.kt)
-    enum Kind { Dmr, Dpmr, Nxdn48, Nxdn96, Dstar, Ysf, M17, P25Voice, kKinds };
+    enum Kind { Dmr, Dpmr, Nxdn48, Nxdn96, Dstar, Ysf, M17, P25Voice, TetraTalk, kKinds };
     enum System { NoSystem = -1, Tetra, TetraDmo, Tetrapol, P25, kSystems };
     static constexpr unsigned kNetworks = 1u << kKinds;
     static constexpr unsigned kFm = 1u << (kKinds + 1);  // play analogue FM when no digital signal is there
@@ -101,6 +104,7 @@ public:
         TetrapolDecoder* tetrapol = nullptr;
         P25Decoder* p25 = nullptr;
         P25VoiceDecoder* p25Voice = nullptr;
+        TetraVoice* tetraVoice = nullptr;  // fed with the 25 kHz channel while there may be TETRA on it
     };
     // mask: bit k = Kind k is a candidate, kNetworks = recognise the network systems; 0 stops.
     // Only while nothing feeds: the decoders of the mask are reset (NXDN set to its rate) by the
@@ -127,11 +131,13 @@ public:
     bool fm() const { return fm_.load(); }
     // voice frames of kind k may go to speech now: the mode that won (always true when off)
     bool plays(int k) const { return mask_.load() == 0 || kind_.load() == k; }
-    // plays(k) for D-STAR, YSF and P25, which share one speech synthesis (mbelib) outside AnalogRx: true
+    // plays(k) for D-STAR, YSF and P25, which share one speech synthesis (mbelib) outside AnalogRx, and TETRA: true
     // when a frame of kind k may go to speech now; sets first when the synthesis must start afresh
     // (the decoder's first frame of a call, or another kind spoke last, e.g. Auto found D-STAR in
     // the middle of a call). Called on the thread that feeds the decoders.
     bool speaks(int k, bool& first) {
+        // TETRA speaks only once it is sure of its call: with that it wins
+        if (k == TetraTalk && mask_.load() && kind_.load() < 0) { kind_.store(k); lastHit_[k] = now_; }
         if (!plays(k)) return false;
         if (spoke_.exchange(k) != k) first = true;
         return true;
@@ -145,13 +151,14 @@ public:
     };
     State state() const;
     // the channel filter each kind is best with (the same as VoiceMode.filter)
-    static int filterHz(int k) { return k == Dpmr || k == Nxdn48 || k == Dstar ? 8000 : k == M17 ? 10000 : 12500; }
+    static int filterHz(int k) { return k == Dpmr || k == Nxdn48 || k == Dstar ? 8000 : k == M17 ? 10000 : k == TetraTalk ? 25000 : 12500; }
     // checks a kind needs within window(k) to win. D-STAR three: its data sync is short (24 bits,
     // three may be wrong) and two in their 420 ms rhythm also come from some other signals; a
     // third, or a header with its CRC and a data sync, does not
     static int needed(int k) { return k == Dmr ? 2 : k == Dstar ? 3 : 1; }
     static int64_t window(int k) { return k == Dstar ? kRate * 3 / 2 : kRate; }
     static constexpr int kNarrowHz = 8000;
+    static constexpr size_t kBefore = kRate / 4;
     static constexpr int64_t kResume = kRate * 3 / 10;     // a decoder not fed this long starts afresh
     static int64_t quiet(int k) { return k == Dstar ? kRate : kRate * 4 / 10; }       // others listen again
     static int64_t hold(int k) { return k == Dstar ? kRate * 2 : kRate * 3 / 2; }     // let go
@@ -182,7 +189,7 @@ public:
     // host test: what the pre-check measured over the last window
     float lastKappa() const { return lastKappa_; }
     float lastInChannel() const { return lastShare_; }
-    // host test: which decoders were fed in the last block (bit k), network decoders from bit 8
+    // host test: which decoders were fed in the last block (bit k), network decoders from bit kKinds
     unsigned lastFed() const { return lastFed_; }
     // host test: the narrow modes take the receiver's discriminator instead of their own filter
     void setNarrowPathForTest(bool on) { narrowPath_ = on; }
@@ -218,6 +225,7 @@ private:
     // network systems
     dsp::DecimatorC wide25_;                 // the 25 kHz channel of TETRA
     std::vector<cf> wideBuf_;
+    std::vector<cf> before_;                 // the last kBefore samples, for a TETRA call's start
     TetraDmoDetector dmo_;
     double ePre_ = 0, ePre4_ = 0, eChan_ = 0;
     int nCheck_ = 0;

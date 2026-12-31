@@ -8,6 +8,7 @@
 #include "nxdn.h"
 #include "p25.h"
 #include "p25_voice.h"
+#include "tetra_voice.h"
 #include "tetra.h"
 #include "tetrapol.h"
 #include "ysf.h"
@@ -84,6 +85,7 @@ void VoiceAuto::restart() {
     for (int k = 0; k < kKinds; k++) nHits_[k] = 0;
     for (int s = 0; s < kSystems; s++) { sysAt_[s] = 0; sysSeen_[s] = false; }
     tetraUntil_ = netUntil_ = narrowSince_ = -1;
+    before_.clear();
     std::fill(std::begin(dmoWin_), std::end(dmoWin_), 0);
     dmoWinStart_ = now_;
     dmoWinPos_ = 0;
@@ -116,6 +118,7 @@ void VoiceAuto::resetKind(int k) {
         case Ysf: if (d_.ysf) d_.ysf->reset(); break;
         case M17: if (d_.m17) d_.m17->reset(); break;
         case P25Voice: if (d_.p25Voice) d_.p25Voice->reset(); break;
+        case TetraTalk: if (d_.tetraVoice) d_.tetraVoice->reset(); break;
         default: break;
     }
 }
@@ -140,7 +143,7 @@ void VoiceAuto::feed(const cf* pre, const cf* chan, const float* disc, size_t n,
     const bool quietW = w >= 0 && now_ - lastHit_[w] > quiet(w);
     unsigned fed = 0;
     for (int k = 0; k < kKinds; k++)
-        if ((mask & (1u << k)) && (w < 0 || quietW || k == w)) fed |= 1u << k;
+        if ((mask & (1u << k)) && (w < 0 || quietW || k == w) && k != TetraTalk) fed |= 1u << k;  // TETRA: below, with the networks
     // the narrow modes' own filter, while the receiver's is wider
     bool narrow = false;
     if (narrowPath_ && chanHz > kNarrowHz + 500)
@@ -221,6 +224,16 @@ void VoiceAuto::feed(const cf* pre, const cf* chan, const float* disc, size_t n,
             nCheck_ = 0;
             if (wideCandidate(lastKappa_, lastShare_)) {
                 if (!tetraFed_ && d_.tetra) { d_.tetra->reset(); tetraBursts_ = tetraSlots_ = 0; }
+                if (!tetraFed_ && d_.tetraVoice && (mask & (1u << TetraTalk))) {
+                    // who calls whom is said in the first 60 ms, before this check has seen them
+                    d_.tetraVoice->reset();
+                    if (!before_.empty()) {
+                        if (wideBuf_.size() < before_.size()) wideBuf_.resize(before_.size());
+                        wide25_.process(before_.data(), before_.size(), wideBuf_.data());
+                        d_.tetraVoice->feed(wideBuf_.data(), before_.size());
+                        before_.clear();
+                    }
+                }
                 tetraUntil_ = now_ + kNetOpen;
             }
             if (narrowCandidate(lastKappa_, lastShare_)) {
@@ -237,7 +250,7 @@ void VoiceAuto::feed(const cf* pre, const cf* chan, const float* disc, size_t n,
                 netUntil_ = now_ + kNetOpen;
             }
         }
-        const bool voice = kind_.load() >= 0;
+        const bool voice = kind_.load() >= 0 && kind_.load() != TetraTalk;
         unsigned netFed = 0;
         tetraFed_ = !voice && now_ < tetraUntil_;
         if (tetraFed_) {
@@ -245,13 +258,25 @@ void VoiceAuto::feed(const cf* pre, const cf* chan, const float* disc, size_t n,
             wide25_.process(pre, n, wideBuf_.data());
             if (d_.tetra) d_.tetra->feed(wideBuf_.data(), n);
             dmo_.feed(wideBuf_.data(), n);
-            netFed |= 1u << (8 + Tetra) | 1u << (8 + TetraDmo);
+            if (d_.tetraVoice && (mask & (1u << TetraTalk))) {
+                d_.tetraVoice->feed(wideBuf_.data(), n);
+                if (d_.tetraVoice->talking()) {  // one that is encrypted wins too, silent
+                    kind_.store(TetraTalk);
+                    system_.store(NoSystem);
+                    lastHit_[TetraTalk] = now_;
+                    tetraUntil_ = now_ + kNetOpen;  // with TETRA's channel filter the check above sees nothing outside it
+                }
+            }
+            netFed |= 1u << (kKinds + Tetra) | 1u << (kKinds + TetraDmo);
+        } else if (mask & (1u << TetraTalk)) {
+            before_.insert(before_.end(), pre, pre + n);
+            if (before_.size() > 2 * kBefore) before_.erase(before_.begin(), before_.end() - (long)kBefore);
         }
         netFed_ = !voice && now_ < netUntil_;
         if (netFed_) {
             if (d_.tetrapol) d_.tetrapol->feed(chan, n);
             if (d_.p25) d_.p25->feed(chan, n);
-            netFed |= 1u << (8 + Tetrapol) | 1u << (8 + P25);
+            netFed |= 1u << (kKinds + Tetrapol) | 1u << (kKinds + P25);
         }
         lastFed_ |= netFed;
         if (nCheck_ == 0) netDecide();

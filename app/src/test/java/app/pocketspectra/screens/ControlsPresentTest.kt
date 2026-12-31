@@ -199,6 +199,7 @@ class ControlsPresentTest {
         see("D-07", "D-STAR")
         see("D-08", "YSF")
         see("D-16", "P25")
+        see("D-19", "TETRA")
         see("D-09", "M17")
         see("D-12", "NXDN48")
         see("D-12", "NXDN96")
@@ -491,10 +492,10 @@ class ControlsPresentTest {
         done()
     }
 
-    /** D-STAR, System Fusion and P25 speak like the other modes: the squelch for the sound is offered, no note that the voice is not decoded. */
+    /** D-STAR, System Fusion, P25 and TETRA speak like the other modes: the squelch for the sound is offered, no note that the voice is not decoded. */
     @Test fun dstarAndYsfOfferTheSquelch() {
         start(Function.DIGIVOICE, Demod.NFM, 1)
-        for ((c, m) in listOf(app.pocketspectra.sdr.VoiceChoice.DSTAR to app.pocketspectra.sdr.VoiceMode.DSTAR, app.pocketspectra.sdr.VoiceChoice.YSF to app.pocketspectra.sdr.VoiceMode.YSF, app.pocketspectra.sdr.VoiceChoice.P25 to app.pocketspectra.sdr.VoiceMode.P25)) {
+        for ((c, m) in listOf(app.pocketspectra.sdr.VoiceChoice.DSTAR to app.pocketspectra.sdr.VoiceMode.DSTAR, app.pocketspectra.sdr.VoiceChoice.YSF to app.pocketspectra.sdr.VoiceMode.YSF, app.pocketspectra.sdr.VoiceChoice.P25 to app.pocketspectra.sdr.VoiceMode.P25, app.pocketspectra.sdr.VoiceChoice.TETRA to app.pocketspectra.sdr.VoiceMode.TETRA)) {
             set(Radio, "_voiceChoice", c)
             set(Radio, "_voiceMode", m)
             compose.waitForIdle()

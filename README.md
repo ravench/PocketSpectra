@@ -30,7 +30,7 @@
 | 🎶 **DAB+** | Sendersuchlauf 5A–13F, Favoriten, Radiotext und Slideshow |
 | ✈️ **Flugzeuge** | ADS-B auf 1090 MHz mit Karte, Flugspuren, Radar, Foto, Airline und Route; ACARS (4 Kanäle) und VDL2 |
 | 🌡️ **Funksensoren** | Über 250 Sensortypen auf 433 / 868 / 315 / 915 MHz (rtl_433), dazu Signalanalyse mit Rohsignal |
-| 🎙️ **Digitaler Sprechfunk** | DMR, dPMR, NXDN, D-STAR, System Fusion und M17 mit Sprache |
+| 🎙️ **Digitaler Sprechfunk** | DMR, dPMR, NXDN, D-STAR, System Fusion, M17, P25 und TETRA mit Sprache |
 | 🛰️ **Satelliten & Wetter** | Überflugvorhersage, Meteor-LRPT, Amateurfunk-Satelliten mit Doppler-Nachführung, automatischer Empfang am Überflug; Radiosonden (RS41, DFM, M10/M20) mit Flugbahn und Landeschätzung |
 | 🚢 **Schiffe & APRS** | AIS auf beiden Kanälen, APRS 1200/9600 Bd mit Karte und Paket-Monitor |
 | 📟 **Digitale Betriebsarten** | Pager (POCSAG, FLEX), SSTV, Wetterfax, RTTY, PSK31, NAVTEX, LoRa (Meshtastic, MeshCore, LoRa-APRS), FT8/FT4, DCF77-Zeitzeichen, Netzanzeige für TETRA, Tetrapol und P25, MPT1327-Kanalanzeige, Erkennung von HDLC-Datenfunk mit 4800 bit/s, Erkennung von Funk-Zählern (Wireless M-Bus), Erkennung der Iridium-Satelliten, DECT-Belegung (mit HackRF/rad1o), Morse-Decoder |

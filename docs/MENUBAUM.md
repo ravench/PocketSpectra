@@ -48,8 +48,8 @@ Aufbau der App (1.19.0). Unten: Analog · Digital · bis zu 3 Favoriten (Decoder
     - Darunter: Bereich ▾ und seine Decoder
     - **Sprechfunk digital** (Gruppe über den Daten-Decodern)
       - Digitale Sprache
-        - Betriebsart ▾: Auto · DMR · dPMR · NXDN · D-STAR · YSF · M17 · P25
-        - Auto: gefundene Betriebsart („Auto · DMR“); TETRA, TETRA DMO, Tetrapol, P25-Steuerkanal nur erkannt → Netzanzeige öffnen
+        - Betriebsart ▾: Auto · DMR · dPMR · NXDN · D-STAR · YSF · M17 · P25 · TETRA
+        - Auto: gefundene Betriebsart („Auto · DMR“); TETRA und TETRA DMO ohne Gespräch, Tetrapol, P25-Steuerkanal nur erkannt → Netzanzeige öffnen
         - Filter
         - Rauschsperre
         - Kanalsuche (mit fester Betriebsart)

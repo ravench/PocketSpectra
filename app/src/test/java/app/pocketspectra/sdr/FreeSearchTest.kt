@@ -128,7 +128,7 @@ class FreeSearchTest {
         assertEquals(-2_500, freeOffsetHz(-2_500f))
         assertEquals(0, freeOffsetHz(2_600f))
         assertEquals(0, freeOffsetHz(Float.NaN))
-        assertEquals(setOf(0, 1, 2, 3, 4, 5, 6), VoiceMode.entries.map { voiceDecoder(it) }.toSet())
+        assertEquals(setOf(0, 1, 2, 3, 4, 5, 6, 7), VoiceMode.entries.map { voiceDecoder(it) }.toSet())
     }
 
     // ---------------------------------------------------------------- the scan loop

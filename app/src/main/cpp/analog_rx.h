@@ -143,6 +143,9 @@ public:
     // Decoders kept outside this class (TETRA in jni.cpp) get the complex channel samples here: 48 kHz,
     // after the channel filter, unsquelched. Called from onSamples() under mtx_.
     void setIqSink(std::function<void(const std::complex<float>*, size_t)> f) { std::lock_guard<std::mutex> l(mtx_); iqSink_ = std::move(f); }
+    // The same samples for a digital voice decoder (TETRA speech, 25 kHz channel filter): while it is
+    // set the output plays what voicePcm() is given, as with setSignallingSink().
+    void setVoiceIqSink(std::function<void(const std::complex<float>*, size_t)> f) { std::lock_guard<std::mutex> l(mtx_); voiceIqSink_ = std::move(f); }
     // Decoded digital speech (160 samples at 8 kHz) of time slot [slot] for the output; the
     // slot that talks first is played until it has been quiet for 0.5 s.
     void voicePcm(int slot, const float* pcm8k);
@@ -358,7 +361,8 @@ private:
     // windows: noise alone 0-1 dB, the end of a call within a block no more than a few)
     static constexpr float kAutoFmQuietDb = 6.f;
     int detResetSeq_ = 0;      // det_.seq() when the detector started afresh
-    std::function<void(const std::complex<float>*, size_t)> iqSink_;
+    std::function<void(const std::complex<float>*, size_t)> iqSink_, voiceIqSink_;
+    int64_t voiceOpenAt_ = INT64_MIN / 2;  // digital voice: when the squelch was open last
     std::atomic<float> afcHz_{0};
     cf afcPrev_{0, 0}, afcAcc_{0, 0};
     // the signal test of the AFC: the channel samples against those afcLag_ samples earlier

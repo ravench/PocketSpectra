@@ -3200,6 +3200,18 @@ es Emergencia
 fr Urgence
 pt Emergência
 zh 紧急呼叫
+@ Direktmodus
+en Direct mode
+es Modo directo
+fr Mode direct
+pt Modo direto
+zh 直通模式
+@ Basisstation
+en Base station
+es Estación base
+fr Station de base
+pt Estação base
+zh 基站
 @ FIFO-Fehler: {0}
 en FIFO error: {0}
 es Error de FIFO: {0}
@@ -5695,12 +5707,12 @@ es %s · Doppler %+.1f kHz corregido
 fr %s · Doppler %+.1f kHz suivi
 pt %s · Doppler %+.1f kHz corrigido
 zh %s · 已跟踪多普勒 %+.1f kHz
-@ Auto erkennt bei jeder Sendung DMR, dPMR, NXDN, D-STAR, YSF, M17 und P25; TETRA, Tetrapol und P25-Steuerkanäle nur als Netzart. Oder eine Betriebsart fest wählen.
-en Auto detects DMR, dPMR, NXDN, D-STAR, YSF, M17 and P25 in every transmission; TETRA, Tetrapol and P25 control channels only as the kind of network. Or pick one mode.
-es Auto detecta DMR, dPMR, NXDN, D-STAR, YSF, M17 y P25 en cada transmisión; TETRA, Tetrapol y los canales de control P25 solo como tipo de red. O elige un modo fijo.
-fr Auto détecte DMR, dPMR, NXDN, D-STAR, YSF, M17 et P25 à chaque émission ; TETRA, Tetrapol et les canaux de contrôle P25 seulement comme type de réseau. Ou choisissez un mode fixe.
-pt O Auto deteta DMR, dPMR, NXDN, D-STAR, YSF, M17 e P25 em cada transmissão; TETRA, Tetrapol e os canais de controlo P25 só como tipo de rede. Ou escolha um modo fixo.
-zh 自动模式在每次发射中识别 DMR、dPMR、NXDN、D-STAR、YSF、M17 和 P25；TETRA、Tetrapol 和 P25 控制信道只识别网络类型。也可固定选择一种模式。
+@ Auto erkennt bei jeder Sendung DMR, dPMR, NXDN, D-STAR, YSF, M17, P25 und TETRA; Tetrapol und P25-Steuerkanäle nur als Netzart. Oder eine Betriebsart fest wählen.
+en Auto detects DMR, dPMR, NXDN, D-STAR, YSF, M17, P25 and TETRA in every transmission; Tetrapol and P25 control channels only as the kind of network. Or pick one mode.
+es Auto detecta DMR, dPMR, NXDN, D-STAR, YSF, M17, P25 y TETRA en cada transmisión; Tetrapol y los canales de control P25 solo como tipo de red. O elige un modo fijo.
+fr Auto détecte DMR, dPMR, NXDN, D-STAR, YSF, M17, P25 et TETRA à chaque émission ; Tetrapol et les canaux de contrôle P25 seulement comme type de réseau. Ou choisissez un mode fixe.
+pt O Auto deteta DMR, dPMR, NXDN, D-STAR, YSF, M17, P25 e TETRA em cada transmissão; Tetrapol e os canais de controlo P25 só como tipo de rede. Ou escolha um modo fixo.
+zh 自动模式在每次发射中识别 DMR、dPMR、NXDN、D-STAR、YSF、M17、P25 和 TETRA；Tetrapol 和 P25 控制信道只识别网络类型。也可固定选择一种模式。
 @ Ohne Digitalfunk spielt Auto den Kanal als analoges FM.
 en Without digital radio, Auto plays the channel as analogue FM.
 es Sin radio digital, Auto reproduce el canal como FM analógica.
@@ -5737,6 +5749,12 @@ es P25 (fase 1): grupo de conversación, identificadores y voz.
 fr P25 (phase 1) : groupe de conversation, identifiants et voix.
 pt P25 (fase 1): grupo de conversação, identificadores e voz.
 zh P25（第 1 阶段）：通话组、标识和语音。
+@ TETRA: Sprache im Direktmodus (mit Kennungen) und von Basisstationen.
+en TETRA: voice in direct mode (with IDs) and from base stations.
+es TETRA: voz en modo directo (con identificadores) y de estaciones base.
+fr TETRA : voix en mode direct (avec identifiants) et des stations de base.
+pt TETRA: voz em modo direto (com identificadores) e de estações base.
+zh TETRA：直通模式语音（含标识）和基站语音。
 @ Gespräch läuft
 en Call in progress
 es Llamada en curso
@@ -5899,12 +5917,18 @@ es último hace {0} s
 fr dernier il y a {0} s
 pt último há {0} s
 zh 最近一次在 {0} 秒前
-@ Direktmodus von Funkgerät zu Funkgerät: nur erkannt, nichts dekodiert.
-en Direct mode from radio to radio: recognised only, nothing decoded.
-es Modo directo de radio a radio: solo reconocido, nada decodificado.
-fr Mode direct de poste à poste : seulement reconnu, rien de décodé.
-pt Modo direto de rádio para rádio: só reconhecido, nada descodificado.
-zh 电台之间的直通模式：仅识别，不解码任何内容。
+@ Direktmodus von Funkgerät zu Funkgerät: noch kein Gespräch zu lesen.
+en Direct mode from radio to radio: no call readable yet.
+es Modo directo de radio a radio: todavía no hay ninguna llamada legible.
+fr Mode direct de radio à radio : aucun appel lisible pour l’instant.
+pt Modo direto de rádio para rádio: ainda sem chamada legível.
+zh 电台之间的直通模式：尚无可读取的通话。
+@ Netz erkannt, gerade kein Gespräch auf diesem Träger.
+en Network recognised, no call on this carrier right now.
+es Red reconocida, ahora mismo no hay ninguna llamada en esta portadora.
+fr Réseau reconnu, aucun appel sur cette porteuse pour le moment.
+pt Rede reconhecida, de momento sem chamada nesta portadora.
+zh 已识别网络，此载波上目前没有通话。
 @ Nur die Netzart wird erkannt, keine Sprache und kein Verkehr.
 en Only the kind of network is recognised, no speech and no traffic.
 es Solo se reconoce el tipo de red, sin voz ni tráfico.

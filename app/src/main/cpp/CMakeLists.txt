@@ -138,6 +138,14 @@ target_compile_definitions(codec2 PUBLIC CODEC2_MODE_EN_DEFAULT=0 CODEC2_MODE_32
 target_compile_options(codec2 PRIVATE -w)
 target_link_libraries(codec2 m)
 
+# ---------------------------------------------------------------- OpenACELP (TETRA speech, GPL-3.0-or-later)
+# The decoder only; the encoder (oa_enc.c) is used by the host tests.
+add_library(openacelp STATIC
+    ${TP}/openacelp/src/oa_bits.c ${TP}/openacelp/src/oa_dec.c ${TP}/openacelp/src/oa_dsp.c
+    ${TP}/openacelp/src/oa_tables_tetra.c)
+target_include_directories(openacelp PUBLIC ${TP}/openacelp/include)
+target_compile_options(openacelp PRIVATE -w)
+
 add_library(pocketspectra SHARED
     engine.cpp
     sdr_device.cpp
@@ -159,6 +167,8 @@ add_library(pocketspectra SHARED
     tetrapol.cpp
     p25.cpp
     tetra_dmo.cpp
+    tetra_speech.cpp
+    tetra_voice.cpp
     voice_auto.cpp
     mpt1327.cpp
     hdlc4800.cpp
@@ -187,7 +197,7 @@ add_library(pocketspectra SHARED
     spur_filter.cpp
     spur_cal.cpp
     jni.cpp)
-target_link_libraries(pocketspectra rtlsdr hackrf welle mbe ft8 codec2 aaudio log android)
+target_link_libraries(pocketspectra rtlsdr hackrf welle mbe ft8 codec2 openacelp aaudio log android)
 target_compile_definitions(pocketspectra PRIVATE PS_WITH_MBE)
 target_compile_options(pocketspectra PRIVATE -Wall -Wextra)
 # Only the JNI entry points (JNIEXPORT) are exported: the engine's own code is hidden, the symbols

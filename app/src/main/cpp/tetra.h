@@ -3,7 +3,8 @@
 // station's main carrier, decodes the broadcast channels BSCH (SYNC) and BNCH (SYSINFO) and shows
 // the cell's identity and its advertised services. Own implementation after ETSI EN 300 392-2
 // (clauses 5, 8, 9, 18, 21). On purpose it reads nothing but these two broadcast PDUs: no call
-// set-up, no addresses, no short data and no speech. Only two kinds of block are channel-decoded:
+// set-up, no addresses, no short data and no speech; with a traffic sink set (tetra_voice.h, not the
+// network display) the bursts of the traffic slots are handed on. Only two kinds of block are channel-decoded:
 // block 1 of a synchronization burst (always the BSCH) and the one block 2 per multiframe that the
 // standard reserves for the BNCH, found by its position alone (frame 18, (MN + TN) mod 4 = 1,
 // clause 9.5.2, equation 9.16, counted on from the cell's last SYNC). Every other block 2, that of
@@ -11,6 +12,7 @@
 // of a normal burst is dropped before descrambling and decoding: they can carry any signalling.
 #include <complex>
 #include <cstdint>
+#include <functional>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -80,6 +82,18 @@ public:
     Cell cell() const { std::lock_guard<std::mutex> l(mtx_); return cell_; }
     Stats stats() const { std::lock_guard<std::mutex> l(mtx_); return st_; }
 
+    // The soft bits (1..510, > 0 = 1) of every normal burst of a known cell's slots 1-17 of a frame, for
+    // the speech decoder (tetra_voice.h): slot 1-4, full: one block over the whole slot, else two
+    // halves. Not set (the network display): traffic is dropped as said above. Before feed().
+    using TrafficSink = std::function<void(const float* soft, bool full, int slot, uint32_t ecc30, long long at)>;
+    void setTrafficSink(TrafficSink s) { traffic_ = std::move(s); }
+    // For Direct Mode, whose bursts tetra_dmo.h finds: the soft bits of the burst whose first symbol is
+    // about at sample start of the 72 kHz signal. -1 = not all received yet, 0 = no burst there, else
+    // its training sequence: 1 synchronization burst, 2 and 3 normal bursts.
+    int directBurst(long long start, float soft[511]) const;
+    static constexpr int kFilterDelay = 32;  // samples at 72 kHz
+    long long samples72() const { return outN_; }
+
     // ---- building blocks, public for the host test (own transmitter) ----
     static const uint8_t kSyncSeq[38], kNormal1[22], kNormal2[22], kNormal3[22];
     static uint16_t crc16(const uint8_t* bits, int n);                 // clause 8.2.3.3, register before output
@@ -96,6 +110,7 @@ private:
     bool search();
     void burst();
     float trainCorr(long long start, const uint8_t* seq, int bitFrom, int nbits, cf* rot) const;
+    void softBits(long long b0, cf rot, float soft[511]) const;
     float evm2(long long b0) const;     // squared RMS error vector magnitude of one burst
     float evmAt(long long b0, float tau) const;
     cf atFrac(double t) const;          // matched-filter output between samples (cubic interpolation)
@@ -132,5 +147,6 @@ private:
     mutable std::mutex mtx_;
     Cell cell_;
     bool recogniseOnly_ = false;
+    TrafficSink traffic_;
     Stats st_;
 };

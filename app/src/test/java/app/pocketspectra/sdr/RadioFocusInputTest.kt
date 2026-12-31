@@ -74,7 +74,7 @@ class RadioFocusInputTest {
     @Test fun digitalVoiceIsNarrowOnAChannelAndWideWhileSearching() {
         for (focus in listOf(false, true)) {
             Radio.setFocus(focus)
-            for (mode in listOf(VoiceMode.DMR, VoiceMode.DPMR, VoiceMode.NXDN48, VoiceMode.M17, VoiceMode.DSTAR, VoiceMode.YSF, VoiceMode.P25)) {
+            for (mode in listOf(VoiceMode.DMR, VoiceMode.DPMR, VoiceMode.NXDN48, VoiceMode.M17, VoiceMode.DSTAR, VoiceMode.YSF, VoiceMode.P25, VoiceMode.TETRA)) {
                 Radio.setVoiceMode(mode)
                 Radio.startDigitalVoice(); idle()
                 assertEquals(Function.DIGIVOICE, Radio.function.value)

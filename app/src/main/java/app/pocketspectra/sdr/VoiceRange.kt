@@ -135,9 +135,13 @@ data class VoiceRange(val from: Long, val to: Long, val raster: Int) {
             VoiceMode.YSF -> SearchProfile.YSF
             VoiceMode.M17 -> SearchProfile.M17
             VoiceMode.P25 -> SearchProfile.P25
+            VoiceMode.TETRA -> FREE_TETRA
         }
 
         /** «Frei» for the choice NXDN: NXDN48's lower limit (dPMR's), NXDN96's upper one (M17's). */
         private val FREE_NXDN = SearchProfile.DPMR.copy(maxWidthHz = SearchProfile.M17.maxWidthHz)
+
+        /** «Frei» for TETRA: a Direct Mode radio sends in one of four timeslots, so it dwells like DMR. */
+        private val FREE_TETRA = SearchProfile.TETRA.copy(burstyDwell = true)
     }
 }

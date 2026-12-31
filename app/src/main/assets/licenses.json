@@ -268,6 +268,19 @@
       "noticeFile": "notices/codec2.txt"
     },
     {
+      "id": "openacelp",
+      "name": "OpenACELP (speech codec, TETRA voice)",
+      "version": "5499915",
+      "url": "https://github.com/sp5wwp/OpenACELP",
+      "kind": "app",
+      "path": "third_party/openacelp",
+      "license": "GPL-3.0-or-later",
+      "copyright": [
+        "Wojciech Kaczmarski and the OpenACELP contributors (named in the project's history, no copyright line in the sources)"
+      ],
+      "notice": "Decoder of TETRA's ACELP speech codec (EN 300 395-2), linked into libpocketspectra.so. Written without ETSI's code; the codec's number tables come from the standard."
+    },
+    {
       "id": "libcxx",
       "platform": "android",
       "name": "LLVM libc++ (libc++_shared.so, Android NDK 27.0.12077973)",

@@ -25,13 +25,15 @@
 #include "p25_voice.h"
 #include "tetrapol_tx.h"
 #include "tetra_dmo_tx.h"
+#include "tetra_voice.h"
+#include "tetra_voice_tx.h"
 #include "voice_auto.h"
 #include <chrono>
 #include <map>
 #include <set>
 
 static std::mt19937 rng(11);
-static const char* const kKind[] = {"DMR", "dPMR", "NXDN48", "NXDN96", "D-STAR", "YSF", "M17", "P25"};
+static const char* const kKind[] = {"DMR", "dPMR", "NXDN48", "NXDN96", "D-STAR", "YSF", "M17", "P25", "TETRA"};
 static const char* const kSys[] = {"TETRA", "TETRA DMO", "Tetrapol", "P25"};
 static constexpr unsigned kAll = (1u << VoiceAuto::kKinds) - 1;
 static constexpr unsigned kAuto = kAll | VoiceAuto::kNetworks | VoiceAuto::kFm;  // as the app runs Auto
@@ -54,6 +56,8 @@ struct Heard {
     std::vector<float> quiets;            // the carrier's quieting (dB) whenever it was measured
     int ctcss = -1;                       // the CTCSS tone heard at the end (index)
     int dcs = 0;                          // the DCS code heard at the end
+    std::vector<TetraVoice::Event> tetra;
+    int tetraFrames = 0;                  // TETRA speech played, 20 ms each
     int fmBlocksAfter(size_t b) const;    // blocks with FM from block b on
 };
 
@@ -72,6 +76,7 @@ static Heard listen(const std::vector<uint8_t>& cu8, unsigned mask = kAuto, bool
     TetrapolDecoder tp;
     P25Decoder p25;
     P25VoiceDecoder p25v;
+    TetraVoice tv;
     VoiceAuto va;
     va.setNarrowPathForTest(narrowPath);
     rx.setInputRate(AnalogRx::kNarrowRate);
@@ -81,12 +86,19 @@ static Heard listen(const std::vector<uint8_t>& cu8, unsigned mask = kAuto, bool
     rx.setSquelch(-200.f);
     VoiceAuto::Decoders d;
     d.dmr = &rx.dmr; d.dpmr = &rx.dpmr; d.nxdn48 = &rx.nxdn; d.nxdn96 = &rx.nxdnHi;
-    d.dstar = &ds; d.ysf = &ys; d.m17 = &m17; d.tetra = &te; d.tetrapol = &tp; d.p25 = &p25; d.p25Voice = &p25v;
+    d.dstar = &ds; d.ysf = &ys; d.m17 = &m17; d.tetra = &te; d.tetrapol = &tp; d.p25 = &p25; d.p25Voice = &p25v; d.tetraVoice = &tv;
     va.start(mask, d);
+    Heard h;
+    tv.setVoiceSink([&](const float* pcm, bool first) {
+        if (!va.speaks(VoiceAuto::TetraTalk, first)) return;
+        h.tetraFrames++;
+        float x[160];
+        for (int i = 0; i < 160; i++) x[i] = pcm[i] / 8;
+        rx.voicePcm(1, x);
+    });
     if (sinks) sinks(ds, ys, p25v, va);
     rx.setVoiceAuto([&](const cf* pre, const cf* chan, const float* disc, size_t n, int hz, bool carrier) { va.feed(pre, chan, disc, n, hz, carrier); },
                     [&](int k) { return va.plays(k); }, [&] { return va.fm(); });
-    Heard h;
     int lastKind = -1, lastSys = VoiceAuto::NoSystem;
     const size_t block = 16384;
     for (size_t i = 0; i < cu8.size(); i += block) {
@@ -128,6 +140,7 @@ static Heard listen(const std::vector<uint8_t>& cu8, unsigned mask = kAuto, bool
         h.events[VoiceAuto::Ysf] += ys.poll().size();
         h.events[VoiceAuto::M17] += m17.poll().size();
         h.events[VoiceAuto::P25Voice] += p25v.poll().size();
+        for (auto& e : tv.poll()) { h.events[VoiceAuto::TetraTalk]++; h.tetra.push_back(e); }
     }
     for (float v : ao.L) h.peak = std::max(h.peak, std::fabs(v));
     h.seconds = (double)cu8.size() / 2 / kFs;
@@ -922,6 +935,41 @@ static void narrowFilter() {
     CHECK(gainTotal >= lossTotal, "das eigene Filter erkennt mindestens so oft (besser %d, schlechter %d)", gainTotal, lossTotal);
 }
 
+// TETRA with speech: Direct Mode and a base station win as a voice mode and are heard, encrypted
+// ones win and stay silent
+static void tetraSpeech() {
+    printf("TETRA mit Sprache (Auto):\n");
+    using E = TetraVoice::Event;
+    auto iq = [&](const tetravtx::Tx& tx, float noise) {
+        tetratx::Sym s(9000, 0);
+        for (auto v : tx.sym) s.push_back(std::complex<double>(v));
+        s.insert(s.end(), 18000 * 5 / 2, 0);
+        return tetratx::iq(s, kFs, kOff, 200, 0.35, noise, rng);
+    };
+    for (int enc = 0; enc < 2; enc++) {
+        tetravtx::Tx tx;
+        tetravtx::Dm d;
+        std::mt19937 key(3);
+        if (enc) d.enc = 2;
+        tetravtx::dmCall(tx, d, 4, enc ? &key : nullptr);
+        Heard h = listen(iq(tx, 0.05f));
+        const char* n = enc ? "Direktmodus verschlüsselt" : "Direktmodus";
+        CHECK(h.kindSet == std::set<int>{VoiceAuto::TetraTalk}, "%s: TETRA nach %.2f s (%s)", n, h.firstAt, names(h.kindSet, kKind).c_str());
+        CHECK(h.tetra.size() >= 2 && h.tetra.front().kind == E::Start && h.tetra.back().kind == E::End && h.tetra.front().src == 2621001 && h.tetra.front().dst == 9 && h.tetra.front().encrypted == (enc == 1),
+              "%s: Ruf mit Rufer und Gruppe", n);
+        CHECK(enc ? h.peak == 0 : h.tetraFrames >= 195 && h.peak > 0.1f, "%s: %.2f von 4 s zu hören, Spitze %.2f", n, h.tetraFrames / 50., h.peak);
+        CHECK(h.kinds.back() < 0 && fmBlocks(h) == 0, "%s: danach losgelassen, nie FM", n);
+    }
+    {
+        tetravtx::Tx tx;
+        tetravtx::base(tx, 8, {{3, 2, tetravtx::coded(4)}}, rng);
+        Heard h = listen(iq(tx, 0.05f));
+        CHECK(h.kindSet == std::set<int>{VoiceAuto::TetraTalk} && h.sysSet == std::set<int>{VoiceAuto::Tetra}, "Basisstation: erst das Netz, dann TETRA (%s, %s)", names(h.sysSet, kSys).c_str(), names(h.kindSet, kKind).c_str());
+        CHECK(h.tetraFrames >= 190 && h.tetra.front().slot == 3 && h.peak > 0.1f, "Basisstation: %.2f von 4 s aus Zeitschlitz %d", h.tetraFrames / 50., h.tetra.empty() ? 0 : h.tetra.front().slot);
+        CHECK(h.systems.back() == VoiceAuto::Tetra || h.systems.back() < 0, "Basisstation: danach wieder das Netz");
+    }
+}
+
 static void cost(const std::vector<std::string>& dmrFiles) {
     printf("Rechenzeit je Sekunde Signal (Empfänger + Decoder):\n");
     auto noise = noiseIq(20, 0.3f);
@@ -932,11 +980,11 @@ static void cost(const std::vector<std::string>& dmrFiles) {
         rx.setOffset(kOff);
         rx.setDemod(Demod::NFM, 12500);
         rx.setSquelch(-200.f);
-        DstarDecoder ds; YsfDecoder ys; M17Decoder m17; TetraDecoder te; TetrapolDecoder tp; P25Decoder p25; P25VoiceDecoder p25v;
+        DstarDecoder ds; YsfDecoder ys; M17Decoder m17; TetraDecoder te; TetrapolDecoder tp; P25Decoder p25; P25VoiceDecoder p25v; TetraVoice tv;
         if (va) {
             VoiceAuto::Decoders d;
             d.dmr = &rx.dmr; d.dpmr = &rx.dpmr; d.nxdn48 = &rx.nxdn; d.nxdn96 = &rx.nxdnHi;
-            d.dstar = &ds; d.ysf = &ys; d.m17 = &m17; d.tetra = &te; d.tetrapol = &tp; d.p25 = &p25; d.p25Voice = &p25v;
+            d.dstar = &ds; d.ysf = &ys; d.m17 = &m17; d.tetra = &te; d.tetrapol = &tp; d.p25 = &p25; d.p25Voice = &p25v; d.tetraVoice = &tv;
             va->start(kAuto, d);
             rx.setVoiceAuto([&](const cf* pre, const cf* chan, const float* disc, size_t n, int hz, bool carrier) { va->feed(pre, chan, disc, n, hz, carrier); },
                             [&](int k) { return va->plays(k); }, [&] { return va->fm(); });
@@ -966,7 +1014,7 @@ static void cost(const std::vector<std::string>& dmrFiles) {
         printf("   DMR-Signal: DMR allein %.1f ms/s, Auto (DMR gefunden) %.1f ms/s\n", dmrOnly, locked);
         CHECK(locked < dmrOnly * 1.6 + 2, "gefunden kostet Auto kaum mehr als der eine Decoder");
     }
-    printf("   Rauschen: nur NFM %.1f ms/s, DMR allein %.1f ms/s, Auto suchend (8 Decoder, Vorprüfung) %.1f ms/s\n", fm, one, detect);
+    printf("   Rauschen: nur NFM %.1f ms/s, DMR allein %.1f ms/s, Auto suchend (9 Decoder, Vorprüfung) %.1f ms/s\n", fm, one, detect);
     CHECK(detect < 1000 * 0.25, "suchend unter einem Viertel der Echtzeit auf diesem Rechner");
 }
 
@@ -978,6 +1026,7 @@ int main(int argc, char** argv) {
     dvSpeech(dmrFiles);
     nothing();
     networks();
+    tetraSpeech();
     sequence(dmrFiles);
     fmFallback(dmrFiles);
     nxdnOnly(dmrFiles);
