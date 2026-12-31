@@ -31,6 +31,25 @@ inline void vch(const Frame& f, std::vector<int>& out) {
     for (int t = 0; t < 36; t++) out.push_back(level(f[DmrDecoder::rW[t]][DmrDecoder::rX[t]], f[DmrDecoder::rY[t]][DmrDecoder::rZ[t]]));
 }
 
+// one full rate voice frame in mbelib's 8x23 layout
+using FullFrame = std::array<std::array<char, 23>, 8>;
+// P25 Phase 1's interleaving as MMDVMHost's AMBEFEC.cpp IMBE_INTERLEAVE writes it out: bit i of the frame
+// is sent at place kFullAt[i]
+inline constexpr int kFullAt[144] = {
+    0, 7, 12, 19, 24, 31, 36, 43, 48, 55, 60, 67, 72, 79, 84, 91, 96, 103, 108, 115, 120, 127, 132, 139,
+    1, 6, 13, 18, 25, 30, 37, 42, 49, 54, 61, 66, 73, 78, 85, 90, 97, 102, 109, 114, 121, 126, 133, 138,
+    2, 9, 14, 21, 26, 33, 38, 45, 50, 57, 62, 69, 74, 81, 86, 93, 98, 105, 110, 117, 122, 129, 134, 141,
+    3, 8, 15, 20, 27, 32, 39, 44, 51, 56, 63, 68, 75, 80, 87, 92, 99, 104, 111, 116, 123, 128, 135, 140,
+    4, 11, 16, 23, 28, 35, 40, 47, 52, 59, 64, 71, 76, 83, 88, 95, 100, 107, 112, 119, 124, 131, 136, 143,
+    5, 10, 17, 22, 29, 34, 41, 46, 53, 58, 65, 70, 77, 82, 89, 94, 101, 106, 113, 118, 125, 130, 137, 142};
+// a full rate VCH (144 bits): the rows 4 x 23, 3 x 15 and 7, each from its highest column, interleaved
+inline void fullVch(const FullFrame& f, std::vector<int>& out) {
+    uint8_t b[144];
+    int i = 0;
+    for (int r = 0; r < 8; r++) for (int c = (r < 4 ? 22 : r < 7 ? 14 : 6); c >= 0; c--) b[kFullAt[i++]] = (uint8_t)f[(size_t)r][(size_t)c];
+    bitsToLevels(b, 144, out);
+}
+
 struct Call {
     int ran = 5;
     uint32_t src = 1234, dst = 56;
@@ -42,7 +61,7 @@ struct Call {
     bool release = true;   // TX_REL at the end
     int releases = 1;      // frames with TX_REL (a radio may send it more than once)
     bool inbound = true;   // from a radio (direction 0) or a repeater (1)
-    bool steal = false;    // NXDN48: in each superframe the 3rd frame sends VCALL in FACCH1 in its second half, the 4th in its first
+    bool steal = false;    // not NXDN96 EHR: in each superframe the 3rd frame sends VCALL in FACCH1 in its second half, the 4th in its first
 };
 
 // VCALL (TS 1-A 6.4.1.1) or TX_REL (6.4.1.6) as 10 octets
@@ -104,10 +123,13 @@ inline int lich(int fct, int steal, bool inbound, int rf = 2) { return rf << 5 |
 
 // Symbols of one transmission (TS 1-B 4.1.3): a header frame (non-superframe SACCH with IDLE, two
 // FACCH1 with VCALL), superframes whose SACCHs carry VCALL in four parts, a last frame with TX_REL.
-// NXDN48 (and NXDN96 with EFR left out): every superframe frame carries 4 VCHs. NXDN96 with EHR
+// NXDN48: every superframe frame carries 4 VCHs of 72 bits; NXDN96 with EFR (c.mode 3, nxdn96 = false):
+// 2 VCHs of 144 bits, appended to `full` or, given with `air`, sent as they are. NXDN96 with EHR
 // (nxdn96 = true): VCH frames and FACCH1 frames take turns (TS 1-B figure 4.1-5); the FACCH1 frames
 // carry VCALL. The voice frames sent are appended to `sent`.
-inline std::vector<int> call(const Call& c, bool nxdn96, std::mt19937& rng, std::vector<Frame>& sent) {
+inline std::vector<int> call(const Call& c, bool nxdn96, std::mt19937& rng, std::vector<Frame>& sent,
+                             std::vector<FullFrame>* full = nullptr, const std::vector<std::vector<int>>* air = nullptr) {
+    size_t airAt = 0;
     std::vector<int> sym;
     uint8_t idle[18] = {0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};  // IDLE (01 0000), spare
     const auto vc = vcall(c);
@@ -137,6 +159,19 @@ inline std::vector<int> call(const Call& c, bool nxdn96, std::mt19937& rng, std:
                     p.insert(p.end(), f.begin(), f.end());
                 }
                 if ((steal == 2 && k >= 2) || (steal == 1 && k <= 1)) continue;
+                if (c.mode == 3) {  // two of the four places make one full rate VCH
+                    if (k % 2) continue;
+                    if (air) {
+                        const auto& v = (*air)[airAt++ % air->size()];
+                        p.insert(p.end(), v.begin(), v.end());
+                        continue;
+                    }
+                    FullFrame ff{};
+                    for (int r = 0; r < 8; r++) for (int j = 0; j < (r < 4 ? 23 : r < 7 ? 15 : 7); j++) ff[(size_t)r][(size_t)j] = (char)(rng() & 1);
+                    if (full) full->push_back(ff);
+                    fullVch(ff, p);
+                    continue;
+                }
                 Frame fr{};  // the 72 places of mbelib's layout that a VCH fills
                 for (int t = 0; t < 36; t++) {
                     fr[DmrDecoder::rW[t]][DmrDecoder::rX[t]] = (char)(rng() & 1);

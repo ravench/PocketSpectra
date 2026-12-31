@@ -71,7 +71,7 @@ Bedienung Schritt für Schritt: [BEDIENUNGSANLEITUNG.md](BEDIENUNGSANLEITUNG.md)
 - **DMR** mit Sprache: Zeitschlitze, Sprechgruppe, Teilnehmer-ID, Farbcode, Sprecher-Alias und Position; verschlüsselte Gespräche werden gekennzeichnet und stumm geschaltet.
 - **DMR Capacity Plus** (Motorola): erkennt „Capacity Plus“ und „Linked Capacity Plus“ und zeigt Ruhekanal, Standort, Nachbarstandorte und die belegten Kanäle mit Sprechgruppe oder Ziel-ID; folgt dem Ruhekanal nicht.
 - **dPMR** mit Sprache, die 32 dPMR446-Kanäle in 446,0–446,2 MHz; dekodiert schon ab etwa 10–12 dB Signal-Rausch-Abstand.
-- **NXDN48 und NXDN96** mit Sprache: Quelle, Ziel (Sprechgruppe oder Einzelruf), RAN; verschlüsselte Rufe stumm; auf dem Steuerkanal System- und Standortcode.
+- **NXDN48 und NXDN96** mit Sprache (NXDN96 auch mit Vollraten-Vocoder, EFR): Quelle, Ziel (Sprechgruppe oder Einzelruf), RAN; verschlüsselte Rufe stumm; auf dem Steuerkanal System- und Standortcode.
 - **M17** mit Sprache (Codec 2): Rufzeichen, Text, Position, Reflektor.
 - **D-STAR** und **System Fusion (YSF)** mit Sprache: wer sendet (Rufzeichen, Ziel, Text, Position); YSF in V/D-Modus 1 und 2 („DN“) und Voice FR („VW“); Fast Data und Data FR bleiben stumm.
 - **Kanalsuche** auf 70 cm, 2 m, PMR446 oder in einem eigenen Bereich (Anfang, Ende, Raster 6,25/12,5/25 kHz oder „Frei“ ohne Raster, je Betriebsart gespeichert, mit Dauer eines Durchlaufs) mit Trefferliste; Gesprächsliste mit Frequenz, Dauer und Zeitschlitz.

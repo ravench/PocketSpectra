@@ -499,7 +499,7 @@ internal fun CallCard(c: VoiceCall, highlight: Boolean) {
                     "${c.seconds} s",
                     c.mode.label,
                     c.info.ifEmpty { null },
-                    if (!c.mode.speech || (c.mode.nxdnBaud > 0 && c.info == "EFR") || (c.mode == VoiceMode.YSF && c.info.startsWith("Data FR"))) tr("ohne Sprache") else null,
+                    if (!c.mode.speech || (c.mode == VoiceMode.YSF && c.info.startsWith("Data FR"))) tr("ohne Sprache") else null,
                     if (c.mode == VoiceMode.DMR && c.slot > 0) tr("Zeitschlitz {0}", c.slot) else null,
                     if (c.colorCode < 0) null else if (c.mode.nxdnBaud > 0) "RAN ${c.colorCode}" else tr("Farbcode {0}", c.colorCode),
                 ).plus(m17Details(c)).joinToString(" · "),

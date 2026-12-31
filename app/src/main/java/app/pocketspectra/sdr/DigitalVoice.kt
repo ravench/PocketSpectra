@@ -128,7 +128,7 @@ data class VoiceCall(
     val position: String = "", // DMR, D-STAR, M17: "latitude, longitude" in degrees the radio sent with its voice
     val via: List<String> = emptyList(),  // D-STAR RPT1, RPT2 / YSF downlink, uplink / M17 sender and reflector of a repeated stream ("" = not sent)
     val text: String = "",     // D-STAR: the 20-character message, M17: the text message of the transmission
-    val info: String = "",     // YSF: kind of transmission (V/D 1, V/D 2, Voice FR, Data FR: no voice) and DG-ID; NXDN: "EFR" (full rate vocoder, not played)
+    val info: String = "",     // YSF: kind of transmission (V/D 1, V/D 2, Voice FR, Data FR: no voice) and DG-ID; NXDN: "EFR" (full rate vocoder)
     val streamType: Char = ' ', // M17: V voice (3200), W voice + data (1600), D data, P packet, ' ' not yet known
     val can: Int = -1,         // M17 channel access number
     val signed: Boolean = false, // M17: signed stream (the signature is not checked)

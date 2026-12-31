@@ -263,6 +263,7 @@ class ControlsPresentTest {
         set(Radio.voice, "_calls", listOf(
             app.pocketspectra.sdr.VoiceCall(app.pocketspectra.sdr.VoiceMode.NXDN48, now - 3_000, colorCode = 17, source = "4321", target = "77", freq = 438_206_250),
             app.pocketspectra.sdr.VoiceCall(app.pocketspectra.sdr.VoiceMode.NXDN48, now - 90_000, now - 80_000, colorCode = 1, source = "65000", target = "3", group = false, encrypted = true),
+            app.pocketspectra.sdr.VoiceCall(app.pocketspectra.sdr.VoiceMode.NXDN96, now - 190_000, now - 180_000, colorCode = 17, source = "10", target = "20", info = "EFR"),
         ))
         set(Radio.voice, "_nxdnSite", app.pocketspectra.sdr.NxdnSite(56, 2, 1234, 56, now))
         compose.waitForIdle()
@@ -271,6 +272,9 @@ class ControlsPresentTest {
         see("D-12", "Steuerkanal")
         see("D-12", "System 1234")
         see("D-12", "VERSCHLÜSSELT")
+        // full rate voice is played: named, not marked as without speech
+        see("D-12", "EFR")
+        check(compose.onAllNodes(hasText("ohne Sprache", substring = true)).fetchSemanticsNodes().isEmpty()) { "full rate call marked as without speech" }
         set(Radio.voice, "_calls", emptyList<app.pocketspectra.sdr.VoiceCall>())
         set(Radio.voice, "_nxdnSite", null)
         set(Radio, "_voiceMode", app.pocketspectra.sdr.VoiceMode.DMR)

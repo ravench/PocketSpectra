@@ -97,10 +97,11 @@
 #   dpmr   own dPMR transmitter (header with FS1, FS2 frames, CCH with IDs, channel code, AMBE frames, end with
 #          FS3) -> DpmrDecoder: sensitivity table 20-8 dB, noise/analogue FM/DMR/random 4FSK give no frame
 #   nxdn   NXDN against NXDN TS 1-A (FSW, scrambler, LICH table, CRCs, convolutional code, puncturing,
-#          interleaving, the EHR vocoder test frames through mbelib); own NXDN48/NXDN96 transmitter (header,
+#          interleaving, the EHR and EFR vocoder test frames through mbelib); own NXDN48/NXDN96 transmitter (header,
 #          SACCH superframes with VCALL, VCH, FACCH1, TX_REL, control channel with SITE_INFO) -> NxdnDecoder:
-#          IDs, RAN, AMBE frames bit-exact at noise levels, both polarities, late entry, encrypted and EFR calls
-#          muted (also on late entry), hang time IDLE and repeated TX_REL start no call, retuning; noise, random
+#          IDs, RAN, AMBE frames bit-exact at noise levels, both polarities, late entry, full rate
+#          calls (EFR) bit-exact and the test tone out of mbelib, encrypted calls muted (also on late
+#          entry), hang time IDLE and repeated TX_REL start no call, retuning; noise, random
 #          4FSK, the other rate and the recordings of the DMR and dPMR test transmitters start nothing; u8 I/Q
 #          through AnalogRx NFM with a table over the frequency offset
 #   dstar  own D-STAR transmitter (header with code, interleaver, scrambler and CRC; voice frames with slow
@@ -430,7 +431,7 @@ for t in $TESTS; do
     nxdn)
       D=$(stage nxdn dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp sonde_fsk.h sonde_fsk.cpp dfm.h dfm.cpp m10.h m10.cpp m20.h m20.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp)
       cp $T/dsp/audio_out.h $T/nxdn/nxdn_test.cpp $T/nxdn/nxdn_tx.h $T/dmr/dmr_test.cpp $T/dpmr/dpmr_test.cpp $D/
-      # mbelib for the vocoder test frames of TS 1-A 7.2.1
+      # mbelib for the vocoder test frames of TS 1-A 7.2.1 and 7.2.2
       for f in ecc mbelib ambe3600x2400 ambe3600x2450 imbe7200x4400 imbe7100x4400; do gcc -w -O2 -I$ROOT/third_party/mbelib -c $ROOT/third_party/mbelib/$f.c -o $D/mbe_$f.o; done
       g++ -O2 -std=c++17 -I$D -I$ROOT/third_party/mbelib -o $D/t $D/nxdn_test.cpp $(rxlib plain -O2) $D/mbe_*.o -pthread -lm
       # the DMR and dPMR test transmitters' recordings: signals that must not start NXDN
