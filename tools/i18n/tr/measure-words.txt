@@ -1,0 +1,96 @@
+#2322
+en {0} message
+es {0} mensaje
+fr {0} message
+pt {0} mensagem
+zh {0} 条消息
+#2323
+en {0} messages
+es {0} mensajes
+fr {0} messages
+pt {0} mensagens
+zh {0} 条消息
+#2324
+en {0} aircraft
+es {0} avión
+fr {0} avion
+pt {0} avião
+zh {0} 架飞机
+#2325
+en {0} aircraft
+es {0} aviones
+fr {0} avions
+pt {0} aviões
+zh {0} 架飞机
+#2326
+en {0} station
+es {0} estación
+fr {0} station
+pt {0} estação
+zh {0} 个站
+#2327
+en {0} stations
+es {0} estaciones
+fr {0} stations
+pt {0} estações
+zh {0} 个站
+#2328
+en {0} packet
+es {0} paquete
+fr {0} paquet
+pt {0} pacote
+zh {0} 个数据包
+#2329
+en {0} packets
+es {0} paquetes
+fr {0} paquets
+pt {0} pacotes
+zh {0} 个数据包
+#2330
+en {0} ship
+es {0} barco
+fr {0} navire
+pt {0} navio
+zh {0} 艘船
+#2331
+en {0} ships
+es {0} barcos
+fr {0} navires
+pt {0} navios
+zh {0} 艘船
+#2332
+en {0} sonde
+es {0} sonda
+fr {0} sonde
+pt {0} sonda
+zh {0} 个探空仪
+#2333
+en {0} sondes
+es {0} sondas
+fr {0} sondes
+pt {0} sondas
+zh {0} 个探空仪
+#2334
+en {0} channel
+es {0} canal
+fr {0} canal
+pt {0} canal
+zh {0} 个信道
+#2335
+en {0} channels
+es {0} canales
+fr {0} canaux
+pt {0} canais
+zh {0} 个信道
+#2336
+en {0} carrier
+es {0} portadora
+fr {0} porteuse
+pt {0} portadora
+zh {0} 个载波
+#2337
+en {0} carriers
+es {0} portadoras
+fr {0} porteuses
+pt {0} portadoras
+zh {0} 个载波

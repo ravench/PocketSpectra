@@ -30,6 +30,7 @@ class MainActivity : ComponentActivity() {
         app.pocketspectra.ui.AppTheme.systemDark =
             (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
         applySystemBars()
+        if (savedInstanceState == null) openFromWidget(intent)
         // all four directions on request (fullUser keeps Android's rotation lock), else as usual
         val self = java.lang.ref.WeakReference(this)  // the setting outlives a recreated activity
         val rotate = { all: Boolean ->
@@ -61,6 +62,15 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.action == UsbManager.ACTION_USB_DEVICE_ATTACHED) Radio.connect()
+        openFromWidget(intent)
+    }
+
+    /** A tap on a widget: the page it belongs to. */
+    private fun openFromWidget(i: Intent?) {
+        when (i?.action) {
+            Widgets.OPEN_SATELLITES -> AppNav.open.value = AppNav.SATELLITES
+            Widgets.OPEN_EXTRAS -> AppNav.open.value = AppNav.EXTRAS
+        }
     }
 
     /** On screen: "Stopp" in the notification leaves the stick open for the app's own start buttons. */
@@ -72,6 +82,7 @@ class MainActivity : ComponentActivity() {
     /** Home, Back, screen off: reception goes on in the background. */
     override fun onStop() {
         Radio.screenShown = false
+        Widgets.refresh(this)  // satellites, location or language may have been changed
         super.onStop()
     }
 

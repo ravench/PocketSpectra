@@ -1,0 +1,9 @@
+• 数字语音：“自动”可自行识别 DMR、dPMR、NXDN、D-STAR、YSF 和 M17，也能播放模拟 FM
+• TETRA、Tetrapol 和 P25 显示为网络类型
+• 信道搜索新增“自由”，不受栅格限制
+• 可复制（长按）和粘贴频率
+• D-STAR 与 YSF：现在可以听到语音
+• 新增 LoRa：接收 Meshtastic、MeshCore 和 LoRa-APRS
+• 探空仪与 APRS：地图始终可以访问
+• USB 接收器：重置后先尝试打开
+• 改进中文文本：无线电频道统一称“信道”，数量使用量词

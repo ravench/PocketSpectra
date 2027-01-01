@@ -1,0 +1,48 @@
+#2365
+en Allow access to the stick in the app
+es Permite el acceso al stick en la app
+fr Autorise l’accès à la clé dans l’app
+pt Permita o acesso ao stick no app
+zh 请在应用中允许访问接收器
+
+#2366
+en Receiving
+es Recibiendo
+fr Réception en cours
+pt Recebendo
+zh 正在接收
+
+#2367
+en Auto recorder running: {0}
+es Grabadora automática en marcha: {0}
+fr Enregistreur automatique en cours : {0}
+pt Gravador automático em execução: {0}
+zh 自动录制运行中：{0}
+
+#2368
+en Auto recorder {0}: {1}
+es Grabadora automática {0}: {1}
+fr Enregistreur automatique {0} : {1}
+pt Gravador automático {0}: {1}
+zh 自动录制 {0}：{1}
+
+#2369
+en Next passes
+es Próximos pasos
+fr Prochains passages
+pt Próximas passagens
+zh 接下来的过境
+
+#2370
+en No location: tap and enter it
+es Falta la ubicación: toca e introdúcela
+fr Position manquante : appuie pour la saisir
+pt Sem localização: toque e informe
+zh 缺少位置：点按并输入
+
+#2371
+en No pass in the next 36 hours
+es Ningún paso en las próximas 36 horas
+fr Aucun passage dans les 36 prochaines heures
+pt Nenhuma passagem nas próximas 36 horas
+zh 未来 36 小时内没有过境

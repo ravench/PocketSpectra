@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 package app.pocketspectra
 
+import app.pocketspectra.data.countAircraft
+import app.pocketspectra.data.countCarriers
+import app.pocketspectra.data.countChannels
+import app.pocketspectra.data.countMessages
 import app.pocketspectra.data.countOf
+import app.pocketspectra.data.countPackets
+import app.pocketspectra.data.countShips
+import app.pocketspectra.data.countSondes
+import app.pocketspectra.data.countStations
 import app.pocketspectra.i18n.I18n
 import app.pocketspectra.i18n.N
 import app.pocketspectra.i18n.isOne
@@ -22,11 +30,11 @@ class PluralPairsTest {
 
     @After fun german() = I18n.setForTest("de", emptyMap())
 
-    private fun imported(n: Int) = trCount(n, N("{0} importiert||Einzahl"), N("{0} importiert"), countOf(n, tr("Kanal"), tr("Kanäle")))
+    private fun imported(n: Int) = trCount(n, N("{0} importiert||Einzahl"), N("{0} importiert"), countChannels(n))
     private fun discarded(n: Int) = trCount(n, N("Letzter Scan: {0} verworfen||Einzahl"), N("Letzter Scan: {0} verworfen"), countOf(n, tr("Fehlalarm"), tr("Fehlalarme")))
     private fun carriers(n: Int) = trCount(n, N(", {0} Störträger gesperrt||Einzahl"), N(", {0} Störträger gesperrt"), n)
     private fun locked(n: Int) = trCount(n, N(" · {0} gesperrt||Einzahl"), N(" · {0} gesperrt"), n)
-    private fun undecoded(n: Int) = trCount(n, N("{0} nicht dekodiert||Einzahl"), N("{0} nicht dekodiert"), countOf(n, tr("Träger"), tr("Träger||Mehrzahl")))
+    private fun undecoded(n: Int) = trCount(n, N("{0} nicht dekodiert||Einzahl"), N("{0} nicht dekodiert"), countCarriers(n))
     private fun handMarked(n: Int) = trCount(n, N("{0} von Hand markierte Störlinie wird im Empfangskanal entfernt."), N("{0} von Hand markierte Störlinien werden im Empfangskanal entfernt."), n)
     private fun found(n: Int) = trCount(n, N("Kanal {0} · {1} Sender gefunden||Einzahl"), N("Kanal {0} · {1} Sender gefunden"), "7", n)
 
@@ -62,14 +70,53 @@ class PluralPairsTest {
     }
 
     @Test fun countOfFollowsTheSameRule() {
-        lang("en"); assertEquals("0 channels", countOf(0, tr("Kanal"), tr("Kanäle")))
-        lang("es"); assertEquals("0 canales", countOf(0, tr("Kanal"), tr("Kanäle")))
-        lang("fr"); assertEquals("0 canal", countOf(0, tr("Kanal"), tr("Kanäle")))
-        assertEquals("1 canal", countOf(1, tr("Kanal"), tr("Kanäle")))
-        assertEquals("2 canaux", countOf(2, tr("Kanal"), tr("Kanäle")))
-        lang("pt"); assertEquals("0 canal", countOf(0, tr("Kanal"), tr("Kanäle")))
-        assertEquals("2 canais", countOf(2, tr("Kanal"), tr("Kanäle")))
-        lang("de"); assertEquals("0 Kanäle", countOf(0, tr("Kanal"), tr("Kanäle")))
+        lang("en"); assertEquals("0 lines", countOf(0, tr("Zeile"), tr("Zeilen")))
+        lang("es"); assertEquals("0 líneas", countOf(0, tr("Zeile"), tr("Zeilen")))
+        lang("fr"); assertEquals("0 ligne", countOf(0, tr("Zeile"), tr("Zeilen")))
+        assertEquals("1 ligne", countOf(1, tr("Zeile"), tr("Zeilen")))
+        assertEquals("2 lignes", countOf(2, tr("Zeile"), tr("Zeilen")))
+        lang("pt"); assertEquals("0 linha", countOf(0, tr("Zeile"), tr("Zeilen")))
+        assertEquals("2 linhas", countOf(2, tr("Zeile"), tr("Zeilen")))
+        lang("de"); assertEquals("0 Zeilen", countOf(0, tr("Zeile"), tr("Zeilen")))
+    }
+
+    /** The counts with a text per noun read as countOf did with the noun alone, except in Chinese. */
+    @Test fun nounCountsReadAsBeforeOutsideChinese() {
+        val nouns = listOf<Triple<(Int) -> String, String, String>>(
+            Triple(::countMessages, "Nachricht", "Nachrichten"),
+            Triple(::countAircraft, "Flugzeug", "Flugzeuge"),
+            Triple(::countStations, "Station", "Stationen"),
+            Triple(::countPackets, "Paket", "Pakete"),
+            Triple(::countShips, "Schiff", "Schiffe"),
+        )
+        for (code in listOf("de", "en", "es", "fr", "pt")) {
+            lang(code)
+            for ((count, one, many) in nouns) for (n in 0..3) assertEquals("$code $one $n", countOf(n, tr(one), tr(many)), count(n))
+        }
+        val others = listOf(::countChannels, ::countSondes, ::countCarriers)
+        fun all(n: Int) = others.joinToString { it(n) }
+        lang("de"); assertEquals("1 Kanal, 1 Sonde, 1 Träger", all(1)); assertEquals("0 Kanäle, 0 Sonden, 0 Träger", all(0))
+        lang("en"); assertEquals("1 channel, 1 sonde, 1 carrier", all(1)); assertEquals("0 channels, 0 sondes, 0 carriers", all(0))
+        assertEquals("2 channels, 2 sondes, 2 carriers", all(2))
+        lang("es"); assertEquals("1 canal, 1 sonda, 1 portadora", all(1)); assertEquals("2 canales, 2 sondas, 2 portadoras", all(2))
+        lang("fr"); assertEquals("0 canal, 0 sonde, 0 porteuse", all(0)); assertEquals("2 canaux, 2 sondes, 2 porteuses", all(2))
+        lang("pt"); assertEquals("0 canal, 0 sonda, 0 portadora", all(0)); assertEquals("2 canais, 2 sondas, 2 portadoras", all(2))
+    }
+
+    /** Chinese counts with a measure word between number and noun. */
+    @Test fun measureWordsInChinese() {
+        lang("zh")
+        assertEquals("3 条消息", countMessages(3))
+        assertEquals("1 条消息", countMessages(1))
+        assertEquals("2 架飞机", countAircraft(2))
+        assertEquals("4 个站", countStations(4))
+        assertEquals("7 个数据包", countPackets(7))
+        assertEquals("2 艘船", countShips(2))
+        assertEquals("1 个探空仪", countSondes(1))
+        assertEquals("12 个信道", countChannels(12))
+        assertEquals("3 个载波", countCarriers(3))
+        assertEquals("已导入 5 个信道", imported(5))
+        assertEquals("3 个载波 未解码", undecoded(3))
     }
 
     @Test fun english() {

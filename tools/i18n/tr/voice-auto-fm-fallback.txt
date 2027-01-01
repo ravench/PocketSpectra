@@ -9,4 +9,4 @@ en Without digital radio, Auto plays the channel as analogue FM.
 es Sin radio digital, Auto reproduce el canal como FM analógica.
 fr Sans radio numérique, Auto diffuse le canal en FM analogique.
 pt Sem rádio digital, o Auto reproduz o canal como FM analógico.
-zh 没有数字通信时，自动模式按模拟 FM 播放该频道。
+zh 没有数字通信时，自动模式按模拟 FM 播放该信道。

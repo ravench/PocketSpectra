@@ -1,0 +1,9 @@
+• Digital voice: Auto detects DMR, dPMR, NXDN, D-STAR, YSF and M17 by itself and also plays analogue FM
+• TETRA, Tetrapol and P25 are shown as the type of network
+• Channel search “Free” without a raster
+• Copy frequencies (long press) and paste them
+• D-STAR and YSF: the voice can now be heard
+• New LoRa: listen to Meshtastic, MeshCore and LoRa-APRS
+• Sondes and APRS: the map can always be reached
+• USB stick: opened first after a reset
+• Chinese texts improved

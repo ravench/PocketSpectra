@@ -1,0 +1,2 @@
+• Nuevo: widgets para la pantalla de inicio. «Radio» inicia y detiene incluso con la app cerrada y cambia de emisora; «Próximos pasos de satélites» muestra los tres próximos pasos y el próximo inicio de la grabadora automática
+• Pantallas anchas: la línea Doppler aparece una sola vez

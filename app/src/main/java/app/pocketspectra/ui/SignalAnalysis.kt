@@ -124,8 +124,8 @@ fun CaptureDetailDialog(c: SignalCapture, onDismiss: () -> Unit) {
                 Text(
                     c.report.lines().filterNot { it.startsWith("view at") }.joinToString("\n"),
                     fontFamily = FontFamily.Monospace,
-                    fontSize = Type.Tiny,
-                    lineHeight = 13.sp,
+                    fontSize = Type.Caption,
+                    lineHeight = 15.sp,
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                 )
             }

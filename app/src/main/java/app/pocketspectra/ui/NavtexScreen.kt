@@ -39,7 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import app.pocketspectra.data.countOf
+import app.pocketspectra.data.countMessages
 import app.pocketspectra.data.formatFreq
 import app.pocketspectra.sdr.Function
 import app.pocketspectra.sdr.Radio
@@ -190,6 +190,6 @@ private fun TuningDisplay(t: NavtexTuning, freq: Long) {
 
 private fun statusText(t: NavtexTuning, messages: Int): String = when {
     t.open -> tr("Text kommt")
-    messages > 0 -> countOf(messages, tr("Nachricht"), tr("Nachrichten"))
+    messages > 0 -> countMessages(messages)
     else -> tr("Warte auf Sender …")
 }

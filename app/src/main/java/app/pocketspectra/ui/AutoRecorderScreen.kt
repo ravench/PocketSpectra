@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 package app.pocketspectra.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import app.pocketspectra.sdr.AutoRecorderFile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -185,6 +192,7 @@ fun AutoRecorderScreen() {
                 }
             }
         }
+        item { PlanFile(plans) { error = it } }
         if (plans.isEmpty()) item { Text(tr("Noch keine Programme."), color = TextDim, fontSize = Type.Label) }
         items(plans, key = { it.id }) { p ->
             Surface(color = Surface1, shape = RoundedCornerShape(Corner.M), modifier = Modifier.fillMaxWidth()) {
@@ -222,6 +230,75 @@ fun AutoRecorderScreen() {
             dismissButton = { TextButton(onClick = { delete = null }) { Text(tr("Abbrechen")) } },
         )
     }
+}
+
+/** Import and export of the programs as a text file to be edited by hand ([AutoRecorderFile]). */
+@Composable
+private fun PlanFile(plans: List<RecPlan>, onError: (String?) -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var read by remember { mutableStateOf<AutoRecorderFile.Result?>(null) }
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val r = withContext(Dispatchers.IO) {
+                runCatching {
+                    ctx.contentResolver.openInputStream(uri)!!.use { inp ->
+                        val b = inp.readNBytesCompat(AutoRecorderFile.MAX_BYTES + 1)
+                        if (b.size > AutoRecorderFile.MAX_BYTES) null else AutoRecorderFile.read(String(b, Charsets.UTF_8))
+                    }
+                }.getOrNull()
+            }
+            if (r == null) onError(tr("Datei konnte nicht gelesen werden")) else { onError(null); read = r }
+        }
+    }
+    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val text = AutoRecorderFile.write(plans.ifEmpty { AutoRecorderFile.examples() })
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                // "wt": a file chosen to be replaced must not keep the end of a longer old one
+                runCatching { ctx.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) } }.isSuccess
+            }
+            onError(if (ok) null else tr("Datei konnte nicht geschrieben werden"))
+        }
+    }
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { importer.launch(arrayOf("application/json", "text/plain", "*/*")) }) { Text(tr("Import")) }
+            TextButton(onClick = { exporter.launch(AutoRecorderFile.FILE_NAME) }) { Text(tr("Export")) }
+        }
+        Text(
+            tr("Export schreibt die Programme in eine Textdatei: was, auf welcher Frequenz, wie lange und wann. Du kannst sie bearbeiten und wieder importieren. Ohne eigene Programme stehen Beispiele darin."),
+            color = TextDim, fontSize = Type.Hint,
+        )
+    }
+    read?.let { r -> PlanImportDialog(r, plans, onDismiss = { read = null }) { read = null; onError(AutoRecorder.importPlans(r.plans).joinToString("\n").ifEmpty { null }) } }
+}
+
+/** Shows what a program file brings, and its mistakes, before anything is changed. */
+@Composable
+internal fun PlanImportDialog(r: AutoRecorderFile.Result, plans: List<RecPlan>, onDismiss: () -> Unit, onTake: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Surface1,
+        title = { Text(tr("Programme aus der Datei")) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                r.plans.forEach { p ->
+                    Column {
+                        Text(p.name, fontWeight = FontWeight.SemiBold, fontSize = Type.Body)
+                        Text(stepsText(p), color = TextDim, fontSize = Type.Caption)
+                        if (p.armed) Text(tr("startet von selbst"), color = Accent, fontSize = Type.Caption)
+                        if (plans.any { it.name == p.name }) Text(tr("ersetzt das Programm mit diesem Namen"), color = Warn, fontSize = Type.Caption)
+                    }
+                }
+                r.errors.forEach { Text(it, color = Bad, fontSize = Type.Caption) }
+            }
+        },
+        confirmButton = { if (r.plans.isNotEmpty()) TextButton(onClick = onTake) { Text(tr("Übernehmen")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Abbrechen")) } },
+    )
 }
 
 private fun newPlan(): RecPlan = RecPlan(

@@ -1,0 +1,8 @@
+• Voz digital: Auto detecta solo DMR, dPMR, NXDN, D-STAR, YSF y M17, y reproduce también FM analógica
+• TETRA, Tetrapol y P25 se muestran como tipo de red
+• Búsqueda de canales «Libre» sin paso fijo
+• Copiar frecuencias (pulsación larga) y pegarlas
+• D-STAR y YSF: ahora se oye la voz
+• Nuevo LoRa: escucha Meshtastic, MeshCore y LoRa-APRS
+• Sondas y APRS: el mapa siempre es accesible
+• Stick USB: tras un reinicio, primero se abre

@@ -4,6 +4,7 @@ package app.pocketspectra.data
 
 import app.pocketspectra.i18n.N
 import app.pocketspectra.i18n.tr
+import app.pocketspectra.i18n.trCount
 
 /** Demodulation modes with their selectable filter widths (Hz) and the default tuning step. */
 enum class Demod(
@@ -174,7 +175,6 @@ fun formatBandwidth(hz: Int): String = when {
     else -> "$hz Hz"
 }
 
-/** Number with the right noun form: countOf(1, "Signal", "Signale") = "1 Signal", else "n Signale". */
 /**
  * A number written in the code with a decimal comma ("87,5–108 MHz", "45,45") shown with the
  * decimal mark of the app language ("87.5–108 MHz" in English and Chinese).
@@ -184,8 +184,23 @@ fun localDecimal(s: String): String {
     return if (sep == ',') s else Regex("(?<=\\d),(?=\\d)").replace(s, sep.toString())
 }
 
+/**
+ * Number with the right noun form: countOf(1, "Signal", "Signale") = "1 Signal", else "n Signale".
+ * Chinese puts a measure word between the two («3 条消息»), which a bare noun cannot carry: the
+ * nouns counted most have their own count texts below.
+ */
 fun countOf(n: Number, one: String, many: String): String {
     val w = if (app.pocketspectra.i18n.isOne(n)) one else many
     // the nouns are translated capitalised (as headings); after a number only German keeps that
     return "$n ${if (app.pocketspectra.i18n.I18n.lang == "de") w else w.replaceFirstChar { it.lowercaseChar() }}"
 }
+
+// Counts with a text of their own per noun, so that Chinese can add the measure word.
+fun countMessages(n: Number) = trCount(n, N("{0} Nachricht"), N("{0} Nachrichten"), n)
+fun countAircraft(n: Number) = trCount(n, N("{0} Flugzeug"), N("{0} Flugzeuge"), n)
+fun countStations(n: Number) = trCount(n, N("{0} Station"), N("{0} Stationen"), n)
+fun countPackets(n: Number) = trCount(n, N("{0} Paket"), N("{0} Pakete"), n)
+fun countShips(n: Number) = trCount(n, N("{0} Schiff"), N("{0} Schiffe"), n)
+fun countSondes(n: Number) = trCount(n, N("{0} Sonde"), N("{0} Sonden"), n)
+fun countChannels(n: Number) = trCount(n, N("{0} Kanal"), N("{0} Kanäle"), n)
+fun countCarriers(n: Number) = trCount(n, N("{0} Träger||Einzahl"), N("{0} Träger"), n)

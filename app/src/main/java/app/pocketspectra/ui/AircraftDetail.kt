@@ -53,7 +53,7 @@ fun AircraftDetail(a: Aircraft, info: AircraftInfo?, route: RouteInfo?, modifier
                     val uri = androidx.compose.ui.platform.LocalUriHandler.current
                     Text(
                         info?.photoBy?.let { tr("Foto: {0} / planespotters.net", it) } ?: photoCredit(photo),
-                        fontSize = Type.Tiny,
+                        fontSize = Type.Caption,
                         color = TextMain,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -119,6 +119,6 @@ fun AircraftDetail(a: Aircraft, info: AircraftInfo?, route: RouteInfo?, modifier
 private fun LiveValue(label: String, value: String) {
     Column {
         Text(value, fontSize = Type.Body, fontWeight = FontWeight.SemiBold)
-        Text(label, color = TextDim, fontSize = Type.Tiny)
+        Text(label, color = TextDim, fontSize = Type.Caption)
     }
 }

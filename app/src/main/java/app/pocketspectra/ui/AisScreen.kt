@@ -5,7 +5,7 @@ import app.pocketspectra.i18n.N
 import app.pocketspectra.i18n.tr
 import app.pocketspectra.i18n.trCount
 
-import app.pocketspectra.data.countOf
+import app.pocketspectra.data.countShips
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -99,7 +99,7 @@ fun AisScreen() {
         Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             BigActionButton(if (active) tr("Stopp") else tr("Empfang starten"), active, onClick = { if (active) Radio.stop() else start() })
             Text(
-                if (active) "${countOf(ships.size, tr("Schiff"), tr("Schiffe"))}" else tr("AIS · Schiffe"),
+                if (active) countShips(ships.size) else tr("AIS · Schiffe"),
                 fontWeight = FontWeight.SemiBold, fontSize = Type.Lead, maxLines = 1,
                 modifier = Modifier.weight(1f).padding(start = 12.dp),
             )
@@ -123,7 +123,7 @@ fun AisScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             if (ships.isEmpty()) (if (active) tr("Warte auf Schiffe … (Reichweite meist 20–40 km)") else tr("Empfang starten, um Schiffe zu sehen"))
-                            else "${countOf(ships.size, tr("Schiff"), tr("Schiffe"))}",
+                            else countShips(ships.size),
                             fontSize = Type.Label, color = TextDim, modifier = Modifier.weight(1f),
                         )
                         if (sel != null) TextButton(onClick = { selected = null }) { Text(tr("Schließen")) }

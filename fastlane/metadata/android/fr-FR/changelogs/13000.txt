@@ -1,0 +1,4 @@
+• Petits textes agrandis, plus lisibles
+• Lecteur d’écran : trajectoire du satellite, spectre audio et DECT décrits ; signal suivant plus haut/bas dans le spectre
+• Gain automatique : n’enregistre que des valeurs mesurées, plus le niveau maximal d’un canal vide
+• Enregistreur automatique : récupère lui-même les données orbitales pour les satellites

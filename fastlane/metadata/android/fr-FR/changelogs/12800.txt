@@ -1,0 +1,8 @@
+• Voix numérique : Auto reconnaît seul DMR, dPMR, NXDN, D-STAR, YSF et M17, et lit aussi la FM analogique
+• TETRA, Tetrapol et P25 sont affichés comme type de réseau
+• Recherche « Libre » sans pas fixe
+• Copier les fréquences (appui long) et les coller
+• D-STAR et YSF : la voix est maintenant audible
+• Nouveau LoRa : écoutez Meshtastic, MeshCore et LoRa-APRS
+• Sondes et APRS : la carte reste accessible
+• Clé USB : ouverte d’abord après une réinitialisation

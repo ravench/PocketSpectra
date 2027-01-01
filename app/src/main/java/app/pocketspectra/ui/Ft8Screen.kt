@@ -43,7 +43,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.pocketspectra.data.countOf
+import app.pocketspectra.data.countMessages
+import app.pocketspectra.data.countStations
 import app.pocketspectra.data.formatFreq
 import app.pocketspectra.i18n.I18n
 import app.pocketspectra.sdr.FT8_BANDS
@@ -102,7 +103,7 @@ fun Ft8Screen() {
                 startLabel = tr("Empfangen"),
                 onStart = { start() },
                 onStop = { Radio.stop() },
-                status = if (active) countOf(stations.size, tr("Station"), tr("Stationen")) else null,
+                status = if (active) countStations(stations.size) else null,
                 trailing = { ListenSwitch(listen) { Radio.setFt8Listen(it) } },
             ) {
                 FrequencyField(formatFreq(freq), freq) { keypad = true }
@@ -154,7 +155,7 @@ fun Ft8Screen() {
                     // first message of a slot: its time above
                     if (i == 0 || msgs[i - 1].time != m.time) {
                         Text(
-                            "${utc(m.time)} UTC · ${countOf(msgs.count { it.time == m.time }, tr("Nachricht"), tr("Nachrichten"))}",
+                            "${utc(m.time)} UTC · ${countMessages(msgs.count { it.time == m.time })}",
                             color = TextDim, fontSize = Type.Caption, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
                         )
                     }
@@ -226,7 +227,7 @@ private fun StationRow(s: Ft8Station) {
             Column(Modifier.weight(1f)) {
                 Text(s.call, fontWeight = FontWeight.Bold, maxLines = 1)
                 Text(
-                    listOfNotNull(s.grid, countOf(s.count, tr("Nachricht"), tr("Nachrichten"))).joinToString(" · "),
+                    listOfNotNull(s.grid, countMessages(s.count)).joinToString(" · "),
                     color = TextDim, fontSize = Type.Hint, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }

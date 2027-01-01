@@ -79,7 +79,12 @@ import app.pocketspectra.data.Demod
  *
  * What is stored for the next start is the band's own gain ([bandTenth]): acquisition and the way
  * up move it, transmissions do not, so a session with strong traffic does not hand a low gain to
- * the next one.
+ * the next one. And only once it was measured ([bandMeasured], #54): a gain the band climbed to
+ * while its level stayed under the window says nothing about where the band belongs. On a quiet
+ * narrow input the 8-bit samples rest on the codes around the middle, the reading stays at that
+ * floor however high the gain goes, and the control climbs to the top step: right for a weak
+ * signal under the floor, which only more gain lifts over the ADC's steps, but not a value to
+ * hand to the next start (or to the other channels under the same key).
  *
  * A pure state machine: one [step] per reading, no clock and no engine; the caller sets the gain.
  */
@@ -231,6 +236,9 @@ class AutoGain(val profile: Profile) {
         /** ... and at least this many times the spread of the readings on its two sides. */
         const val SLOPE_STEP_PER_SPREAD = 2.0
 
+        /** On the top step a band's level may lie this far under the window and still be where the band belongs ([bandMeasured]). */
+        const val TOP_UNDER_DB = 2.0
+
         /** [Profile.name] for the screen. */
         fun label(name: String): String = when (name) {
             "Pakete" -> tr("Pakete")
@@ -346,6 +354,16 @@ class AutoGain(val profile: Profile) {
     var bandTenth: Int? = null
         private set
 
+    /**
+     * The last band's own gain that was measured (#54): one where the band's level lay inside the
+     * window or under it by less than a step ([belongs]), without clipping; or one the control
+     * stepped down to from a level over the window or clipping. Null until then.
+     */
+    private var measuredTenth: Int? = null
+
+    /** The band's own gain was measured ([measuredTenth]); one it only climbed to while the level stayed under the window is not stored. */
+    val bandMeasured: Boolean get() = bandTenth != null && bandTenth == measuredTenth
+
     /** A remembered transmission: the highest step (0.1 dB) at which it fits, and when it was last seen. */
     private class Signal(var fitTenth: Int, var seen: Long, var renewed: Long)
     private val memory = ArrayList<Signal>()
@@ -423,6 +441,7 @@ class AutoGain(val profile: Profile) {
         round = 0
         rounds = maxRounds
         bandTenth = null
+        measuredTenth = null
         loudWindows = 0  // a loud window of the old situation does not count towards the new one
         forget(now)
         restart(now)
@@ -615,6 +634,23 @@ class AutoGain(val profile: Profile) {
         return true
     }
 
+    /**
+     * The window just measured at [current] (clipping [clip]) tells where the band belongs: its
+     * level (median) at most the window's upper edge, and every reading of it, the quietest too, inside
+     * the window or under it by less than the next step up of [sorted], where acquisition and the
+     * way up stop short of the window. On the top step at most [TOP_UNDER_DB] under it: a band that
+     * rests just under the window there, not an offset or a spur that does not follow the gain.
+     * The quietest reading keeps out a window that holds the start or end of an over (half floor,
+     * half over has a median inside the window). The ADC's floor lies further under every window
+     * than the largest step of a tuner table (13 dB and more against FC0013's 11.2 dB).
+     */
+    private fun belongs(clip: Double, current: Int, sorted: List<Int>): Boolean {
+        if (levels.isEmpty() || clip > profile.clipDown || level() > profile.highDbfs) return false
+        val i = sorted.indexOf(nearest(sorted, current))
+        val gap = if (i + 1 < sorted.size) (sorted[i + 1] - current) / 10.0 else TOP_UNDER_DB
+        return levels.min() >= profile.lowDbfs - gap
+    }
+
     /** The gain goes from [current] to [g]: a new window; a step up is watched. */
     private fun go(now: Long, current: Int, g: Int): Int? {
         if (g > current) { raisedFrom = current; raisedTo = g } else if (g < current) raisedTo = Int.MIN_VALUE
@@ -682,6 +718,9 @@ class AutoGain(val profile: Profile) {
                 acquiring = false
                 if (!downOnly && !upOnly) correctionDue = true
                 bandTenth = if (downOnly) minOf(band, g) else if (upOnly) maxOf(band, g) else g
+                // measured: stepped down from a level over the window or clipping, or the level here
+                // tells; a last jump up is measured by the first slow decision there
+                if (g < current && bandTenth == g || g == current && bandTenth == g && belongs(clipShare, current, sorted)) measuredTenth = g
                 downOnly = false
                 upOnly = false
             }
@@ -741,6 +780,7 @@ class AutoGain(val profile: Profile) {
         bandIfClipped = null
         band = bandTenth ?: band
         limit = minOf(limit, bound(sorted, now))
+        if (current == band && belongs(clipped, current, sorted)) measuredTenth = band
         // too loud by level only for LOUD_WINDOWS windows in a row: an over of a few seconds that
         // fills one window is not the band's level (it would pump down and up again)
         loudWindows = if (level() > p.highDbfs) loudWindows + 1 else 0
@@ -779,7 +819,7 @@ class AutoGain(val profile: Profile) {
             // too loud by level: the band itself when it stayed so for a whole hold, else a
             // transmission, kept as one that fits here (while its traffic goes on and its lifetime
             // after that), so its next over is not let back up to the edge of the window
-            if (bandLoud(now, band)) bandTenth = g else remember(g, now, sorted)
+            if (bandLoud(now, band)) { bandTenth = g; measuredTenth = g } else remember(g, now, sorted)
         }
         if (g > band) bandTenth = g
         if (g < current && clipped > p.clipDown) remember(g, now, sorted)  // it clipped here

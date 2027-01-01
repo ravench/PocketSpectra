@@ -6,6 +6,8 @@ import app.pocketspectra.i18n.tr
 import app.pocketspectra.i18n.trCount
 
 import app.pocketspectra.data.countOf
+import app.pocketspectra.data.countCarriers
+import app.pocketspectra.data.countSondes
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -116,7 +118,7 @@ fun SondeScreen() {
             Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 BigActionButton(if (active) tr("Stopp") else tr("Empfang starten"), active, onClick = { if (active) Radio.stop() else start() })
                 Text(
-                    if (active && sondes.isNotEmpty()) (if (sondes.size == 1) tr("1 Sonde") else "${countOf(sondes.size, tr("Sonde"), tr("Sonden"))}") else tr("Radiosonden"),
+                    if (active && sondes.isNotEmpty()) countSondes(sondes.size) else tr("Radiosonden"),
                     fontWeight = FontWeight.SemiBold, fontSize = Type.Lead, maxLines = 1,
                     modifier = Modifier.weight(1f).padding(start = 12.dp),
                 )
@@ -139,7 +141,7 @@ fun SondeScreen() {
                 // what the search does right now: the range of the window, or the channel it checks for a sonde
                 Text(
                     (scan.current?.let { "${scan.status} · ${formatMhz(it.freq, 3)}" } ?: if (scan.window > 0) tr("{0} · Fenster {1} von {2}", scan.status, scan.window, scan.windows) else scan.status) +
-                        if (undecoded > 0) " · " + trCount(undecoded, N("{0} nicht dekodiert||Einzahl"), N("{0} nicht dekodiert"), countOf(undecoded, tr("Träger"), tr("Träger||Mehrzahl"))) else "",
+                        if (undecoded > 0) " · " + trCount(undecoded, N("{0} nicht dekodiert||Einzahl"), N("{0} nicht dekodiert"), countCarriers(undecoded)) else "",
                     color = if (scan.current != null) Good else TextMain, fontSize = Type.Label,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp),
                 )

@@ -1,0 +1,2 @@
+• SSTV : images sans leur début. Si le début est manqué ou noyé dans le bruit (p. ex. ISS), l’app reconnaît le mode en cours d’image et enregistre la partie reçue
+• Enregistreur automatique : exporter les programmes dans un fichier, les modifier et les importer. Format : docs/AUTORECORDER-DATEI.md sur GitHub

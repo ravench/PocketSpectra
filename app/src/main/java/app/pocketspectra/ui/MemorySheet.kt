@@ -5,7 +5,7 @@ import app.pocketspectra.i18n.N
 import app.pocketspectra.i18n.tr
 import app.pocketspectra.i18n.trCount
 
-import app.pocketspectra.data.countOf
+import app.pocketspectra.data.countChannels
 
 import android.content.Context
 import android.content.Intent
@@ -89,7 +89,7 @@ fun MemorySheet(currentFreq: Long, onDismiss: () -> Unit) {
                 }.getOrNull()
             }
             val n = read?.let { Radio.addMemories(it) } ?: -1
-            Toast.makeText(ctx, if (n >= 0) trCount(n, N("{0} importiert||Einzahl"), N("{0} importiert"), countOf(n, tr("Kanal"), tr("Kanäle"))) else tr("Datei konnte nicht gelesen werden"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, if (n >= 0) trCount(n, N("{0} importiert||Einzahl"), N("{0} importiert"), countChannels(n)) else tr("Datei konnte nicht gelesen werden"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -260,7 +260,7 @@ internal fun writeMemoriesExport(cacheDir: File, json: String): File {
 private const val IMPORT_MAX = 1 shl 20
 
 /** Up to [max] bytes (InputStream.readNBytes needs Android 13). */
-private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
+internal fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
     val out = java.io.ByteArrayOutputStream()
     val buf = ByteArray(8192)
     while (out.size() < max) {

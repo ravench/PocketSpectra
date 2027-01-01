@@ -1,0 +1,2 @@
+• New: home screen widgets. “Radio” starts and stops even with the app closed and changes the station; “Next satellite passes” shows the next three passes and the auto recorder’s next start
+• Wide screens: the Doppler line appears only once

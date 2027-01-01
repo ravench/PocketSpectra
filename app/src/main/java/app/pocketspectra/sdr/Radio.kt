@@ -2701,12 +2701,14 @@ object Radio : UsbConnector.Listener {
     /**
      * Stores the gain found for this stick and [autoGainWhere], settled values only: nothing while
      * the control acquires, and the band's own gain rather than one held under it for a strong
-     * signal (a handheld's 0 dB is not where the band belongs). DAB+: only while the channel the key
+     * signal (a handheld's 0 dB is not where the band belongs), and only one that was measured
+     * ([AutoGain.bandMeasured], #54: not the top step a quiet channel's floor climbed to; a value
+     * stored before stays). DAB+: only while the channel the key
      * names is tuned; the scan's channels (and the last of them, still tuned after the scan until
      * the played one is tuned again) are not stored under it.
      */
     private fun storeAutoGain(ag: AutoGain, f: Function, dabScan: Boolean) {
-        if (ag.acquiring || dabScan) return
+        if (ag.acquiring || dabScan || !ag.bandMeasured) return
         if (f == Function.DAB && Engine.centerFrequency() != dabChannelFreq(_dab.value.channel)) return
         val band = ag.bandTenth ?: return
         if (band == autoGainStored) return
@@ -5518,13 +5520,16 @@ object Radio : UsbConnector.Listener {
         val tle = satellites.tles.value[sat.catalog]
         val loc = lastLocation()
         if (prefs.satDoppler && decoder.followsDoppler && tle != null && loc != null) {
-            val sgp = Sgp4(tle)
+            var used: app.pocketspectra.sat.Tle = tle
+            var sgp = Sgp4(tle)
             val obs = Observer(loc.first, loc.second)
             satTrackJob = scope.launch {
                 var applied = Long.MIN_VALUE
                 while (isActive) {
                     val now = System.currentTimeMillis()
                     if (until != null && now > until) break
+                    // fresh elements downloaded during the pass count at once
+                    satellites.tles.value[sat.catalog]?.let { if (it !== used) { used = it; sgp = Sgp4(it) } }
                     val shift = dopplerAt(sgp, obs, now, f)
                     val ok = withContext(Dispatchers.Main) {
                         if (_function.value != fn) return@withContext false

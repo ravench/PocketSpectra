@@ -1,34 +1,34 @@
-#2325
+#2375
 en Direct mode
 es Modo directo
 fr Mode direct
 pt Modo direto
 zh 直通模式
-#2326
+#2376
 en Base station
 es Estación base
 fr Station de base
 pt Estação base
 zh 基站
-#2327
+#2377
 en Auto detects DMR, dPMR, NXDN, D-STAR, YSF, M17, P25 and TETRA in every transmission; Tetrapol and P25 control channels only as the kind of network. Or pick one mode.
 es Auto detecta DMR, dPMR, NXDN, D-STAR, YSF, M17, P25 y TETRA en cada transmisión; Tetrapol y los canales de control P25 solo como tipo de red. O elige un modo fijo.
 fr Auto détecte DMR, dPMR, NXDN, D-STAR, YSF, M17, P25 et TETRA à chaque émission ; Tetrapol et les canaux de contrôle P25 seulement comme type de réseau. Ou choisissez un mode fixe.
 pt O Auto deteta DMR, dPMR, NXDN, D-STAR, YSF, M17, P25 e TETRA em cada transmissão; Tetrapol e os canais de controlo P25 só como tipo de rede. Ou escolha um modo fixo.
 zh 自动模式在每次发射中识别 DMR、dPMR、NXDN、D-STAR、YSF、M17、P25 和 TETRA；Tetrapol 和 P25 控制信道只识别网络类型。也可固定选择一种模式。
-#2328
+#2378
 en TETRA: voice in direct mode (with IDs) and from base stations.
 es TETRA: voz en modo directo (con identificadores) y de estaciones base.
 fr TETRA : voix en mode direct (avec identifiants) et des stations de base.
 pt TETRA: voz em modo direto (com identificadores) e de estações base.
 zh TETRA：直通模式语音（含标识）和基站语音。
-#2329
+#2379
 en Direct mode from radio to radio: no call readable yet.
 es Modo directo de radio a radio: todavía no hay ninguna llamada legible.
 fr Mode direct de radio à radio : aucun appel lisible pour l’instant.
 pt Modo direto de rádio para rádio: ainda sem chamada legível.
 zh 电台之间的直通模式：尚无可读取的通话。
-#2330
+#2380
 en Network recognised, no call on this carrier right now.
 es Red reconocida, ahora mismo no hay ninguna llamada en esta portadora.
 fr Réseau reconnu, aucun appel sur cette porteuse pour le moment.

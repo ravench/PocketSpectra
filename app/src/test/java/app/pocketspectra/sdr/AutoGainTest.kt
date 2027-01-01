@@ -6,7 +6,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import kotlin.math.exp
 import kotlin.math.log10
@@ -19,6 +18,9 @@ import kotlin.math.sqrt
  * clipped samples for noise-like signals, RMS compressed under full scale when it clips).
  */
 class AutoGainTest {
+    /** HackRF: LNA, VGA and the amplifier at the antenna as one table, 0 to 116 dB in 2 dB steps (59 steps). */
+    private val hackrf = (0..116 step 2).map { it * 10 }
+
     /** R820T/R828D (librtlsdr). */
     private val gains = listOf(0, 9, 14, 27, 37, 77, 87, 125, 144, 157, 166, 197, 207, 229, 254, 280, 297, 328, 338, 364, 372, 386, 402, 421, 434, 439, 445, 480, 496)
 
@@ -76,6 +78,8 @@ class AutoGainTest {
         var maxGain = gain
         var lastClip = -1L  // last reading that clipped more than the profile allows
         val trace = mutableListOf<Triple<Long, Int, Boolean>>()  // time, gain, clipped
+        var stored: Int? = null  // what Radio would store: the band's own gain once measured, not while acquiring
+        var storedAt = -1L
 
         fun run(ms: Long, level: (t: Long, gain: Int) -> DoubleArray) {
             val end = t + ms
@@ -85,6 +89,7 @@ class AutoGainTest {
                 if (r[0] > ag.profile.clipDown) lastClip = t
                 trace += Triple(t, gain, r[0] > ag.profile.clipDown)
                 ag.step(r, t, gains, gain)?.let { gain = it; changes += t to it; maxGain = maxOf(maxGain, it) }
+                if (!ag.acquiring && ag.bandMeasured && ag.bandTenth != stored) { stored = ag.bandTenth; storedAt = t }
             }
         }
 
@@ -966,35 +971,252 @@ class AutoGainTest {
         for (f in Function.entries) AutoGain.profileFor(f)?.let { assertTrue("${it.name}: the floor is under the window", quantFloor < it.lowDbfs) }
     }
 
+    /** Standard normal distribution function. */
+    private fun phi(x: Double) = if (x >= 0) 1 - erfc(x / sqrt(2.0)) / 2 else erfc(-x / sqrt(2.0)) / 2
+
     /**
-     * What the control does there today: the reading never rises, so acquisition climbs to the top
-     * step, and that is the band's own gain, the value stored for the next start. #54 (point 1)
-     * calls this a bug. This test only records it, like [stepsInsideTheTable]; it decides nothing.
-     * When the behaviour changes, this is the test to change, and
-     * [silentChannelDoesNotEndOnTheTopStep] the one to switch on.
+     * The 8-bit floor as the stick makes it, the other model of [quantFloor]: Gaussian I and Q of
+     * total power [inDbfs] before the rounding (0 dB = full scale on one axis, as in [reading]),
+     * rounded without dither to the 256 codes around 127.5, the ends clipped; the engine's reading
+     * of it (power of I and Q, 20 log10(0.5 / 127.5) + 3 dB with nothing at the input) and the share
+     * of samples on the two end codes. Input under about the floor's own level vanishes in the two
+     * middle codes: the reading does not move, unlike the additive floor of [reading].
+     */
+    private fun rounded(inDbfs: Double): DoubleArray {
+        val sd = sqrt(10.0.pow(inDbfs / 10) / 2) * 127.5  // per axis, in code steps
+        var e = 0.0
+        var clip = 0.0
+        if (sd < 1e-3) e = 0.25 else for (k in -128..127) {
+            val lo = if (k == -128) 0.0 else phi(k / sd)
+            val hi = if (k == 127) 1.0 else phi((k + 1) / sd)
+            e += (hi - lo) * (k + 0.5).pow(2)
+            if (k == -128 || k == 127) clip += hi - lo
+        }
+        return doubleArrayOf(clip, 10 * log10(2 * e / (127.5 * 127.5)), 360_000.0)
+    }
+
+    /** [reading]'s band and signal, through [rounded] instead of an added floor; no band noise by default. */
+    private fun roundedReading(gainTenth: Int, signalDb: Double? = null, noiseDb: Double = -200.0): DoubleArray {
+        val g = gainTenth / 10.0
+        var pow = 10.0.pow((noiseDb + g) / 10)
+        if (signalDb != null) pow += 10.0.pow((signalDb + g) / 10)
+        return rounded(10 * log10(pow))
+    }
+
+    /** The floor of [rounded]: both axes on the two middle codes. */
+    private val roundedFloor = 10 * log10(2 * 0.25 / (127.5 * 127.5))
+
+    @Test
+    fun theRoundedFloorDoesNotMoveUnderItsOwnLevel() {
+        for (g in gains) assertEquals(roundedFloor, roundedReading(g)[1], 0.001)
+        // input 10 dB under the floor's level reads the floor, at the floor's level it lifts it by
+        // about 1 dB, 10 dB over it reads it
+        assertEquals(roundedFloor, rounded(roundedFloor - 10)[1], 0.05)
+        assertTrue(rounded(roundedFloor)[1] - roundedFloor in 0.5..2.0)
+        assertEquals(roundedFloor + 10, rounded(roundedFloor + 10)[1], 0.5)
+        // further under every window than the largest step of a tuner table (FC0013's 11.2 dB): a
+        // reading at the floor is never taken for a band just under the window (AutoGain.belongs)
+        val step = listOf(gains, e4000Full, fc0012, fc0013, hackrf).maxOf { t -> t.sorted().zipWithNext { a, b -> b - a }.max() } / 10.0
+        assertEquals(11.2, step, 1e-9)
+        for (f in Function.entries) AutoGain.profileFor(f)?.let { assertTrue("${it.name}: the floor is under the window", maxOf(roundedFloor, quantFloor) < it.lowDbfs - step) }
+    }
+
+    /** A channel's floor in both models, (gain, signal at the antenna or null) to a reading; nothing else at the antenna, also not at the HackRF's 116 dB. */
+    private val floors: List<Pair<String, (Int, Double?) -> DoubleArray>> = listOf(
+        "additive" to { g, sig -> reading(g, -200.0, sig, floorDbfs = quantFloor) },
+        "rounded" to { g, sig -> roundedReading(g, sig) },
+    )
+
+    private val tables = listOf("R820T" to gains, "E4000" to e4000Full, "HackRF" to hackrf)
+
+    /**
+     * The tables of these tests are the drivers' (the app takes them from the native code): the
+     * arrays of librtlsdr's rtlsdr_get_tuner_gains and the HackRF's loop in hackrf_util.h.
      */
     @Test
-    fun silentChannelEndsOnTheTopStepToday() {
-        for (p in listOf(AutoGain.DIGITAL_VOICE, AutoGain.ANALOG, AutoGain.PACKET, AutoGain.DAB)) {
-            val s = Sim(p, gains, AutoGain.nearest(gains, p.startTenthDb))
-            s.acquire { _, g -> reading(g, -150.0, floorDbfs = quantFloor) }
-            assertFalse(s.ag.acquiring)
-            s.run(600_000) { _, g -> reading(g, -150.0, floorDbfs = quantFloor) }
-            assertEquals("${p.name}: gain", gains.last(), s.gain)
-            assertEquals("${p.name}: the band's own gain (what is stored)", gains.last(), s.ag.bandTenth)
+    fun theTablesAreTheDrivers() {
+        val c = java.io.File("../third_party/rtl-sdr/src/librtlsdr.c").readText()
+        fun array(name: String) = Regex("""const int $name\[\] = \{([^}]*)\}""").find(c)!!.groupValues[1].split(",").map { it.trim().toInt() }
+        assertEquals(gains, array("r82xx_gains"))
+        assertEquals(e4000Full, array("e4k_gains"))
+        assertEquals(fc0012, array("fc0012_gains"))
+        assertEquals(fc0013, array("fc0013_gains"))
+        val h = java.io.File("src/main/cpp/hackrf_util.h").readText()
+        val loop = Regex("""for \(int db = (\d+); db <= (\d+); db \+= (\d+)\) r\.push_back\(db \* 10\)""").find(h)!!.groupValues.drop(1).map { it.toInt() }
+        assertEquals(hackrf, (loop[0]..loop[1] step loop[2]).map { it * 10 })
+    }
+
+    private val allProfiles = listOf(AutoGain.ADSB, AutoGain.DAB, AutoGain.PACKET, AutoGain.DIGITAL, AutoGain.DIGITAL_VOICE, AutoGain.SAT, AutoGain.ANALOG, AutoGain.WFM)
+
+    /**
+     * #54 point 1: a channel at the ADC's floor. The reading never rises, so the control climbs to
+     * the top step, as it always did, and stays: the right gain for a weak signal under the floor,
+     * which only more gain lifts over the ADC's steps. But that gain was never measured (the level
+     * never reached the window): nothing is stored, at no time of the hour, so the next start and
+     * the other channels under the same key do not begin there. Every profile, the R820T, E4000 and
+     * HackRF tables, both floor models.
+     */
+    @Test
+    fun silentChannelClimbsButStoresNothing() {
+        for ((tn, table) in tables) for ((fn, level) in floors) for (p in allProfiles) {
+            val s = Sim(p, table, AutoGain.nearest(table, p.startTenthDb))
+            s.acquire { _, g -> level(g, null) }
+            s.run(3_600_000) { _, g -> level(g, null) }
+            assertEquals("$tn, $fn, ${p.name}: gain", table.last(), s.gain)
+            assertEquals("$tn, $fn, ${p.name}: the band's own gain", table.last(), s.ag.bandTenth)
+            assertNull("$tn, $fn, ${p.name}: stored ${s.stored} at ${s.storedAt} ms", s.stored)
         }
     }
 
-    /** What #69 asks for in the floor case. Off until #54 decides what the control does instead. */
-    @Ignore("#54 point 1: today a channel at the ADC's floor ends on the top step, see silentChannelEndsOnTheTopStepToday")
+    /**
+     * The boundary: a signal 1 dB under the floor's level on the top step (the rounded floor hides
+     * it there: the reading moves by under 1 dB) is still received on the top step, not stored. One
+     * that lifts the reading into the window there is stored, where its level is.
+     */
     @Test
-    fun silentChannelDoesNotEndOnTheTopStep() {
+    fun signalAtTheFloorIsReceivedOnTheTopStepAndOnlyAMeasuredOneIsStored() {
         val p = AutoGain.DIGITAL_VOICE
-        val s = Sim(p, gains, AutoGain.nearest(gains, p.startTenthDb))
-        s.acquire { _, g -> reading(g, -150.0, floorDbfs = quantFloor) }
-        s.run(600_000) { _, g -> reading(g, -150.0, floorDbfs = quantFloor) }
-        assertTrue("gain ${s.gain}", s.gain < gains.last())
-        assertTrue("the band's own gain ${s.ag.bandTenth}", (s.ag.bandTenth ?: 0) < gains.last())
+        for ((tn, table) in tables) for ((fn, level) in floors) {
+            val top = table.last()
+            val floor = if (fn == "rounded") roundedFloor else quantFloor
+            val under = floor - 1.0 - top / 10.0
+            val s = Sim(p, table, AutoGain.nearest(table, p.startTenthDb))
+            s.acquire { _, g -> level(g, under) }
+            s.run(600_000) { _, g -> level(g, under) }
+            assertEquals("$tn, $fn: floor - 1 dB on the top step", top, s.gain)
+            assertNull("$tn, $fn: floor - 1 dB: stored ${s.stored}", s.stored)
+            // -24 dBFS on the top step, inside the window there
+            val inside = -24.0 - top / 10.0
+            val t = Sim(p, table, AutoGain.nearest(table, p.startTenthDb))
+            t.acquire { _, g -> level(g, inside) }
+            t.run(600_000) { _, g -> level(g, inside) }
+            val r = level(t.gain, inside)
+            assertTrue("$tn, $fn: ${r.toList()} at ${t.gain / 10.0} dB", r[1] in p.lowDbfs - 3..p.highDbfs && r[0] <= p.clipDown)
+            assertEquals("$tn, $fn: stored where the signal is", t.gain, t.stored)
+        }
+    }
+
+    /**
+     * A gain measured on a real signal stays stored when the channel goes quiet: the climb to the
+     * top step that follows is not measured, so what Radio stores remains the station's gain.
+     * When the station returns, it is received inside the window again.
+     */
+    @Test
+    fun storedGainOfARealSignalIsKeptWhenTheChannelGoesQuiet() {
+        val p = AutoGain.DIGITAL_VOICE
+        for ((tn, table) in tables) for ((fn, level) in floors) {
+            val station = -24.0 - 30.0  // -24 dBFS at 30 dB
+            var on = true
+            val s = Sim(p, table, AutoGain.nearest(table, p.startTenthDb))
+            val lvl = { _: Long, g: Int -> level(g, if (on) station else null) }
+            s.acquire(level = lvl)
+            s.run(120_000, lvl)
+            val band = s.stored
+            assertTrue("$tn, $fn: stored $band, gain ${s.gain}", band != null && band == s.gain)
+            on = false
+            s.run(3_600_000, lvl)
+            assertEquals("$tn, $fn: climbed on the floor", table.last(), s.gain)
+            assertEquals("$tn, $fn: still the station's gain", band, s.stored)
+            on = true
+            s.run(60_000, lvl)
+            val r = level(s.gain, station)
+            assertTrue("$tn, $fn: station back: ${r.toList()} at ${s.gain / 10.0} dB", r[1] in p.lowDbfs - 3..p.highDbfs && r[0] <= p.clipDown)
+        }
+    }
+
+    /**
+     * What the top step costs when a strong signal arrives after a quiet hour there, as the stored
+     * top step did in #54: a station that clips is under the clipping within 2 s (the prompt step
+     * down after 1.5 s of clipping, then where it fits); one that does not clip but lies over the
+     * window is at or under the window's top after that, the settle and two slow windows plus 3 s
+     * (14 s for digital voice, 21 s for packets); nothing on the way is stored on the top step. A signal that overloads the stick outside what the reading sees
+     * (#54 point 2) is not part of this. A station that stays is held under the top step as a
+     * transmission, so nothing is stored until the next acquisition measures it.
+     */
+    @Test
+    fun strongSignalAfterAQuietHourOnTheTopStepStepsDown() {
+        for ((tn, table) in tables) for ((fn, level) in floors) for (p in listOf(AutoGain.DIGITAL_VOICE, AutoGain.ANALOG, AutoGain.WFM, AutoGain.DAB, AutoGain.PACKET)) for (atTop in listOf(-1.0, -3.0, -6.0, -10.0, -14.0)) {
+            val top = table.last()
+            var sig: Double? = null
+            val lvl = { _: Long, g: Int -> level(g, sig) }
+            val s = Sim(p, table, AutoGain.nearest(table, p.startTenthDb))
+            s.acquire(level = lvl)
+            s.run(3_600_000, lvl)
+            assertEquals(top, s.gain)
+            sig = atTop - top / 10.0
+            val t0 = s.t
+            s.run(60_000, lvl)
+            val after = s.trace.filter { it.first > t0 }
+            val clipsUntil = after.lastOrNull { it.third }?.first?.minus(t0) ?: 0L
+            val overUntil = after.lastOrNull { level(it.second, sig)[1] > p.highDbfs }?.first?.minus(t0) ?: 0L
+            val name = "$tn, $fn, ${p.name}, $atTop dBFS on the top step"
+            assertTrue("$name: clips until $clipsUntil ms", clipsUntil <= 2_000)
+            val loud = AutoGain.CLIP_PARTS * AutoGain.CLIP_PART_MS + p.settleMs + AutoGain.LOUD_WINDOWS * p.intervalMs + 3_000
+            assertTrue("$name: over the window until $overUntil ms, allowed $loud", overUntil <= loud)
+            assertNull("$name: stored ${s.stored} at ${s.storedAt} ms", s.stored)
+            // held under the top step as a transmission, the band's own gain stays the unmeasured top
+            // step; the next acquisition (a start, a retune) measures the station and stores its gain
+            s.acquire(level = lvl)
+            s.run(60_000, lvl)
+            val r = level(s.gain, sig)
+            assertTrue("$name: ${r.toList()} at ${s.gain / 10.0} dB", r[1] in p.lowDbfs - 3..p.highDbfs && r[0] <= p.clipDown)
+            assertEquals("$name: stored", s.gain, s.stored)
+            assertTrue("$name: stored the top step", s.gain < top)
+        }
+    }
+
+    /**
+     * A level that does not follow the gain on a quiet channel: the DC offset of a zero-IF tuner
+     * (the E4000's, about two codes: -36 dBFS) or a spur of the stick itself, -38 to -32 dBFS
+     * at every gain. On the top step it is not taken for a band just under the window (at most
+     * [AutoGain.TOP_UNDER_DB] under it there): the top step is never stored. Lower in a table with
+     * a large step it may be (the E4000's 34 dB, 8 dB under its top), as any band resting there.
+     */
+    @Test
+    fun anOffsetThatDoesNotFollowTheGainNeverStoresTheTopStep() {
+        for ((tn, table) in tables) for (p in listOf(AutoGain.DIGITAL_VOICE, AutoGain.PACKET, AutoGain.ANALOG)) for (offset in listOf(-38.0, -36.0, -34.0, -32.0)) {
+            val lvl = { _: Long, _: Int -> doubleArrayOf(0.0, offset, 360_000.0) }
+            val s = Sim(p, table, AutoGain.nearest(table, p.startTenthDb))
+            s.acquire(level = lvl)
+            s.run(3_600_000, lvl)
+            if (offset < p.lowDbfs - AutoGain.TOP_UNDER_DB) assertTrue("$tn, ${p.name}, $offset dBFS: stored ${s.stored}", s.stored != table.last())
+        }
+    }
+
+    /**
+     * Intermittent overs on a quiet channel, 3 to 9 s every 2 to 5 minutes, loud on the top step
+     * (-16 to -11 dBFS: over the window, under the clipping). Too short to step down (that takes two
+     * slow windows), so the gain stays on the top step; a window that holds an over's start or end
+     * has a median inside the window, but its quietest reading lies on the floor: the top step is
+     * never stored. A station that then stays on is stored where it lies in the window once an
+     * acquisition (the next start, a retune) measures it.
+     */
+    @Test
+    fun intermittentOversOnAQuietChannelDoNotStoreTheTopStep() {
+        val lens = listOf(3_000L, 5_000L, 7_000L, 9_000L, 4_000L)
+        val gaps = listOf(120_000L, 180_000L, 240_000L, 300_000L, 150_000L, 270_000L)
+        val starts = mutableListOf<LongRange>()
+        var t = 30_000L
+        var k = 0
+        while (t < 3_600_000) { starts += t until t + lens[k % lens.size]; t += gaps[k % gaps.size]; k++ }
+        for ((tn, table) in tables) for ((fn, level) in floors) for (p in listOf(AutoGain.DIGITAL_VOICE, AutoGain.PACKET, AutoGain.ANALOG)) for (atTop in listOf(-16.0, -14.0, -11.0)) {
+            val station = atTop - table.last() / 10.0
+            var always = false
+            val lvl = { now: Long, g: Int -> level(g, if (always || starts.any { now in it }) station else null) }
+            val s = Sim(p, table, AutoGain.nearest(table, p.startTenthDb))
+            s.acquire(level = lvl)
+            s.run(3_600_000, lvl)
+            val name = "$tn, $fn, ${p.name}, overs at $atTop dBFS on the top step"
+            assertNull("$name: stored ${s.stored} at ${s.storedAt} ms", s.stored)
+            always = true
+            s.run(120_000, lvl)
+            assertNull("$name, then on: stored ${s.stored}", s.stored)
+            s.acquire(level = lvl)
+            s.run(60_000, lvl)
+            val r = level(s.gain, station)
+            assertTrue("$name, then on: ${r.toList()} at ${s.gain / 10.0} dB", r[1] in p.lowDbfs - 3..p.highDbfs && r[0] <= p.clipDown)
+            assertEquals("$name, then on: stored", s.gain, s.stored)
+        }
     }
 
     /** An hour of a quiet band (-80 dB) with a signal [outsideDb] outside the tuner filter (null: none). */

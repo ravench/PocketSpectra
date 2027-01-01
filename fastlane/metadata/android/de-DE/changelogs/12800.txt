@@ -1,0 +1,8 @@
+• Digitale Sprache: Auto erkennt DMR, dPMR, NXDN, D-STAR, YSF und M17 von selbst und spielt auch analoges FM
+• TETRA, Tetrapol und P25 werden als Netzart angezeigt
+• Kanalsuche „Frei“ ohne Raster
+• Frequenzen kopieren (lange drücken) und einfügen
+• D-STAR und YSF: Sprache ist jetzt zu hören
+• LoRa neu: Meshtastic, MeshCore und LoRa-APRS mithören
+• Sonden und APRS: Karte immer erreichbar
+• USB-Stick: nach einem Reset wird er zuerst geöffnet

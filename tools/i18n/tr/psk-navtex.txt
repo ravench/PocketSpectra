@@ -160,7 +160,7 @@ en Middle of the signal. Received in USB on {0} (1 kHz below).
 es Centro de la señal. Recepción en USB en {0} (1 kHz por debajo).
 fr Milieu du signal. Réception en USB sur {0} (1 kHz en dessous).
 pt Centro do sinal. Recepção em USB em {0} (1 kHz abaixo).
-zh 信号中心。以 USB 在 {0} 接收（低 1 kHz）。
+zh 信号中心。以上边带（USB）接收 {0}（低 1 kHz）。
 #2234
 en Bands
 es Bandas

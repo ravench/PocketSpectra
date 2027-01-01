@@ -59,7 +59,9 @@ import app.pocketspectra.sdr.Engine
 import app.pocketspectra.sdr.NativeSdr
 import app.pocketspectra.sdr.Radio
 import java.util.Locale
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import kotlin.math.abs
 import kotlin.math.max
@@ -217,6 +219,8 @@ fun SpectrumWaterfall(
     val curSnapSignal by rememberUpdatedState(snapToSignal)
     val curSnapFrom by rememberUpdatedState(snapFromHz)
     val curSnapRange by rememberUpdatedState(max(markerWidthHz, snapHz).toLong())
+    // where a tap puts what it hits: on the dial where one is drawn (radio), else on the marker
+    val curTuned by rememberUpdatedState(dialHz ?: markerHz ?: centerHz)
 
     // visible window: normally inside the tuned band, centred on the marker if zoomed in
     val viewSpan = (spanHz / zoom.coerceIn(1f, MAX_ZOOM)).toInt().coerceAtLeast(1000)
@@ -247,7 +251,27 @@ fun SpectrumWaterfall(
         // a height chosen with the handle below (SpectrumSizer) wins over the caller's
         (LocalSpectrumHeight.current?.let { Modifier.height(it) } ?: Modifier).then(modifier)
             .testTag(SPECTRUM_TAG)
-            .semantics { contentDescription = tr("Spektrum und Wasserfall, {0} bis {1}", formatFreq(visLo), formatFreq(visHi)) }
+            .semantics {
+                contentDescription = tr("Spektrum und Wasserfall, {0} bis {1}", formatFreq(visLo), formatFreq(visHi))
+                // what a tap on a signal does, for a screen reader: only where a tap tunes
+                if (onTap != null) customActions = listOf(true, false).map { up ->
+                    CustomAccessibilityAction(if (up) tr("Nächstes Signal höher") else tr("Nächstes Signal tiefer")) {
+                        val from = curTuned
+                        var at = from
+                        // a signal so close that the raster puts it back on the tuned frequency is passed over
+                        repeat(8) {
+                            val hz = nextSignal(at, up, curDataStart, curSpan, smooth, floor) ?: return@CustomAccessibilityAction false
+                            val to = snap(hz - curSnapFrom, curSnap) + curSnapFrom
+                            if (if (up) to > from else to < from) {
+                                curOnTap?.invoke(to)
+                                return@CustomAccessibilityAction true
+                            }
+                            at = hz
+                        }
+                        false
+                    }
+                }
+            }
             .clip(RoundedCornerShape(Corner.M))
             .background(CanvasBg)
             .pointerInput(Unit) {
@@ -582,7 +606,33 @@ internal fun peakNear(hz: Long, range: Long, dataStart: Long, span: Int, bins: F
     return dataStart + (best * binHz).toLong()
 }
 
-/** Moves every waterfall row by [d] bins (positive: content to the left), empty space stays dark. */
+/**
+ * Frequency of the strongest bin of the next signal above ([up]) or below [fromHz]: the signal
+ * [fromHz] lies on is passed over, the next stretch of bins at least 8 dB above the noise floor
+ * (as [peakNear]) is the next signal. null = none in the band. The bins of the stick's DC spike
+ * neither start nor end a signal.
+ */
+internal fun nextSignal(fromHz: Long, up: Boolean, dataStart: Long, span: Int, bins: FloatArray, floor: Float): Long? {
+    val binHz = span.toDouble() / N
+    val dir = if (up) 1 else -1
+    fun loud(b: Int) = !isDcBin(b) && bins[b] >= floor + 8f
+    fun inBand(b: Int) = b in 0 until N
+    var b = kotlin.math.floor((fromHz - dataStart) / binHz).toInt()
+    when {
+        b < 0 -> if (up) b = 0 else return null
+        b >= N -> if (up) return null else b = N - 1
+        else -> while (inBand(b) && (loud(b) || isDcBin(b))) b += dir  // the signal it is on
+    }
+    while (inBand(b) && !loud(b)) b += dir
+    if (!inBand(b)) return null
+    var best = b
+    while (inBand(b) && (loud(b) || isDcBin(b))) {
+        if (loud(b) && bins[b] > bins[best]) best = b
+        b += dir
+    }
+    return dataStart + (best * binHz).toLong()
+}
+
 /** The bins at the stick's centre, where its DC spike lies (shown as it is, left out of measurements). */
 internal fun isDcBin(b: Int) = kotlin.math.abs(b - N / 2) <= DC_BINS
 
@@ -598,6 +648,7 @@ internal fun passbandBins(passHalf: Int, spanHz: Int): Pair<Int, Int> {
     return (N / 2 - half) to (N / 2 + half)
 }
 
+/** Moves every waterfall row by [d] bins (positive: content to the left), empty space stays dark. */
 private fun shiftRows(px: IntArray, d: Int) {
     if (d == 0) return
     for (r in 0 until WF_ROWS) {

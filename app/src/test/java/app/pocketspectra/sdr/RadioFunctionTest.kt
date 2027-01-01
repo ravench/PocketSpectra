@@ -759,6 +759,71 @@ class RadioFunctionTest {
     }
 
     /**
+     * #54 point 1 through Radio's wiring: a quiet channel whose reading sits at the 8-bit ADC's
+     * floor (both axes on the codes around the middle) at every gain. The control climbs to the top
+     * step as before (the gain a weak signal under the floor needs), but stores nothing: that gain
+     * was never measured. A value stored before stays as it was and is only a start point.
+     */
+    @Test fun gainAtTheAdcFloorIsNotStored() {
+        stickWithBand({ -150.0 }, { 145_000_000L })
+        val floor = 10 * kotlin.math.log10(2 * (0.5 / 127.5) * (0.5 / 127.5))
+        fake.answers["takeLevel"] = {
+            val g = (fake.last("setGain") as? Int ?: 0) / 10.0
+            doubleArrayOf(0.0, 10 * kotlin.math.log10(Math.pow(10.0, (-150.0 + g) / 10) + Math.pow(10.0, floor / 10)), 300_000.0)
+        }
+        Radio.setDemod(Demod.NFM)
+        val where = "RADIO:NFM"
+        try {
+            Radio.updateSettings { it.copy(gain = Engine.GAIN_AUTO) }
+            for (before in listOf(null, 496, 297)) {
+                val key = "floor-stick-$before"
+                deviceKey.set(Radio, key)
+                if (before != null) Radio.prefs.setAutoGainFor(key, where, before)
+                fake.clear()
+                start(Function.RADIO)
+                ticks(60_000)
+                assertEquals("stored $before: on the top step", r820t.last(), fake.last("setGain"))
+                assertEquals("stored $before: nothing stored", before, Radio.prefs.autoGainFor(key, where))
+                Radio.stop(); idle()
+            }
+        } finally { clearStick() }
+    }
+
+    /**
+     * The gain measured on a station is stored, and stays stored when the channel then goes quiet
+     * and the control climbs on the floor: the next start begins at the station's gain, not at the
+     * top step.
+     */
+    @Test fun storedGainOfAStationIsKeptWhenTheChannelGoesQuiet() {
+        var station: Double? = -48.0  // inside the analog window from 18 to 31 dB
+        stickWithBand({ -150.0 }, { 145_000_000L })
+        val floor = 10 * kotlin.math.log10(2 * (0.5 / 127.5) * (0.5 / 127.5))
+        fake.answers["takeLevel"] = {
+            val g = (fake.last("setGain") as? Int ?: 0) / 10.0
+            val sig = station?.let { Math.pow(10.0, (it + g) / 10) } ?: 0.0
+            doubleArrayOf(0.0, 10 * kotlin.math.log10(sig + Math.pow(10.0, floor / 10)), 300_000.0)
+        }
+        deviceKey.set(Radio, "kept-stick")
+        Radio.setDemod(Demod.NFM)
+        val where = "RADIO:NFM"
+        try {
+            Radio.updateSettings { it.copy(gain = Engine.GAIN_AUTO) }
+            start(Function.RADIO)
+            ticks(30_000)
+            val band = fake.last("setGain") as Int
+            assertEquals("the station's gain", band, Radio.prefs.autoGainFor("kept-stick", where))
+            station = null
+            ticks(900_000)
+            assertEquals("climbed on the floor", r820t.last(), fake.last("setGain"))
+            assertEquals("the station's gain stays stored", band, Radio.prefs.autoGainFor("kept-stick", where))
+            Radio.stop(); idle()
+            fake.clear()
+            start(Function.RADIO)
+            assertEquals("the next start begins there", band, fake.last("setGain"))
+        } finally { clearStick() }
+    }
+
+    /**
      * "Gain-Regelung": "App" runs the app's control (an acquisition, a stored gain), "Stick" the tuner's
      * AGC (the engine gets the value for tuner AGC, the app's control stops and its stored gain is
      * not touched); a fixed value overrides both.

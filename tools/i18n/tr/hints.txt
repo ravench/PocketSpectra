@@ -3,7 +3,7 @@ en PTB time signal (Mainflingen, 77.5 kHz): time, date, announcements.
 es Señal horaria de la PTB (Mainflingen, 77,5 kHz): hora, fecha, avisos.
 fr Signal horaire de la PTB (Mainflingen, 77,5 kHz) : heure, date, annonces.
 pt Sinal horário da PTB (Mainflingen, 77,5 kHz): hora, data, avisos.
-zh PTB 授时信号（Mainflingen，77.5 kHz）：时间、日期、预告。
+zh PTB 授时信号（美因弗林根，77.5 kHz）：时间、日期、预告。
 #1578
 en 0.97 tube, telescopic
 es 0,97 tubo, telescópica

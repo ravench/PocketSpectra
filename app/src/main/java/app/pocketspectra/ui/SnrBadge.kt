@@ -56,7 +56,7 @@ fun SnrBadgeCompact(db: Float, modifier: Modifier = Modifier) {
             .padding(horizontal = 4.dp, vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("SNR", color = c, fontSize = Type.Tiny, maxLines = 1, softWrap = false)
+        Text("SNR", color = c, fontSize = Type.Caption, maxLines = 1, softWrap = false)
         Text("${db.toInt()} dB", color = c, fontSize = Type.Hint, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
     }
 }

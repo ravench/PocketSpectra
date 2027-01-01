@@ -23,7 +23,7 @@ class I18nTest {
         assertEquals("Empfang starten", tr("Empfang starten"))
         assertEquals("Kanal 7 · 3 Sender gefunden", tr("Kanal {0} · {1} Sender gefunden", "7", 3))
         assertEquals("Nachrichten", tr("Nachrichten||PTY"))
-        assertEquals("3 Kanäle", countOf(3, tr("Kanal"), tr("Kanäle")))
+        assertEquals("3 Kanäle", app.pocketspectra.data.countChannels(3))
         assertEquals("87,5–108 MHz", app.pocketspectra.data.localDecimal("87,5–108 MHz"))
         // recording file names keep the station name in any script
         assertEquals("Radio-España", app.pocketspectra.data.safeLabel("Radio España"))
@@ -52,14 +52,14 @@ class I18nTest {
         // one form and several: "1 time", "2 times"
         assertEquals("1 time", countOf(1, tr("Mal||einmal"), tr("Mal")))
         assertEquals("2 times", countOf(2, tr("Mal||einmal"), tr("Mal")))
-        assertEquals("3 carriers", countOf(3, tr("Träger"), tr("Träger||Mehrzahl")))
+        assertEquals("3 carriers", app.pocketspectra.data.countCarriers(3))
         assertEquals("TALKING", tr("SPRICHT"))
         // numbers written with a decimal comma in the code follow the language
         assertEquals("87.5–108 MHz", app.pocketspectra.data.localDecimal("87,5–108 MHz"))
         assertEquals("Kanal 1, 2", app.pocketspectra.data.localDecimal("Kanal 1, 2"))
         assertEquals("12.5 kHz", app.pocketspectra.data.formatBandwidth(12_500))
         assertEquals("Messages", tr("Nachrichten"))
-        assertEquals("3 channels", countOf(3, tr("Kanal"), tr("Kanäle")))
+        assertEquals("3 channels", app.pocketspectra.data.countChannels(3))
         assertEquals("Rise 12:00 in the N (3°)\nHighest point 12:05: 40° in the E\nSet 12:10 in the S (2°)\n",
             tr("Aufgang {0} im {1} ({2}°)\nHöchster Punkt {3}: {4}° im {5}\nUntergang {6} im {7} ({8}°)\n", "12:00", "N", 3, "12:05", 40, "E", "12:10", "S", 2))
         assertEquals("E", compass(90.0))

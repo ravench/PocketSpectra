@@ -6,6 +6,7 @@ import app.pocketspectra.i18n.tr
 import app.pocketspectra.i18n.trCount
 
 import app.pocketspectra.data.countOf
+import app.pocketspectra.data.countChannels
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -110,7 +111,7 @@ fun ScannerPanel() {
                         val ch = Radio.visibleChannels()
                         Text(
                             if (ch.isEmpty()) tr("Kein Bereich sichtbar.")
-                            else tr("Sichtbarer Bereich um {0}: {1} – {2} · {3} im {4}-Raster · {5}", formatFreq(a.freq), formatFreq(ch.first().freq), formatFreq(ch.last().freq), countOf(ch.size, tr("Kanal"), tr("Kanäle")), formatBandwidth(a.step), a.demod.label),
+                            else tr("Sichtbarer Bereich um {0}: {1} – {2} · {3} im {4}-Raster · {5}", formatFreq(a.freq), formatFreq(ch.first().freq), formatFreq(ch.last().freq), countChannels(ch.size), formatBandwidth(a.step), a.demod.label),
                             color = TextDim, fontSize = Type.Caption,
                         )
                         Text(tr("Mit Zwei-Finger-Zoom im Spektrum wird der Bereich kleiner."), color = TextDim, fontSize = Type.Hint)
@@ -124,7 +125,7 @@ fun ScannerPanel() {
                             }
                         }
                         Text(
-                            if (n == 0) tr("Keine Speicherkanäle mit Scan-Haken. Speichere zuerst Kanäle.") else "${countOf(n, tr("Kanal"), tr("Kanäle"))}",
+                            if (n == 0) tr("Keine Speicherkanäle mit Scan-Haken. Speichere zuerst Kanäle.") else countChannels(n),
                             color = TextDim,
                             fontSize = Type.Caption,
                         )
@@ -148,7 +149,7 @@ fun ScannerPanel() {
                             }
                         }
                         Text(
-                            tr("{0} im {1}-Raster", countOf(Radio.bandChannels(b).size, tr("Kanal"), tr("Kanäle")), formatBandwidth(b.step)),
+                            tr("{0} im {1}-Raster", countChannels(Radio.bandChannels(b).size), formatBandwidth(b.step)),
                             color = TextDim,
                             fontSize = Type.Caption,
                         )
@@ -318,7 +319,7 @@ fun ScanBar(modifier: Modifier = Modifier) {
                 maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
             Text(
-                (if (cur != null) st.status + " · " else "") + "${countOf(st.channels, tr("Kanal"), tr("Kanäle"))}" +
+                (if (cur != null) st.status + " · " else "") + countChannels(st.channels) +
                     (if (st.sweepMs > 0) String.format(app.pocketspectra.i18n.I18n.locale, tr(" · Durchlauf %.1f s"), st.sweepMs / 1000.0) else "") +
                     (if (st.locked.isNotEmpty()) trCount(st.locked.size, N(" · {0} gesperrt||Einzahl"), N(" · {0} gesperrt"), st.locked.size) else "") +
                     (if (st.auto && st.threshold > 0f) tr(" · Auto {0} dB", st.threshold.toInt()) else ""),

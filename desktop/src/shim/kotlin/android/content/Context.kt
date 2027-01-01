@@ -99,5 +99,5 @@ open class Context {
 /** Opens files the user picked ([android.net.Uri] of a file). */
 class ContentResolver {
     fun openInputStream(u: android.net.Uri): java.io.InputStream? = u.file?.inputStream()
-    fun openOutputStream(u: android.net.Uri): java.io.OutputStream? = u.file?.outputStream()
+    fun openOutputStream(u: android.net.Uri, @Suppress("UNUSED_PARAMETER") mode: String = "w"): java.io.OutputStream? = u.file?.outputStream()
 }

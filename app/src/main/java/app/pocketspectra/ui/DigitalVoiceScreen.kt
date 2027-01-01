@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pocketspectra.data.countOf
+import app.pocketspectra.data.countChannels
 import app.pocketspectra.data.formatMhz
 import app.pocketspectra.sdr.CapacityPlus
 import app.pocketspectra.sdr.Function
@@ -369,7 +370,7 @@ internal fun VoiceScanCard(scan: app.pocketspectra.sdr.ScanState, active: Boolea
             val range = if (own) ownVoiceRange(mode, enabled = !scan.running) else null
             if (!own) {
                 Text(
-                    "${formatMhz(b.from, 4).removeSuffix(" MHz")} – ${formatMhz(b.to, 4)} · ${countOf(((b.to - b.from) / b.raster + 1).toInt(), tr("Kanal"), tr("Kanäle"))}",
+                    "${formatMhz(b.from, 4).removeSuffix(" MHz")} – ${formatMhz(b.to, 4)} · ${countChannels(((b.to - b.from) / b.raster + 1).toInt())}",
                     color = TextDim, fontSize = Type.Caption,
                 )
             }
@@ -486,7 +487,7 @@ internal fun CallCard(c: VoiceCall, highlight: Boolean) {
                     fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(end = 8.dp),
                 )
                 // takes the free width; next to a badge on a narrow phone a long callsign wraps instead of pushing the badge out
-                Text(tr("von ") + c.source.ifEmpty { "?" }, fontFamily = FontFamily.Monospace, color = Accent, maxLines = 2, modifier = Modifier.weight(1f))
+                Text(tr("von ") + c.source.ifEmpty { "?" }, fontFamily = FontFamily.Monospace, color = Accent, maxLines = 3, modifier = Modifier.weight(1f))
                 if (c.encrypted) Badge(tr("VERSCHLÜSSELT"), Warn)
                 if (c.running) Badge(tr("SPRICHT"), Good)
             }

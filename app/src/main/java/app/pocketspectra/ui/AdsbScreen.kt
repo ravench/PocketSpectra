@@ -3,7 +3,8 @@ package app.pocketspectra.ui
 
 import app.pocketspectra.i18n.tr
 
-import app.pocketspectra.data.countOf
+import app.pocketspectra.data.countAircraft
+import app.pocketspectra.data.countMessages
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -145,7 +146,7 @@ fun AdsbScreen() {
             }
         }
         if (!sheetUp || view != 0) Text(
-            if (active) "${countOf(aircraft.count { !it.stale }, tr("Flugzeug"), tr("Flugzeuge"))} · ${countOf(rate.toInt(), tr("Nachricht"), tr("Nachrichten"))}/s" + (if (gainStick) " · " + tr("Gain auto (Stick)") else autoGain?.let { " · " + tr("Gain auto {0} dB", Math.round(it)) } ?: "") else tr("1090 MHz · ADS-B · Antenne ca. 7 cm, frei am Fenster"),
+            if (active) "${countAircraft(aircraft.count { !it.stale })} · ${countMessages(rate.toInt())}/s" + (if (gainStick) " · " + tr("Gain auto (Stick)") else autoGain?.let { " · " + tr("Gain auto {0} dB", Math.round(it)) } ?: "") else tr("1090 MHz · ADS-B · Antenne ca. 7 cm, frei am Fenster"),
             color = TextDim, fontSize = Type.Caption, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp),
         )
@@ -368,7 +369,7 @@ private fun AircraftCard(a: Aircraft, type: String?, selected: Boolean, onClick:
                         a.lat?.let { String.format(app.pocketspectra.i18n.I18n.locale, tr("Position %.4f, %.4f"), a.lat, a.lon) },
                         a.rssi?.let { String.format(app.pocketspectra.i18n.I18n.locale, tr("Pegel %.1f dBFS"), it) },
                         a.rssi?.let { r -> Radio.adsb.noiseDbfs?.let { "SNR ${Math.round(r - it)} dB" } },
-                        "${countOf(a.messages, tr("Nachricht"), tr("Nachrichten"))}",
+                        countMessages(a.messages),
                         String.format(app.pocketspectra.i18n.I18n.locale, tr("zuletzt vor %.0f s"), a.seenSec),
                     ).joinToString(" · "),
                     color = TextDim,
@@ -470,7 +471,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.MapView(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     if (aircraft.isEmpty()) (if (active) tr("Warte auf Flugzeuge …") else tr("Empfang starten, um Flugzeuge zu sehen"))
-                    else "${countOf(aircraft.count { !it.stale }, tr("Flugzeug"), tr("Flugzeuge"))}",
+                    else countAircraft(aircraft.count { !it.stale }),
                     fontSize = Type.Label,
                     color = TextDim,
                     modifier = Modifier.weight(1f),

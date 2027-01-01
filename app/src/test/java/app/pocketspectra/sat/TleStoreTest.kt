@@ -59,12 +59,14 @@ class TleStoreTest {
         assertEquals(listOf("tle.txt"), dir.list()!!.toList())
     }
 
-    /** No request at app start: only the satellite screen (opening it, "Abgleichen") starts a download. */
-    @Test fun onlyTheSatelliteScreenAsksForADownload() {
+    /** No request at app start: only the satellite screen (opening it, "Abgleichen") and a satellite program of the auto recorder start a download. */
+    @Test fun onlyTheSatelliteScreenAndTheRecorderAskForADownload() {
         val src = File("src/main/java/app/pocketspectra")
         val callers = src.walkTopDown().filter { it.extension == "kt" && Regex("""\.syncIfNeeded\(""").containsMatchIn(it.readText()) }
-            .map { it.relativeTo(src).path }.toList()
-        assertEquals(listOf("ui/SatelliteScreen.kt"), callers)
+            .map { it.relativeTo(src).path }.toList().sorted()
+        assertEquals(listOf("sdr/AutoRecorder.kt", "ui/SatelliteScreen.kt"), callers)
+        val load = File(src, "sdr/AutoRecorder.kt").readText().substringAfter("fun load()").substringBefore("private fun save(")
+        assertFalse(load.contains("refreshOrbits("))
         val init = File(src, "sdr/Radio.kt").readText()
         assertTrue(init.contains("satellites = SatelliteStore(app, scope)"))
     }

@@ -1,0 +1,3 @@
+• Auto-Recorder: holt bei Satelliten-Programmen selbst neue Bahndaten, wenn Internet da ist, und passt Startzeit und Doppler an; offline mit den gespeicherten
+• SSTV: Bilder auch ohne Anfang. Ist der Beginn verpasst oder verrauscht (z. B. ISS), erkennt die App den Modus mitten im Bild und speichert den empfangenen Teil
+• Auto-Recorder: Programme als Datei exportieren, bearbeiten und importieren. Aufbau: docs/AUTORECORDER-DATEI.md auf GitHub

@@ -363,7 +363,7 @@ en At {0} MHz the strongest line in the channel is the station’s carrier – n
 es En {0} MHz la línea más fuerte del canal es la portadora de la emisora – nunca se marca en AM/FM. Si ella es la interferencia, márcala en CW (justo encima) o USB (aprox. 1 kHz por debajo).
 fr À {0} MHz, la raie la plus forte du canal est la porteuse de la station – jamais marquée en AM/FM. Si c’est elle le parasite, marque-la en CW (pile dessus) ou en USB (env. 1 kHz en dessous).
 pt Em {0} MHz a linha mais forte do canal é a portadora da emissora – nunca marcada em AM/FM. Se ela for a interferência, marque-a em CW (exatamente nela) ou USB (aprox. 1 kHz abaixo).
-zh {0} MHz 处信道内最强的线是电台载波——AM/FM 中绝不标记。若它本身就是干扰，请在 CW（正对它）或 USB（约低 1 kHz）中标记。
+zh {0} MHz 处信道内最强的线是电台载波——AM/FM 中绝不标记。若它本身就是干扰，请在 CW（正对它）或上边带（USB，约低 1 kHz）中标记。
 #1479
 en Your own interference lines: none. Put the interference in the channel and tap “Interference”.
 es Interferencias propias: ninguna. Pon la interferencia en el canal y toca «Interferencia».

@@ -275,7 +275,6 @@ fun DigitalScreen(fixedId: String? = null) {
                     if (fixedId == null && cfg.screenHeightDp < WRAP_DECODERS_DP) DecoderRow(m, fn)
                     else if (fixedId == null) BandGroupsCompact(decoderGroups(m, fn), Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp))
                     SatTrackLine(m)
-                    SatTrackLine(m)
             Box(Modifier.weight(1f)) { m.screen() }
                 }
             }

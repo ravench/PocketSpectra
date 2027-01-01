@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 package app.pocketspectra.sdr
 
-import app.pocketspectra.data.countOf
+import app.pocketspectra.data.countChannels
 import app.pocketspectra.data.formatMhz
 import app.pocketspectra.i18n.N
 import app.pocketspectra.i18n.tr
@@ -116,7 +116,7 @@ data class VoiceRange(val from: Long, val to: Long, val raster: Int) {
             val w = windows(r)
             if (r.free) return trCount(w, N("Frei · {0} Stick-Fenster · Durchlauf ohne Funde ca. {1} s||Einzahl"), N("Frei · {0} Stick-Fenster · Durchlauf ohne Funde ca. {1} s"), w, s)
             val n = count(r.from, r.to, r.raster).toInt()
-            return trCount(w, N("{0} · {1} Stick-Fenster · Durchlauf ohne Funde ca. {2} s||Einzahl"), N("{0} · {1} Stick-Fenster · Durchlauf ohne Funde ca. {2} s"), countOf(n, tr("Kanal"), tr("Kanäle")), w, s)
+            return trCount(w, N("{0} · {1} Stick-Fenster · Durchlauf ohne Funde ca. {2} s||Einzahl"), N("{0} · {1} Stick-Fenster · Durchlauf ohne Funde ca. {2} s"), countChannels(n), w, s)
         }
 
         /**

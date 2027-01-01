@@ -1,0 +1,2 @@
+• Neu: Widgets für den Startbildschirm. „Radio“ startet und stoppt auch bei geschlossener App und wechselt den Sender; „Nächste Satelliten-Überflüge“ zeigt die nächsten drei Überflüge und den nächsten Start des Auto-Recorders
+• Breite Bildschirme: Doppler-Zeile erscheint nur noch einmal

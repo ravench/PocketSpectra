@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -507,7 +508,7 @@ private fun PassCard(sp: SatPass, now: Long, receiving: Boolean, onClick: () -> 
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(sp.sat.name, fontWeight = FontWeight.Bold, fontSize = Type.Title)
-                    Text("  ", fontSize = Type.Tiny)
+                    androidx.compose.foundation.layout.Spacer(Modifier.width(6.dp))
                     val dec = Radio.satDecoder(sp.sat, sp.sat.main)
                     Badge(dec.label, if (sp.sat.weather) Warn else Accent)
                 }
@@ -548,6 +549,50 @@ internal fun skyPlotRadius(w: Float, h: Float, labelW: Float, labelH: Float, gap
     min(w / 2f - labelW, h / 2f - labelH) - 2 * gap
 
 /**
+ * Polar sky plot of a pass: centre = zenith, edge = horizon, north up; the track from rise (green)
+ * to set (red). A screen reader gets [skyPlotDescription].
+ */
+@Composable
+internal fun SkyPlot(track: List<app.pocketspectra.sat.LookAngle>) {
+    val measurer = rememberTextMeasurer()
+    Canvas(
+        Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(Corner.M)).background(Bg)
+            .semantics { skyPlotDescription(track)?.let { contentDescription = it } },
+    ) {
+        // sizes in dp and from the measured labels: in pixels the letters were cut off on dense screens
+        val st = TextStyle(color = TextDim, fontSize = Type.Hint)
+        val labels = listOf(0.0, 90.0, 180.0, 270.0).map { measurer.measure(compass(it), st) }
+        val gap = 2.dp.toPx()
+        val r = skyPlotRadius(size.width, size.height, labels.maxOf { it.size.width }.toFloat(), labels.maxOf { it.size.height }.toFloat(), gap)
+        val c = Offset(size.width / 2, size.height / 2)
+        for (e in listOf(0, 30, 60)) drawCircle(Accent.copy(alpha = 0.2f), r * (90 - e) / 90f, c, style = Stroke(1.dp.toPx()))
+        drawLine(GridLineDim, Offset(c.x, c.y - r), Offset(c.x, c.y + r))
+        drawLine(GridLineDim, Offset(c.x - r, c.y), Offset(c.x + r, c.y))
+        val (n, e, so, w) = labels
+        drawText(n, topLeft = Offset(c.x - n.size.width / 2f, c.y - r - gap - n.size.height))
+        drawText(so, topLeft = Offset(c.x - so.size.width / 2f, c.y + r + gap))
+        drawText(e, topLeft = Offset(c.x + r + gap, c.y - e.size.height / 2f))
+        drawText(w, topLeft = Offset(c.x - r - gap - w.size.width, c.y - w.size.height / 2f))
+        fun pos(az: Double, el: Double): Offset {
+            val d = r * (90 - el.coerceAtLeast(0.0)) / 90.0
+            val a = Math.toRadians(az)
+            return Offset((c.x + d * sin(a)).toFloat(), (c.y - d * cos(a)).toFloat())
+        }
+        val path = Path()
+        track.forEachIndexed { i, l -> val o = pos(l.azimuth, l.elevation); if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y) }
+        drawPath(path, Warn, style = Stroke(1.5.dp.toPx()))
+        track.firstOrNull()?.let { drawCircle(Good, 3.dp.toPx(), pos(it.azimuth, it.elevation)) }
+        track.lastOrNull()?.let { drawCircle(Bad, 3.dp.toPx(), pos(it.azimuth, it.elevation)) }
+    }
+}
+
+/** What the sky plot shows, for a screen reader: where the pass rises, culminates and sets; null without a track. */
+internal fun skyPlotDescription(track: List<app.pocketspectra.sat.LookAngle>): String? {
+    val top = track.maxByOrNull { it.elevation } ?: return null
+    return tr("Bahn am Himmel von {0} über {1} nach {2}, höchster Punkt {3}°", compass(track.first().azimuth), compass(top.azimuth), compass(track.last().azimuth), top.elevation.toInt())
+}
+
+/**
  * Sky track of a pass (polar plot, green = rise, red = set), the satellite's downlinks and the
  * decoder (the one a downlink is meant for, or another the user takes, kept per downlink);
  * "Planen" hands the pass to the auto-recorder, "Jetzt empfangen" starts it if [startable].
@@ -561,7 +606,6 @@ private fun PassDetailDialog(sp: SatPass, loc: Pair<Double, Double>, tle: app.po
     val aos = lookAngle(sgp, obs, sp.pass.aos)
     val tca = lookAngle(sgp, obs, sp.pass.tca)
     val los = lookAngle(sgp, obs, sp.pass.los)
-    val measurer = rememberTextMeasurer()
     val ctx = LocalContext.current
     var link by remember(sp) { mutableStateOf(sp.sat.main) }
     // the decoder: the one the user chose for this downlink, or the one it is meant for
@@ -572,33 +616,7 @@ private fun PassDetailDialog(sp: SatPass, loc: Pair<Double, Double>, tle: app.po
         title = { Text("${sp.sat.name} · ${formatFreq(link.freqHz)}") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                // polar sky plot: centre = zenith, edge = horizon, north up
-                Canvas(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(Corner.M)).background(Bg)) {
-                    // sizes in dp and from the measured labels: in pixels the letters were cut off on dense screens
-                    val st = TextStyle(color = TextDim, fontSize = Type.Hint)
-                    val labels = listOf(0.0, 90.0, 180.0, 270.0).map { measurer.measure(compass(it), st) }
-                    val gap = 2.dp.toPx()
-                    val r = skyPlotRadius(size.width, size.height, labels.maxOf { it.size.width }.toFloat(), labels.maxOf { it.size.height }.toFloat(), gap)
-                    val c = Offset(size.width / 2, size.height / 2)
-                    for (e in listOf(0, 30, 60)) drawCircle(Accent.copy(alpha = 0.2f), r * (90 - e) / 90f, c, style = Stroke(1.dp.toPx()))
-                    drawLine(GridLineDim, Offset(c.x, c.y - r), Offset(c.x, c.y + r))
-                    drawLine(GridLineDim, Offset(c.x - r, c.y), Offset(c.x + r, c.y))
-                    val (n, e, so, w) = labels
-                    drawText(n, topLeft = Offset(c.x - n.size.width / 2f, c.y - r - gap - n.size.height))
-                    drawText(so, topLeft = Offset(c.x - so.size.width / 2f, c.y + r + gap))
-                    drawText(e, topLeft = Offset(c.x + r + gap, c.y - e.size.height / 2f))
-                    drawText(w, topLeft = Offset(c.x - r - gap - w.size.width, c.y - w.size.height / 2f))
-                    fun pos(az: Double, el: Double): Offset {
-                        val d = r * (90 - el.coerceAtLeast(0.0)) / 90.0
-                        val a = Math.toRadians(az)
-                        return Offset((c.x + d * sin(a)).toFloat(), (c.y - d * cos(a)).toFloat())
-                    }
-                    val path = Path()
-                    track.forEachIndexed { i, l -> val o = pos(l.azimuth, l.elevation); if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y) }
-                    drawPath(path, Warn, style = Stroke(1.5.dp.toPx()))
-                    track.firstOrNull()?.let { drawCircle(Good, 3.dp.toPx(), pos(it.azimuth, it.elevation)) }
-                    track.lastOrNull()?.let { drawCircle(Bad, 3.dp.toPx(), pos(it.azimuth, it.elevation)) }
-                }
+                SkyPlot(track)
                 Text(
                     tr("Aufgang {0} im {1} ({2}°)\nHöchster Punkt {3}: {4}° im {5}\nUntergang {6} im {7} ({8}°)\n", timeFmt.format(Date(sp.pass.aos)), compass(aos.azimuth), aos.azimuth.toInt(), timeFmt.format(Date(sp.pass.tca)), tca.elevation.toInt(), compass(tca.azimuth), timeFmt.format(Date(sp.pass.los)), compass(sp.pass.losAzimuth), sp.pass.losAzimuth.toInt()) +
                         String.format(app.pocketspectra.i18n.I18n.locale, tr("Doppler: %+.1f kHz beim Aufgang, %+.1f kHz beim Untergang"), aos.doppler(link.freqHz) / 1000, los.doppler(link.freqHz) / 1000),

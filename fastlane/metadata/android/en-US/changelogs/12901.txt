@@ -1,0 +1,3 @@
+• Auto recorder: for satellite programs it fetches new orbital data by itself when online and adjusts start time and Doppler; offline it uses the stored data
+• SSTV: pictures without their beginning. If the start was missed or lost in noise (e.g. ISS), the app recognises the mode in mid-picture and saves the part received
+• Auto recorder: export programs to a file, edit and import them. File format: docs/AUTORECORDER-DATEI.md on GitHub

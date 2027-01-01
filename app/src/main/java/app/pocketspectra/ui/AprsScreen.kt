@@ -8,7 +8,8 @@ import app.pocketspectra.i18n.N
 import app.pocketspectra.i18n.tr
 import app.pocketspectra.i18n.trCount
 
-import app.pocketspectra.data.countOf
+import app.pocketspectra.data.countPackets
+import app.pocketspectra.data.countStations
 import app.pocketspectra.data.localDecimal
 
 import android.Manifest
@@ -133,7 +134,7 @@ fun AprsScreen() {
             if (!sheetUp) Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 BigActionButton(if (active) tr("Stopp") else tr("Empfang starten"), active, onClick = { if (active) Radio.stop() else start() })
                 Text(
-                    if (active) "${countOf(stations.size, tr("Station"), tr("Stationen"))} · ${countOf(packets, tr("Paket"), tr("Pakete"))}" else tr("APRS · Amateurfunk-Positionen"),
+                    if (active) "${countStations(stations.size)} · ${countPackets(packets)}" else tr("APRS · Amateurfunk-Positionen"),
                     fontWeight = FontWeight.SemiBold, fontSize = Type.Lead, maxLines = 1,
                     modifier = Modifier.weight(1f).padding(start = 12.dp),
                 )
@@ -177,7 +178,7 @@ fun AprsScreen() {
                     if (sel != null) StationDetail(sel)
                     Text(
                         if (stations.isEmpty()) (if (active) tr("Warte auf Stationen … Antenne ca. 50 cm senkrecht") else tr("Empfang starten, um Stationen zu sehen"))
-                        else tr("{0} · zuletzt gehört zuerst", countOf(stations.size, tr("Station"), tr("Stationen"))),
+                        else tr("{0} · zuletzt gehört zuerst", countStations(stations.size)),
                         fontSize = Type.Label, color = TextDim,
                     )
                     LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -232,8 +233,8 @@ fun AprsScreen() {
 internal fun PacketMonitor(frames: List<Ax25Frame>, paused: Boolean, active: Boolean, baud: Int) {
     Text(
         when {
-            paused -> tr("{0} · angehalten", countOf(frames.size, tr("Paket"), tr("Pakete")))
-            frames.isNotEmpty() -> tr("{0} · neueste zuerst", countOf(frames.size, tr("Paket"), tr("Pakete")))
+            paused -> tr("{0} · angehalten", countPackets(frames.size))
+            frames.isNotEmpty() -> tr("{0} · neueste zuerst", countPackets(frames.size))
             active -> tr("Warte auf Pakete …")
             else -> tr("Empfang starten, um Pakete zu sehen")
         },
@@ -279,7 +280,7 @@ private fun StationDetail(s: AprsStation) {
                     s.course?.let { "$it°" },
                     s.altitudeM?.let { tr("{0} m Höhe", it) },
                     s.distanceKm?.let { String.format(app.pocketspectra.i18n.I18n.locale, tr("%.1f km entfernt"), it) },
-                    "${countOf(s.packets, tr("Paket"), tr("Pakete"))}",
+                    countPackets(s.packets),
                     s.path.takeIf { it.isNotBlank() }?.let { tr("über {0}", it) },
                 ).joinToString(" · "),
                 color = TextDim, fontSize = Type.Caption, maxLines = 2,

@@ -1,0 +1,84 @@
+#2338
+en This is not an auto recorder program file, or a comma or bracket is wrong.
+es No es un archivo de programas de la grabadora automática, o hay una coma o un paréntesis incorrecto.
+fr Ce n’est pas un fichier de programmes de l’enregistreur automatique, ou une virgule ou une parenthèse est incorrecte.
+pt Este não é um arquivo de programas do gravador automático, ou há uma vírgula ou um parêntese errado.
+zh 这不是自动录制的程序文件，或者有逗号或括号错误。
+
+#2339
+en Program {0}: {1}
+es Programa {0}: {1}
+fr Programme {0} : {1}
+pt Programa {0}: {1}
+zh 程序 {0}：{1}
+
+#2340
+en Step {0}: {1}
+es Paso {0}: {1}
+fr Étape {0} : {1}
+pt Etapa {0}: {1}
+zh 步骤 {0}：{1}
+
+#2341
+en “{0}” does not exist
+es «{0}» no existe
+fr « {0} » n’existe pas
+pt “{0}” não existe
+zh “{0}”不存在
+
+#2342
+en “{0}” is missing
+es Falta «{0}»
+fr « {0} » manque
+pt Falta “{0}”
+zh 缺少“{0}”
+
+#2343
+en “{0}” is not right: {1}
+es «{0}» no es correcto: {1}
+fr « {0} » est incorrect : {1}
+pt “{0}” não está correto: {1}
+zh “{0}”不正确：{1}
+
+#2344
+en Could not write the file
+es No se pudo escribir el archivo
+fr Impossible d’écrire le fichier
+pt Não foi possível gravar o arquivo
+zh 无法写入文件
+
+#2345
+en Export writes the programs to a text file: what, on which frequency, for how long and when. You can edit it and import it again. Without programs of your own it holds examples.
+es Exportar escribe los programas en un archivo de texto: qué, en qué frecuencia, cuánto tiempo y cuándo. Puedes editarlo y volver a importarlo. Sin programas propios contiene ejemplos.
+fr L’exportation écrit les programmes dans un fichier texte : quoi, sur quelle fréquence, combien de temps et quand. Tu peux le modifier et le réimporter. Sans programmes à toi, il contient des exemples.
+pt Exportar grava os programas em um arquivo de texto: o quê, em qual frequência, por quanto tempo e quando. Você pode editá-lo e importá-lo de novo. Sem programas próprios, ele contém exemplos.
+zh 导出会把程序写入文本文件：录什么、在哪个频率、多长时间以及何时。你可以编辑后再导入。没有自己的程序时，文件中是示例。
+
+#2346
+en Programs from the file
+es Programas del archivo
+fr Programmes du fichier
+pt Programas do arquivo
+zh 文件中的程序
+
+#2347
+en starts by itself
+es se inicia solo
+fr démarre tout seul
+pt inicia sozinho
+zh 自动启动
+
+#2348
+en replaces the program with this name
+es sustituye al programa con este nombre
+fr remplace le programme portant ce nom
+pt substitui o programa com este nome
+zh 替换同名程序
+
+#2349
+en Partial picture
+es Imagen parcial
+fr Image partielle
+pt Imagem parcial
+zh 部分图像
+

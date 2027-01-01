@@ -124,7 +124,8 @@ val DEFAULT_CHOSEN_SATELLITES: Set<Int> get() = BUILT_IN_SATELLITES.filter { it.
 /**
  * Orbital elements: bundled in the app (assets/tle.txt), with the last download from CelesTrak
  * laid over them. Fresh ones are fetched when the satellite screen is opened and the stored ones
- * are older than 12 h, or on its "Abgleichen" button; never at app start. Offline the stored ones
+ * are older than 12 h, on its "Abgleichen" button, and by the auto recorder when a program with a
+ * satellite is planned or starts; never at app start. Offline the stored ones
  * are used; predictions slowly get less accurate (roughly a few seconds per day of age).
  */
 class SatelliteStore(private val ctx: Context, private val scope: CoroutineScope) {

@@ -24,6 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.pocketspectra.data.formatMhz
@@ -101,7 +104,7 @@ private fun History(h: List<Float>) {
     val top = maxOf(4f, h.maxOrNull() ?: 0f)
     val bar = Accent
     val base = Surface2
-    Canvas(Modifier.fillMaxWidth().height(40.dp)) {
+    Canvas(Modifier.fillMaxWidth().height(40.dp).semantics { dectHistoryDescription(h)?.let { contentDescription = it } }) {
         val w = size.width / DectRunner.HISTORY
         drawRect(base, Offset.Zero, size)
         h.forEachIndexed { i, v ->
@@ -125,8 +128,9 @@ private fun CarriersCard(st: DectStats) {
 
 @Composable
 private fun CarrierRow(c: DectCarrier) {
-    // the bar below the text: the same length for every carrier
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    // the bar below the text: the same length for every carrier. A screen reader gets the row as one
+    // sentence with the values named (the bar shows the share that it says too)
+    Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = dectCarrierDescription(c) }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(tr("Kanal {0}", c.index), fontSize = Type.Body, fontWeight = FontWeight.SemiBold)
@@ -161,7 +165,8 @@ fun DectBandBars() {
     val st by Radio.dect.stats.collectAsState()
     val bar = Accent
     val base = Surface2
-    Column(Modifier.fillMaxWidth()) {
+    // for a screen reader one picture with what it shows, the carrier numbers below included
+    Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = dectBandDescription(st.carriers) }) {
         Canvas(Modifier.fillMaxWidth().height(90.dp)) {
             drawRect(base, Offset.Zero, size)
             val w = size.width / DectRunner.CARRIERS
@@ -175,6 +180,29 @@ fun DectBandBars() {
             for (k in 0 until DectRunner.CARRIERS) Text("${DectRunner.CARRIERS - 1 - k}", color = TextDim, fontSize = Type.Hint, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
+}
+
+/** The band's history for a screen reader: the last, lowest and highest busy slots per frame; null with fewer than two values. */
+internal fun dectHistoryDescription(h: List<Float>): String? =
+    if (h.size < 2) null
+    else tr("Verlauf der belegten Slots je Rahmen: zuletzt {0}, zwischen {1} und {2}", fmt1(h.last()), fmt1(h.min()), fmt1(h.max()))
+
+/** One carrier's row for a screen reader, with the values named. */
+internal fun dectCarrierDescription(c: DectCarrier): String {
+    val where = tr("Kanal {0}", c.index) + ", " + formatMhz(c.hz, 3)
+    val slots = c.slotsPerFrame ?: return tr("{0}: noch nicht gemessen", where)
+    val level = c.levelDbfs?.let { tr("Pegel {0} dBFS", Math.round(it)) } ?: tr("kein Burst im letzten Fenster")
+    return tr("{0}: Zeitanteil belegt {1} %, {2} Slots je Rahmen, {3}", where, Math.round(100 * (c.busyShare ?: 0f)), fmt1(slots), level)
+}
+
+/** The band bars for a screen reader: how many carriers are busy and the busiest one. */
+internal fun dectBandDescription(carriers: List<DectCarrier>): String {
+    val measured = carriers.filter { it.busyShare != null }
+    if (measured.isEmpty()) return tr("DECT-Kanäle: noch nicht gemessen")
+    val busy = measured.count { Math.round(100 * it.busyShare!!) > 0 }
+    if (busy == 0) return tr("DECT-Kanäle: keiner belegt")
+    val top = measured.maxBy { it.busyShare!! }
+    return tr("DECT-Kanäle: {0} von {1} belegt, am meisten Kanal {2} mit {3} %", busy, carriers.size, top.index, Math.round(100 * top.busyShare!!))
 }
 
 private fun fmt1(v: Float) = String.format(app.pocketspectra.i18n.I18n.locale, "%.1f", v)

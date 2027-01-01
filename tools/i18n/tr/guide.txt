@@ -166,7 +166,7 @@ en The squelch keeps the sound muted until a signal is above the threshold.
 es El squelch mantiene el sonido en silencio hasta que una señal supera el umbral.
 fr Le squelch coupe le son jusqu’à ce qu’un signal dépasse le seuil.
 pt O squelch mantém o som mudo até um sinal passar do limiar.
-zh 静噪会让声音保持静音，直到信号超过门限。
+zh 静噪会让声音保持静音，直到信号超过阈值。
 #2093
 en Memory and scanner
 es Memoria y escáner
@@ -286,7 +286,7 @@ en Put a short antenna (about 7 cm per element) as high and clear as possible.
 es Coloca una antena corta (unos 7 cm por elemento) lo más alta y despejada posible.
 fr Placez une antenne courte (environ 7 cm par élément) aussi haut et dégagée que possible.
 pt Coloque uma antena curta (cerca de 7 cm por elemento) o mais alta e livre possível.
-zh 将短天线（每个振子约 7 厘米）尽量架高并避开遮挡。
+zh 将短天线（每个振子约 7 cm）尽量架高并避开遮挡。
 #2113
 en Passes, pictures and Doppler
 es Pasos, imágenes y Doppler

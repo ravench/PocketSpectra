@@ -82,73 +82,73 @@ en CB radio channels
 es Canales de CB
 fr Canaux CB
 pt Canais de CB
-zh CB 频道
+zh CB 信道
 #1924
 en Channels 1–80 as allocated in Germany (26.565–27.405 MHz)
 es Canales 1–80 según la asignación alemana (26,565–27,405 MHz)
 fr Canaux 1–80 selon l’attribution allemande (26,565–27,405 MHz)
 pt Canais 1–80 segundo a atribuição alemã (26,565–27,405 MHz)
-zh 德国分配的 1–80 频道（26.565–27.405 MHz）
+zh 德国分配的 1–80 信道（26.565–27.405 MHz）
 #1925
 en PMR446 channels
 es Canales PMR446
 fr Canaux PMR446
 pt Canais PMR446
-zh PMR446 频道
+zh PMR446 信道
 #1926
 en Channels 1–16 (446.00625–446.19375 MHz)
 es Canales 1–16 (446,00625–446,19375 MHz)
 fr Canaux 1–16 (446,00625–446,19375 MHz)
 pt Canais 1–16 (446,00625–446,19375 MHz)
-zh 1–16 频道（446.00625–446.19375 MHz）
+zh 1–16 信道（446.00625–446.19375 MHz）
 #1927
 en Freenet channels
 es Canales Freenet
 fr Canaux Freenet
 pt Canais Freenet
-zh Freenet 频道
+zh Freenet 信道
 #1928
 en Channels 1–6 (149.025–149.0875 MHz)
 es Canales 1–6 (149,025–149,0875 MHz)
 fr Canaux 1–6 (149,025–149,0875 MHz)
 pt Canais 1–6 (149,025–149,0875 MHz)
-zh 1–6 频道（149.025–149.0875 MHz）
+zh 1–6 信道（149.025–149.0875 MHz）
 #1929
 en LPD channels (433 MHz)
 es Canales LPD (433 MHz)
 fr Canaux LPD (433 MHz)
 pt Canais LPD (433 MHz)
-zh LPD 频道（433 MHz）
+zh LPD 信道（433 MHz）
 #1930
 en Channels 1–69 (433.075–434.775 MHz)
 es Canales 1–69 (433,075–434,775 MHz)
 fr Canaux 1–69 (433,075–434,775 MHz)
 pt Canais 1–69 (433,075–434,775 MHz)
-zh 1–69 频道（433.075–434.775 MHz）
+zh 1–69 信道（433.075–434.775 MHz）
 #1931
 en Marine channels
 es Canales marítimos
 fr Canaux marine
 pt Canais marítimos
-zh 海事频道
+zh 海事信道
 #1932
 en VHF channels at the frequency you hear (coast station for duplex), AIS
 es Canales VHF en la frecuencia que se oye (estación costera en dúplex), AIS
 fr Canaux VHF à la fréquence entendue (station côtière en duplex), AIS
 pt Canais VHF na frequência que se ouve (estação costeira em duplex), AIS
-zh VHF 频道按收听到的频率标注（双工时为岸台频率），AIS
+zh VHF 信道按收听到的频率标注（双工时为岸台频率），AIS
 #1933
 en Ch16 distress and calling
 es C16 socorro y llamada
 fr C16 détresse et appel
 pt C16 socorro e chamada
-zh 16 频道 遇险和呼叫
+zh 16 信道 遇险和呼叫
 #1934
 en Ch70 DSC (digital selective calling)
 es C70 LSD (llamada selectiva digital)
 fr C70 ASN (appel sélectif numérique)
 pt C70 DSC (chamada seletiva digital)
-zh 70 频道 DSC（数字选择性呼叫）
+zh 70 信道 DSC（数字选择性呼叫）
 #1935
 en Narrow band
 es Banda estrecha

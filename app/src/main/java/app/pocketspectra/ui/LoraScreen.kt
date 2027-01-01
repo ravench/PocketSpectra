@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pocketspectra.data.countOf
+import app.pocketspectra.data.countPackets
 import app.pocketspectra.data.formatFreq
 import app.pocketspectra.i18n.I18n
 import app.pocketspectra.i18n.N
@@ -221,7 +222,7 @@ private fun nodeDetail(n: MeshNode): String = listOfNotNull(
     n.net.label, n.role, n.short, n.key.takeIf { n.name != null && it != n.name },
     n.battery?.let { if (it > 100) tr("Netzbetrieb") else tr("Akku {0} %", it) },
     n.sensors, n.altM?.let { tr("{0} m Höhe", it) }, if (n.lat == null) tr("ohne Position") else null,
-    clock(n.lastSeen), hopsText(n.hops), n.snrDb?.let(::db), countOf(n.packets, tr("Paket"), tr("Pakete")), n.comment,
+    clock(n.lastSeen), hopsText(n.hops), n.snrDb?.let(::db), countPackets(n.packets), n.comment,
 ).joinToString(" · ")
 
 private fun LazyListScope.packetList(list: List<MeshPacket>, active: Boolean) {

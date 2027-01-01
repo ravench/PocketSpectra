@@ -1,0 +1,2 @@
+• SSTV: imágenes sin su comienzo. Si se perdió el inicio o quedó en el ruido (p. ej. ISS), la app reconoce el modo a mitad de imagen y guarda la parte recibida
+• Grabadora automática: exportar los programas a un archivo, editarlos e importarlos. Formato: docs/AUTORECORDER-DATEI.md en GitHub

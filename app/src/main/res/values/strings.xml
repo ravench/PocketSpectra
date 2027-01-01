@@ -1,3 +1,10 @@
 <resources>
-    <string name="app_name">Pocket Spectra</string>
+    <string name="app_name" translatable="false">Pocket Spectra</string>
+    <!-- the widget picker of the launcher shows these in the phone's language; everything else is in assets/i18n.txt -->
+    <string name="widget_radio">Radio</string>
+    <string name="widget_radio_hint">Station, start and stop, station back and forward</string>
+    <string name="widget_pass">Next satellite passes</string>
+    <string name="widget_pass_hint">The next passes and the auto recorder’s next start</string>
+    <string name="widget_sample_radio" translatable="false">WFM · 100.300 MHz</string>
+    <string name="widget_sample_pass" translatable="false">ISS · 19:42–19:52 · 62°</string>
 </resources>

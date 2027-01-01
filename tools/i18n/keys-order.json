@@ -9288,16 +9288,216 @@
 "ui/FrequencyInput.kt:213"
 ],
 [
+"{0} Nachricht",
+"data/Models.kt:199"
+],
+[
+"{0} Nachrichten",
+"data/Models.kt:199"
+],
+[
+"{0} Flugzeug",
+"data/Models.kt:200"
+],
+[
+"{0} Flugzeuge",
+"data/Models.kt:200"
+],
+[
+"{0} Station",
+"data/Models.kt:201"
+],
+[
+"{0} Stationen",
+"data/Models.kt:201"
+],
+[
+"{0} Paket",
+"data/Models.kt:202"
+],
+[
+"{0} Pakete",
+"data/Models.kt:202"
+],
+[
+"{0} Schiff",
+"data/Models.kt:203"
+],
+[
+"{0} Schiffe",
+"data/Models.kt:203"
+],
+[
+"{0} Sonde",
+"data/Models.kt:204"
+],
+[
+"{0} Sonden",
+"data/Models.kt:204"
+],
+[
+"{0} Kanal",
+"data/Models.kt:205"
+],
+[
+"{0} Kanäle",
+"data/Models.kt:205"
+],
+[
+"{0} Träger||Einzahl",
+"data/Models.kt:206"
+],
+[
+"{0} Träger",
+"data/Models.kt:206"
+],
+[
+"Das ist keine Programm-Datei des Auto-Recorders, oder ein Komma oder eine Klammer stimmt nicht.",
+"sdr/AutoRecorderFile.kt:121"
+],
+[
+"Programm {0}: {1}",
+"sdr/AutoRecorderFile.kt:130"
+],
+[
+"Schritt {0}: {1}",
+"sdr/AutoRecorderFile.kt:148"
+],
+[
+"„{0}“ gibt es nicht",
+"sdr/AutoRecorderFile.kt:237"
+],
+[
+"„{0}“ fehlt",
+"sdr/AutoRecorderFile.kt:240"
+],
+[
+"„{0}“ stimmt nicht: {1}",
+"sdr/AutoRecorderFile.kt:241"
+],
+[
+"Datei konnte nicht geschrieben werden",
+"ui/AutoRecorderScreen.kt:263"
+],
+[
+"Export schreibt die Programme in eine Textdatei: was, auf welcher Frequenz, wie lange und wann. Du kannst sie bearbeiten und wieder importieren. Ohne eigene Programme stehen Beispiele darin.",
+"ui/AutoRecorderScreen.kt:272"
+],
+[
+"Programme aus der Datei",
+"ui/AutoRecorderScreen.kt:285"
+],
+[
+"startet von selbst",
+"ui/AutoRecorderScreen.kt:292"
+],
+[
+"ersetzt das Programm mit diesem Namen",
+"ui/AutoRecorderScreen.kt:293"
+],
+[
+"Teilbild",
+"ui/SstvScreen.kt:92"
+],
+[
+"Beim Öffnen von Digital → Satelliten, wenn die gespeicherten Bahndaten älter als 12 Stunden sind, ebenso wenn der Auto-Recorder ein Programm mit Satellit plant oder startet, und über „Abgleichen“. Abgefragt werden die Satellitengruppen (Amateurfunk, Wetter, Stationen, Cubesats) und einzeln die Katalognummern bekannter Satelliten, die darin fehlen.",
+"ui/About.kt:99"
+],
+[
+"Verlauf der belegten Slots je Rahmen: zuletzt {0}, zwischen {1} und {2}",
+"ui/DectScreen.kt:188"
+],
+[
+"{0}: noch nicht gemessen",
+"ui/DectScreen.kt:193"
+],
+[
+"Pegel {0} dBFS",
+"ui/DectScreen.kt:194"
+],
+[
+"kein Burst im letzten Fenster",
+"ui/DectScreen.kt:194"
+],
+[
+"{0}: Zeitanteil belegt {1} %, {2} Slots je Rahmen, {3}",
+"ui/DectScreen.kt:195"
+],
+[
+"DECT-Kanäle: noch nicht gemessen",
+"ui/DectScreen.kt:201"
+],
+[
+"DECT-Kanäle: keiner belegt",
+"ui/DectScreen.kt:203"
+],
+[
+"DECT-Kanäle: {0} von {1} belegt, am meisten Kanal {2} mit {3} %",
+"ui/DectScreen.kt:205"
+],
+[
+"Bahn am Himmel von {0} über {1} nach {2}, höchster Punkt {3}°",
+"ui/SatelliteScreen.kt:592"
+],
+[
+"Nächstes Signal höher",
+"ui/Spectrum.kt:258"
+],
+[
+"Nächstes Signal tiefer",
+"ui/Spectrum.kt:258"
+],
+[
+"Stärkstes Signal in die Mitte holen",
+"ui/TextModeParts.kt:118"
+],
+[
+"Tonspektrum, kein Signal",
+"ui/TextModeParts.kt:149"
+],
+[
+"Tonspektrum, stärkstes Signal {0} Hz neben der Mitte",
+"ui/TextModeParts.kt:150"
+],
+[
+"Zugriff auf den Stick in der App erlauben",
+"Widgets.kt:126"
+],
+[
+"Empfang läuft",
+"Widgets.kt:132"
+],
+[
+"Auto-Recorder läuft: {0}",
+"Widgets.kt:185"
+],
+[
+"Auto-Recorder {0}: {1}",
+"Widgets.kt:187"
+],
+[
+"Nächste Überflüge",
+"Widgets.kt:205"
+],
+[
+"Standort fehlt: antippen und eingeben",
+"Widgets.kt:207"
+],
+[
+"Kein Überflug in den nächsten 36 Stunden",
+"Widgets.kt:208"
+],
+[
 "Notruf",
 "sdr/DigitalVoice.kt:479"
 ],
 [
 "Auto erkennt bei jeder Sendung DMR, dPMR, NXDN, D-STAR, YSF, M17 und P25; TETRA, Tetrapol und P25-Steuerkanäle nur als Netzart. Oder eine Betriebsart fest wählen.",
-"ui/DigitalVoiceScreen.kt:110"
+"ui/DigitalVoiceScreen.kt:111"
 ],
 [
 "P25 (Phase 1): Sprechgruppe, Kennungen und Sprache.",
-"ui/DigitalVoiceScreen.kt:116"
+"ui/DigitalVoiceScreen.kt:117"
 ],
 [
 "Direktmodus",
@@ -9309,18 +9509,18 @@
 ],
 [
 "Auto erkennt bei jeder Sendung DMR, dPMR, NXDN, D-STAR, YSF, M17, P25 und TETRA; Tetrapol und P25-Steuerkanäle nur als Netzart. Oder eine Betriebsart fest wählen.",
-"ui/DigitalVoiceScreen.kt:110"
+"ui/DigitalVoiceScreen.kt:111"
 ],
 [
 "TETRA: Sprache im Direktmodus (mit Kennungen) und von Basisstationen.",
-"ui/DigitalVoiceScreen.kt:117"
+"ui/DigitalVoiceScreen.kt:118"
 ],
 [
 "Direktmodus von Funkgerät zu Funkgerät: noch kein Gespräch zu lesen.",
-"ui/DigitalVoiceScreen.kt:299"
+"ui/DigitalVoiceScreen.kt:300"
 ],
 [
 "Netz erkannt, gerade kein Gespräch auf diesem Träger.",
-"ui/DigitalVoiceScreen.kt:300"
+"ui/DigitalVoiceScreen.kt:301"
 ]
 ]

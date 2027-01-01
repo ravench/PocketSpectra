@@ -279,8 +279,8 @@ fun altitudeColor(ft: Int?, onLight: Boolean): Color = when {
 
 /** Type scale (sp). Every text in the app uses one of these sizes. */
 object Type {
-    val Tiny = 10.sp      // labels drawn on maps, spectrum and radar, small counters
-    val Hint = 11.sp      // explanations under controls
+    val Tiny = 10.sp      // only for labels drawn on maps, spectrum and radar (12 sp is the smallest text otherwise)
+    val Hint = 12.sp      // explanations under controls
     val Caption = 12.sp   // secondary lines, meta data
     val Label = 13.sp     // control labels, compact rows
     val Body = 14.sp
