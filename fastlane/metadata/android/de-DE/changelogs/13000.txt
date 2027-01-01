@@ -1,0 +1,4 @@
+• Größere kleine Schrift, besser lesbar
+• Screenreader: Satellitenbahn, Tonspektrum und DECT werden beschrieben, „Nächstes Signal höher/tiefer“ im Spektrum
+• Verstärkung „Automatisch“: merkt sich nur gemessene Werte, nicht mehr die höchste Stufe eines leeren Kanals
+• Auto-Recorder: holt bei Satelliten-Programmen selbst neue Bahndaten

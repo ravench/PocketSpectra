@@ -228,7 +228,7 @@ private fun TopicCard(t: GuideTopic, expanded: Boolean, onClick: () -> Unit) {
                     t.steps.forEachIndexed { i, step ->
                         Row {
                             Box(Modifier.size(20.dp).background(Surface1, CircleShape), contentAlignment = Alignment.Center) {
-                                Text("${i + 1}", fontSize = Type.Tiny, color = TextDim)
+                                Text("${i + 1}", fontSize = Type.Caption, color = TextDim)
                             }
                             Text(step, fontSize = Type.Body, modifier = Modifier.padding(start = 8.dp))
                         }

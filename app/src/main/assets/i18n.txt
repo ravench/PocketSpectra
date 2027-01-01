@@ -246,6 +246,60 @@ es Subir volumen
 fr Plus fort
 pt Mais alto
 zh 增大音量
+@ Zugriff auf den Stick in der App erlauben
+en Allow access to the stick in the app
+es Permite el acceso al stick en la app
+fr Autorise l’accès à la clé dans l’app
+pt Permita o acesso ao stick no app
+zh 请在应用中允许访问接收器
+@ Gestoppt
+en Stopped
+es Detenido
+fr Arrêté
+pt Parado
+zh 已停止
+@ Empfang läuft
+en Receiving
+es Recibiendo
+fr Réception en cours
+pt Recebendo
+zh 正在接收
+@ Start
+en Start
+es Iniciar
+fr Démarrer
+pt Iniciar
+zh 开始
+@ Auto-Recorder läuft: {0}
+en Auto recorder running: {0}
+es Grabadora automática en marcha: {0}
+fr Enregistreur automatique en cours : {0}
+pt Gravador automático em execução: {0}
+zh 自动录制运行中：{0}
+@ Auto-Recorder {0}: {1}
+en Auto recorder {0}: {1}
+es Grabadora automática {0}: {1}
+fr Enregistreur automatique {0} : {1}
+pt Gravador automático {0}: {1}
+zh 自动录制 {0}：{1}
+@ Nächste Überflüge
+en Next passes
+es Próximos pasos
+fr Prochains passages
+pt Próximas passagens
+zh 接下来的过境
+@ Standort fehlt: antippen und eingeben
+en No location: tap and enter it
+es Falta la ubicación: toca e introdúcela
+fr Position manquante : appuie pour la saisir
+pt Sem localização: toque e informe
+zh 缺少位置：点按并输入
+@ Kein Überflug in den nächsten 36 Stunden
+en No pass in the next 36 hours
+es Ningún paso en las próximas 36 horas
+fr Aucun passage dans les 36 prochaines heures
+pt Nenhuma passagem nas próximas 36 horas
+zh 未来 36 小时内没有过境
 @ RG-58 / RG-213 (Vollisolation)
 en RG-58 / RG-213 (solid PE)
 es RG-58 / RG-213 (PE sólido)
@@ -3272,6 +3326,42 @@ es Stick USB
 fr Clé USB
 pt Stick USB
 zh USB 接收棒
+@ Das ist keine Programm-Datei des Auto-Recorders, oder ein Komma oder eine Klammer stimmt nicht.
+en This is not an auto recorder program file, or a comma or bracket is wrong.
+es No es un archivo de programas de la grabadora automática, o hay una coma o un paréntesis incorrecto.
+fr Ce n’est pas un fichier de programmes de l’enregistreur automatique, ou une virgule ou une parenthèse est incorrecte.
+pt Este não é um arquivo de programas do gravador automático, ou há uma vírgula ou um parêntese errado.
+zh 这不是自动录制的程序文件，或者有逗号或括号错误。
+@ Programm {0}: {1}
+en Program {0}: {1}
+es Programa {0}: {1}
+fr Programme {0} : {1}
+pt Programa {0}: {1}
+zh 程序 {0}：{1}
+@ Schritt {0}: {1}
+en Step {0}: {1}
+es Paso {0}: {1}
+fr Étape {0} : {1}
+pt Etapa {0}: {1}
+zh 步骤 {0}：{1}
+@ „{0}“ gibt es nicht
+en “{0}” does not exist
+es «{0}» no existe
+fr « {0} » n’existe pas
+pt “{0}” não existe
+zh “{0}”不存在
+@ „{0}“ fehlt
+en “{0}” is missing
+es Falta «{0}»
+fr « {0} » manque
+pt Falta “{0}”
+zh 缺少“{0}”
+@ „{0}“ stimmt nicht: {1}
+en “{0}” is not right: {1}
+es «{0}» no es correcto: {1}
+fr « {0} » est incorrect : {1}
+pt “{0}” não está correto: {1}
+zh “{0}”不正确：{1}
 @ TETRA · Amateurfunk-Band
 en TETRA · amateur radio band
 es TETRA · banda de radioaficionados
@@ -3754,12 +3844,6 @@ es DECT · {0} slots ocupados
 fr DECT · {0} slots occupés
 pt DECT · {0} slots ocupados
 zh DECT · {0} 个时隙占用
-@ Gestoppt
-en Stopped
-es Detenido
-fr Arrêté
-pt Parado
-zh 已停止
 @ Nicht während einer Wiedergabe.
 en Not during a playback.
 es No durante una reproducción.
@@ -4103,12 +4187,12 @@ es Datos orbitales de satélites
 fr Données orbitales des satellites
 pt Dados orbitais de satélites
 zh 卫星轨道数据
-@ Beim Öffnen von Digital → Satelliten, wenn die gespeicherten Bahndaten älter als 12 Stunden sind, und über „Abgleichen“. Abgefragt werden die Satellitengruppen (Amateurfunk, Wetter, Stationen, Cubesats) und einzeln die Katalognummern bekannter Satelliten, die darin fehlen.
-en When Digital → Satellites is opened and the stored orbital data are older than 12 hours, and on “Update”. Requested are the satellite groups (amateur radio, weather, stations, cubesats) and, one by one, the catalogue numbers of known satellites missing from them.
-es Al abrir Digital → Satélites, si los datos orbitales guardados tienen más de 12 horas, y con «Actualizar». Se consultan los grupos de satélites (radioaficionados, meteorología, estaciones, cubesats) y, uno a uno, los números de catálogo de satélites conocidos que faltan en ellos.
-fr À l’ouverture de Numérique → Satellites, si les données orbitales enregistrées ont plus de 12 heures, et avec « Mettre à jour ». Sont demandés les groupes de satellites (radioamateur, météo, stations, cubesats) et, un par un, les numéros de catalogue des satellites connus qui y manquent.
-pt Ao abrir Digital → Satélites, se os dados orbitais salvos tiverem mais de 12 horas, e com “Atualizar”. São pedidos os grupos de satélites (radioamador, meteorologia, estações, cubesats) e, um a um, os números de catálogo de satélites conhecidos que faltam neles.
-zh 打开“数字 → 卫星”且已保存的轨道数据超过 12 小时时，以及点按“更新”时。请求的是卫星分组（业余无线电、气象、空间站、立方星），以及其中缺少的已知卫星的编目号（逐个请求）。
+@ Beim Öffnen von Digital → Satelliten, wenn die gespeicherten Bahndaten älter als 12 Stunden sind, ebenso wenn der Auto-Recorder ein Programm mit Satellit plant oder startet, und über „Abgleichen“. Abgefragt werden die Satellitengruppen (Amateurfunk, Wetter, Stationen, Cubesats) und einzeln die Katalognummern bekannter Satelliten, die darin fehlen.
+en When Digital → Satellites is opened and the stored orbital data are older than 12 hours, likewise when the auto recorder plans or starts a program with a satellite, and on “Update”. Requested are the satellite groups (amateur radio, weather, stations, cubesats) and, one by one, the catalogue numbers of known satellites missing from them.
+es Al abrir Digital → Satélites, si los datos orbitales guardados tienen más de 12 horas, también cuando la grabadora automática planifica o inicia un programa con satélite, y con «Actualizar». Se consultan los grupos de satélites (radioaficionados, meteorología, estaciones, cubesats) y, uno a uno, los números de catálogo de satélites conocidos que faltan en ellos.
+fr À l’ouverture de Numérique → Satellites, si les données orbitales enregistrées ont plus de 12 heures, de même quand l’enregistreur automatique planifie ou démarre un programme avec satellite, et avec « Mettre à jour ». Sont demandés les groupes de satellites (radioamateur, météo, stations, cubesats) et, un par un, les numéros de catalogue des satellites connus qui y manquent.
+pt Ao abrir Digital → Satélites, se os dados orbitais salvos tiverem mais de 12 horas, também quando o gravador automático planeja ou inicia um programa com satélite, e com “Atualizar”. São pedidos os grupos de satélites (radioamador, meteorologia, estações, cubesats) e, um a um, os números de catálogo de satélites conhecidos que faltam neles.
+zh 打开“数字 → 卫星”且已保存的轨道数据超过 12 小时时，自动录制计划或启动含卫星的程序时（同样超过 12 小时），以及点按“更新”时。请求的是卫星分组（业余无线电、气象、空间站、立方星），以及其中缺少的已知卫星的编目号（逐个请求）。
 @ DX-Cluster-Spots
 en DX cluster spots
 es Spots del DX cluster
@@ -5076,6 +5160,60 @@ es ¿Eliminar programa?
 fr Supprimer le programme ?
 pt Excluir programa?
 zh 删除程序？
+@ Datei konnte nicht gelesen werden
+en File could not be read
+es No se pudo leer el archivo
+fr Impossible de lire le fichier
+pt Não foi possível ler o arquivo
+zh 无法读取文件
+@ Datei konnte nicht geschrieben werden
+en Could not write the file
+es No se pudo escribir el archivo
+fr Impossible d’écrire le fichier
+pt Não foi possível gravar o arquivo
+zh 无法写入文件
+@ Import
+en Import
+es Importar
+fr Importer
+pt Importar
+zh 导入
+@ Export
+en Export
+es Exportar
+fr Exporter
+pt Exportar
+zh 导出
+@ Export schreibt die Programme in eine Textdatei: was, auf welcher Frequenz, wie lange und wann. Du kannst sie bearbeiten und wieder importieren. Ohne eigene Programme stehen Beispiele darin.
+en Export writes the programs to a text file: what, on which frequency, for how long and when. You can edit it and import it again. Without programs of your own it holds examples.
+es Exportar escribe los programas en un archivo de texto: qué, en qué frecuencia, cuánto tiempo y cuándo. Puedes editarlo y volver a importarlo. Sin programas propios contiene ejemplos.
+fr L’exportation écrit les programmes dans un fichier texte : quoi, sur quelle fréquence, combien de temps et quand. Tu peux le modifier et le réimporter. Sans programmes à toi, il contient des exemples.
+pt Exportar grava os programas em um arquivo de texto: o quê, em qual frequência, por quanto tempo e quando. Você pode editá-lo e importá-lo de novo. Sem programas próprios, ele contém exemplos.
+zh 导出会把程序写入文本文件：录什么、在哪个频率、多长时间以及何时。你可以编辑后再导入。没有自己的程序时，文件中是示例。
+@ Programme aus der Datei
+en Programs from the file
+es Programas del archivo
+fr Programmes du fichier
+pt Programas do arquivo
+zh 文件中的程序
+@ startet von selbst
+en starts by itself
+es se inicia solo
+fr démarre tout seul
+pt inicia sozinho
+zh 自动启动
+@ ersetzt das Programm mit diesem Namen
+en replaces the program with this name
+es sustituye al programa con este nombre
+fr remplace le programme portant ce nom
+pt substitui o programa com este nome
+zh 替换同名程序
+@ Übernehmen
+en Apply
+es Aplicar
+fr Appliquer
+pt Aplicar
+zh 应用
 @ Öffnen
 en Open
 es Abrir
@@ -5136,12 +5274,6 @@ es Pasadas
 fr Passes
 pt Execuções
 zh 轮数
-@ Start
-en Start
-es Iniciar
-fr Démarrer
-pt Iniciar
-zh 开始
 @ Von Hand
 en Manual
 es Manual
@@ -5250,12 +5382,6 @@ es En un programa «Paso de satélite» el paso dura todo el paso del satélite.
 fr Dans un programme « Passage de satellite », l’étape dure tout le passage.
 pt Num programa “Passagem de satélite” a etapa dura a passagem inteira.
 zh 在“卫星过境”程序中，该步骤持续整个过境。
-@ Übernehmen
-en Apply
-es Aplicar
-fr Appliquer
-pt Aplicar
-zh 应用
 @ Ebenen
 en Layers
 es Capas
@@ -5653,6 +5779,54 @@ es Se cuenta la energía por encima del ruido de fondo. La app sintoniza por tur
 fr C’est l’énergie au-dessus du plancher de bruit qui est comptée. L’app règle à tour de rôle les cinq fenêtres de deux canaux chacune, 0,25 s chacune ; chaque valeur est celle de la dernière fenêtre de son canal.
 pt Conta-se a energia acima do ruído de fundo. A app sintoniza à vez as cinco janelas de dois canais cada, 0,25 s cada; cada valor é o da última janela do seu canal.
 zh 统计的是高于噪声底的能量。应用依次调谐五个窗口，每个窗口两个信道，各 0.25 秒；每个数值都来自其信道最近一次所在的窗口。
+@ Verlauf der belegten Slots je Rahmen: zuletzt {0}, zwischen {1} und {2}
+en History of busy slots per frame: last {0}, between {1} and {2}
+es Historial de slots ocupados por trama: último {0}, entre {1} y {2}
+fr Historique des slots occupés par trame : dernier {0}, entre {1} et {2}
+pt Histórico de slots ocupados por trama: último {0}, entre {1} e {2}
+zh 每帧占用时隙的变化：最近 {0}，介于 {1} 和 {2} 之间
+@ {0}: noch nicht gemessen
+en {0}: not measured yet
+es {0}: aún sin medir
+fr {0} : pas encore mesuré
+pt {0}: ainda não medido
+zh {0}：尚未测量
+@ Pegel {0} dBFS
+en level {0} dBFS
+es nivel {0} dBFS
+fr niveau {0} dBFS
+pt nível {0} dBFS
+zh 电平 {0} dBFS
+@ kein Burst im letzten Fenster
+en no burst in the last window
+es ninguna ráfaga en la última ventana
+fr aucune salve dans la dernière fenêtre
+pt nenhuma rajada na última janela
+zh 上一个窗口中没有突发
+@ {0}: Zeitanteil belegt {1} %, {2} Slots je Rahmen, {3}
+en {0}: share of time busy {1} %, {2} slots per frame, {3}
+es {0}: fracción de tiempo ocupado {1} %, {2} slots por trama, {3}
+fr {0} : part du temps occupé {1} %, {2} slots par trame, {3}
+pt {0}: fração do tempo ocupado {1} %, {2} slots por trama, {3}
+zh {0}：占用时间比例 {1}%，每帧 {2} 个时隙，{3}
+@ DECT-Kanäle: noch nicht gemessen
+en DECT channels: not measured yet
+es Canales DECT: aún sin medir
+fr Canaux DECT : pas encore mesurés
+pt Canais DECT: ainda não medidos
+zh DECT 信道：尚未测量
+@ DECT-Kanäle: keiner belegt
+en DECT channels: none busy
+es Canales DECT: ninguno ocupado
+fr Canaux DECT : aucun occupé
+pt Canais DECT: nenhum ocupado
+zh DECT 信道：均未占用
+@ DECT-Kanäle: {0} von {1} belegt, am meisten Kanal {2} mit {3} %
+en DECT channels: {0} of {1} busy, the busiest is channel {2} with {3} %
+es Canales DECT: {0} de {1} ocupados, el más ocupado es el canal {2} con un {3} %
+fr Canaux DECT : {0} sur {1} occupés, le plus occupé est le canal {2} avec {3} %
+pt Canais DECT: {0} de {1} ocupados, o mais ocupado é o canal {2} com {3} %
+zh DECT 信道：{1} 个中有 {0} 个被占用，最忙的是信道 {2}，占 {3}%
 @ Stick-AGC
 en Stick AGC
 es AGC del stick
@@ -8096,12 +8270,6 @@ es {0} importados
 fr {0} importés
 pt {0} importados
 zh 已导入 {0}
-@ Datei konnte nicht gelesen werden
-en File could not be read
-es No se pudo leer el archivo
-fr Impossible de lire le fichier
-pt Não foi possível ler o arquivo
-zh 无法读取文件
 @ Speicherkanäle
 en Memory channels
 es Canales de memoria
@@ -8126,18 +8294,6 @@ es ☑ = incluido en el escaneo de memorias
 fr ☑ = inclus dans le balayage des mémoires
 pt ☑ = incluído na varredura de memórias
 zh ☑ = 参与存储信道扫描
-@ Import
-en Import
-es Importar
-fr Importer
-pt Importar
-zh 导入
-@ Export
-en Export
-es Exportar
-fr Exporter
-pt Exportar
-zh 导出
 @ Kanal speichern
 en Save channel
 es Guardar canal
@@ -10028,6 +10184,12 @@ es elevación máx.
 fr élévation max.
 pt elevação máx.
 zh 最大仰角
+@ Bahn am Himmel von {0} über {1} nach {2}, höchster Punkt {3}°
+en Track across the sky from {0} via {1} to {2}, highest point {3}°
+es Trayectoria en el cielo de {0} por {1} a {2}, punto más alto {3}°
+fr Trajectoire dans le ciel de {0} par {1} vers {2}, point culminant {3}°
+pt Trajetória no céu de {0} por {1} a {2}, ponto mais alto {3}°
+zh 天空轨迹：从 {0} 经 {1} 到 {2}，最高点 {3}°
 @ Aufgang {0} im {1} ({2}°)\nHöchster Punkt {3}: {4}° im {5}\nUntergang {6} im {7} ({8}°)\n
 en Rise {0} in the {1} ({2}°)\nHighest point {3}: {4}° in the {5}\nSet {6} in the {7} ({8}°)\n
 es Salida {0} por el {1} ({2}°)\nPunto más alto {3}: {4}° por el {5}\nPuesta {6} por el {7} ({8}°)\n
@@ -11059,6 +11221,18 @@ es Espectro y cascada, de {0} a {1}
 fr Spectre et cascade, de {0} à {1}
 pt Espectro e cascata, de {0} a {1}
 zh 频谱和瀑布图，{0} 至 {1}
+@ Nächstes Signal höher
+en Next signal up
+es Siguiente señal más arriba
+fr Signal suivant plus haut
+pt Próximo sinal acima
+zh 上方的下一个信号
+@ Nächstes Signal tiefer
+en Next signal down
+es Siguiente señal más abajo
+fr Signal suivant plus bas
+pt Próximo sinal abaixo
+zh 下方的下一个信号
 @ Spektrum erscheint, sobald der Empfang läuft
 en The spectrum appears as soon as reception is running
 es El espectro aparece en cuanto se inicia la recepción
@@ -11275,6 +11449,12 @@ es Las líneas automáticas quedan en el canal recibido. Para volver a oír una 
 fr Les raies trouvées automatiquement restent dans le canal reçu. Pour réentendre une raie marquée : ✕.
 pt Linhas automáticas ficam no canal recebido. Para ouvir de novo uma marcada: ✕.
 zh 自动发现的干扰线在接收信道中保留。要重新听到已标记的线：✕。
+@ Teilbild
+en Partial picture
+es Imagen parcial
+fr Image partielle
+pt Imagem parcial
+zh 部分图像
 @ Slow-Scan-TV (Robot, Martin, Scottie, PD, Wraase), Modus automatisch. ISS zu Anlässen auf 145,800 MHz.
 en Slow-scan TV (Robot, Martin, Scottie, PD, Wraase), mode detected. ISS on special occasions on 145.800 MHz.
 es TV de barrido lento (Robot, Martin, Scottie, PD, Wraase), modo automático. La ISS en ocasiones en 145,800 MHz.
@@ -11954,6 +12134,24 @@ es En pausa: la recepción sigue, el texto nuevo aparece en cuanto toques ▶.
 fr En pause : la réception continue, le nouveau texte apparaît dès que vous touchez ▶.
 pt Em pausa: a recepção continua, o texto novo aparece assim que tocar em ▶.
 zh 已暂停：接收继续进行，点 ▶ 后显示新文本。
+@ Stärkstes Signal in die Mitte holen
+en Bring the strongest signal to the centre
+es Llevar la señal más fuerte al centro
+fr Amener le signal le plus fort au centre
+pt Trazer o sinal mais forte ao centro
+zh 将最强信号移到中心
+@ Tonspektrum, kein Signal
+en Audio spectrum, no signal
+es Espectro de audio, sin señal
+fr Spectre audio, aucun signal
+pt Espectro de áudio, sem sinal
+zh 音频频谱，无信号
+@ Tonspektrum, stärkstes Signal {0} Hz neben der Mitte
+en Audio spectrum, strongest signal {0} Hz off the centre
+es Espectro de audio, señal más fuerte a {0} Hz del centro
+fr Spectre audio, signal le plus fort à {0} Hz du centre
+pt Espectro de áudio, sinal mais forte a {0} Hz do centro
+zh 音频频谱，最强信号偏离中心 {0} Hz
 @ Text teilen
 en Share text
 es Compartir texto

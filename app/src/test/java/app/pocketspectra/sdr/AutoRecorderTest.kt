@@ -79,6 +79,23 @@ class AutoRecorderTest {
         } finally { java.util.TimeZone.setDefault(zone) }
     }
 
+    /** New elements move a planned pass, but never to another pass, also not when it is a little lower now. */
+    @Test fun newElementsMoveThePlannedPass() {
+        val tle = app.pocketspectra.sat.Tle.parseAll(java.io.File("src/main/assets/tle.txt").readText()).first { it.catalog == 25544 }
+        val from = ((tle.epochJd - 2440587.5) * 86_400_000).toLong()
+        val passes = app.pocketspectra.sat.findPasses(tle, app.pocketspectra.sat.Observer(47.5, 8.7), from, 48, 0.0)
+        assertTrue(passes.size > 4)
+        for (x in passes) {
+            val p = plan.copy(start = RecStart.PASS, sat = 25544, minElevation = 90, armed = true, nextAt = x.aos - 60_000 + 45_000, passEnd = x.los + 45_000)
+            val m = AutoRecorder.movedTo(p, passes)!!
+            assertEquals(x.aos - 60_000, m.nextAt)
+            assertEquals(x.los, m.passEnd)
+            assertEquals(p, m.copy(nextAt = p.nextAt, passEnd = p.passEnd))
+        }
+        val gone = plan.copy(start = RecStart.PASS, sat = 25544, armed = true, nextAt = passes[0].los + 60_000, passEnd = passes[0].los + 120_000)
+        assertEquals(null, AutoRecorder.movedTo(gone, passes))
+    }
+
     /** After the computer slept through a start: a few minutes late still runs, hours late not; a pass runs until its end. */
     @Test fun lateStartAfterSleep() {
         val t = RecPlan(1, "t", plan.steps, start = RecStart.TIME, at = 1_000_000, armed = true, nextAt = 1_000_000)

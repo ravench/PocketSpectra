@@ -109,7 +109,7 @@ fun DevPanel() {
 
 @Composable
 private fun DevCell(k: String, v: String) {
-    Text(k, color = TextDim, fontSize = Type.Hint, maxLines = 1, softWrap = false, modifier = Modifier.width(72.dp))
+    Text(k, color = TextDim, fontSize = Type.Hint, maxLines = 1, softWrap = false, modifier = Modifier.width(80.dp))
     Text(v, fontSize = Type.Hint, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
 }
 

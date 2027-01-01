@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_radio">Radio</string>
+    <string name="widget_radio_hint">Sender, Start und Stopp, Sender zurück und weiter</string>
+    <string name="widget_pass">Nächste Satelliten-Überflüge</string>
+    <string name="widget_pass_hint">Die nächsten Überflüge und der nächste Start des Auto-Recorders</string>
+</resources>

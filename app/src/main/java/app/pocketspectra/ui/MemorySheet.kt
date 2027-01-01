@@ -260,7 +260,7 @@ internal fun writeMemoriesExport(cacheDir: File, json: String): File {
 private const val IMPORT_MAX = 1 shl 20
 
 /** Up to [max] bytes (InputStream.readNBytes needs Android 13). */
-private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
+internal fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
     val out = java.io.ByteArrayOutputStream()
     val buf = ByteArray(8192)
     while (out.size() < max) {

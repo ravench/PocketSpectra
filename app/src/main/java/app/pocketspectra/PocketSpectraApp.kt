@@ -27,6 +27,7 @@ class PocketSpectraApp : Application(), ImageLoaderFactory {
         app.pocketspectra.sdr.AutoRecorder.notifier = { u -> AutoRecAlarm.notify(this, u) }
         ReportView.impl = AndroidReportView
         app.pocketspectra.sdr.AutoRecorder.load()
+        Widgets.watch(this)
     }
 
     /**

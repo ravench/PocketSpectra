@@ -39,6 +39,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -388,19 +391,23 @@ private fun CarrierCard(freq: Long, cell: TetraCell, st: TetraStats, history: Li
     }
 }
 
+/** Test tag of the drawn line of a [HistoryGraph]. */
+internal const val HISTORY_LINE_TAG = "history-line"
+
 /** A small line of [values] over time (null: nothing measured then), with its last, lowest and highest value. */
 @Composable
-private fun HistoryGraph(label: String, values: List<Float?>, color: Color, fixedMin: Float? = null, fixedMax: Float? = null, fmt: (Float) -> String) {
+internal fun HistoryGraph(label: String, values: List<Float?>, color: Color, fixedMin: Float? = null, fixedMax: Float? = null, fmt: (Float) -> String) {
     val known = values.filterNotNull()
     if (known.isEmpty()) return
     val lo = fixedMin ?: known.min()
     val hi = (fixedMax ?: known.max()).let { if (it - lo < 1e-3f) lo + 1f else it }
-    Column {
+    // a screen reader reads the label and the values in one; the line itself is left out
+    Column(Modifier.semantics(mergeDescendants = true) {}) {
         Row {
             Text(label, color = TextDim, fontSize = Type.Caption, modifier = Modifier.weight(1f))
             Text(fmt(known.last()) + "  (" + fmt(known.min()) + " – " + fmt(known.max()) + ")", fontSize = Type.Caption, fontFamily = FontFamily.Monospace)
         }
-        Canvas(Modifier.fillMaxWidth().height(36.dp).clip(RoundedCornerShape(Corner.S)).background(CanvasBg)) {
+        Canvas(Modifier.fillMaxWidth().height(36.dp).clip(RoundedCornerShape(Corner.S)).background(CanvasBg).testTag(HISTORY_LINE_TAG).clearAndSetSemantics {}) {
             val n = values.size
             if (n < 2) return@Canvas
             fun x(i: Int) = size.width * i / (n - 1)

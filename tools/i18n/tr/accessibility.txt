@@ -40,3 +40,87 @@ es Espectro y cascada, de {0} a {1}
 fr Spectre et cascade, de {0} à {1}
 pt Espectro e cascata, de {0} a {1}
 zh 频谱和瀑布图，{0} 至 {1}
+#2351
+en History of busy slots per frame: last {0}, between {1} and {2}
+es Historial de slots ocupados por trama: último {0}, entre {1} y {2}
+fr Historique des slots occupés par trame : dernier {0}, entre {1} et {2}
+pt Histórico de slots ocupados por trama: último {0}, entre {1} e {2}
+zh 每帧占用时隙的变化：最近 {0}，介于 {1} 和 {2} 之间
+#2352
+en {0}: not measured yet
+es {0}: aún sin medir
+fr {0} : pas encore mesuré
+pt {0}: ainda não medido
+zh {0}：尚未测量
+#2353
+en level {0} dBFS
+es nivel {0} dBFS
+fr niveau {0} dBFS
+pt nível {0} dBFS
+zh 电平 {0} dBFS
+#2354
+en no burst in the last window
+es ninguna ráfaga en la última ventana
+fr aucune salve dans la dernière fenêtre
+pt nenhuma rajada na última janela
+zh 上一个窗口中没有突发
+#2355
+en {0}: share of time busy {1} %, {2} slots per frame, {3}
+es {0}: fracción de tiempo ocupado {1} %, {2} slots por trama, {3}
+fr {0} : part du temps occupé {1} %, {2} slots par trame, {3}
+pt {0}: fração do tempo ocupado {1} %, {2} slots por trama, {3}
+zh {0}：占用时间比例 {1}%，每帧 {2} 个时隙，{3}
+#2356
+en DECT channels: not measured yet
+es Canales DECT: aún sin medir
+fr Canaux DECT : pas encore mesurés
+pt Canais DECT: ainda não medidos
+zh DECT 信道：尚未测量
+#2357
+en DECT channels: none busy
+es Canales DECT: ninguno ocupado
+fr Canaux DECT : aucun occupé
+pt Canais DECT: nenhum ocupado
+zh DECT 信道：均未占用
+#2358
+en DECT channels: {0} of {1} busy, the busiest is channel {2} with {3} %
+es Canales DECT: {0} de {1} ocupados, el más ocupado es el canal {2} con un {3} %
+fr Canaux DECT : {0} sur {1} occupés, le plus occupé est le canal {2} avec {3} %
+pt Canais DECT: {0} de {1} ocupados, o mais ocupado é o canal {2} com {3} %
+zh DECT 信道：{1} 个中有 {0} 个被占用，最忙的是信道 {2}，占 {3}%
+#2359
+en Track across the sky from {0} via {1} to {2}, highest point {3}°
+es Trayectoria en el cielo de {0} por {1} a {2}, punto más alto {3}°
+fr Trajectoire dans le ciel de {0} par {1} vers {2}, point culminant {3}°
+pt Trajetória no céu de {0} por {1} a {2}, ponto mais alto {3}°
+zh 天空轨迹：从 {0} 经 {1} 到 {2}，最高点 {3}°
+#2360
+en Next signal up
+es Siguiente señal más arriba
+fr Signal suivant plus haut
+pt Próximo sinal acima
+zh 上方的下一个信号
+#2361
+en Next signal down
+es Siguiente señal más abajo
+fr Signal suivant plus bas
+pt Próximo sinal abaixo
+zh 下方的下一个信号
+#2362
+en Bring the strongest signal to the centre
+es Llevar la señal más fuerte al centro
+fr Amener le signal le plus fort au centre
+pt Trazer o sinal mais forte ao centro
+zh 将最强信号移到中心
+#2363
+en Audio spectrum, no signal
+es Espectro de audio, sin señal
+fr Spectre audio, aucun signal
+pt Espectro de áudio, sem sinal
+zh 音频频谱，无信号
+#2364
+en Audio spectrum, strongest signal {0} Hz off the centre
+es Espectro de audio, señal más fuerte a {0} Hz del centro
+fr Spectre audio, signal le plus fort à {0} Hz du centre
+pt Espectro de áudio, sinal mais forte a {0} Hz do centro
+zh 音频频谱，最强信号偏离中心 {0} Hz

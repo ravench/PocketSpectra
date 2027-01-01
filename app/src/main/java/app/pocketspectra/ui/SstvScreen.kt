@@ -85,8 +85,11 @@ fun SstvScreen() {
     val live by Radio.sstv.live.collectAsState()
     val mode by Radio.sstv.mode.collectAsState()
     val progress by Radio.sstv.progress.collectAsState()
+    val partial by Radio.sstv.partial.collectAsState()
     val level by Radio.sstv.level.collectAsState()
     val images by Radio.sstv.images.collectAsState()
+    // a picture whose beginning was missed: nobody knows how much is still to come
+    val how = if (partial) tr("Teilbild") else "${(progress * 100).toInt()} %"
     val active = fn == Function.SSTV
     var keypad by rememberSaveable { mutableStateOf(false) }
     var show by remember { mutableStateOf<SstvImage?>(null) }
@@ -101,7 +104,7 @@ fun SstvScreen() {
                 startLabel = tr("Empfangen"),
                 onStart = { Radio.startSstv() },
                 onStop = { Radio.stop() },
-                status = if (active) (if (progress >= 0) "$mode · ${(progress * 100).toInt()} %" else tr("warte auf Bild …")) else null,
+                status = if (active) (if (progress >= 0) "$mode · $how" else tr("warte auf Bild …")) else null,
                 trailing = { ListenSwitch(listen) { Radio.setSstvListen(it) } },
             ) {
                 FrequencyField(formatFreq(freq), freq) { keypad = true }
@@ -135,7 +138,7 @@ fun SstvScreen() {
                         gapSize = 0.dp,
                     )
                     Text(
-                        if (progress >= 0) "$mode · ${(progress * 100).toInt()} %" else tr("warte auf Bild …"),
+                        if (progress >= 0) "$mode · $how" else tr("warte auf Bild …"),
                         color = if (progress >= 0) Good else TextDim,
                         fontSize = Type.Caption,
                     )

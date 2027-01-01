@@ -1,0 +1,4 @@
+• Textos pequenos maiores e mais legíveis
+• Leitor de tela: trajetória do satélite, espectro de áudio e DECT são descritos; próximo sinal acima/abaixo no espectro
+• Ganho automático: salva só valores medidos, não mais o nível máximo de um canal vazio
+• Gravador automático: busca sozinho novos dados orbitais para satélites

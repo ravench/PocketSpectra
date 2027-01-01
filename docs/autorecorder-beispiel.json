@@ -1,0 +1,38 @@
+{
+  "format": "pocketspectra-autorecorder",
+  "version": 1,
+  "programs": [
+    {
+      "name": "ISS SSTV",
+      "start": "pass",
+      "satellite": "ISS",
+      "minElevation": 10,
+      "repeat": true,
+      "planned": false,
+      "steps": [
+        { "satellite": "ISS", "decoder": "SSTV", "mhz": 145.8 }
+      ]
+    },
+    {
+      "_notiz": "Jeden Abend zwei Runden",
+      "name": "Abendrunde",
+      "start": "time",
+      "time": "19:30",
+      "repeat": true,
+      "planned": false,
+      "rounds": 2,
+      "steps": [
+        { "function": "ADSB", "minutes": 15 },
+        { "function": "DIGIVOICE", "mhz": 438.4125, "mode": "AUTO", "minutes": 20 },
+        { "function": "RADIO", "mhz": 145.5, "modulation": "NFM", "minutes": 10 }
+      ]
+    },
+    {
+      "name": "Wetterfax",
+      "start": "manual",
+      "steps": [
+        { "function": "FAX", "mhz": 3.855, "minutes": 30 }
+      ]
+    }
+  ]
+}

@@ -625,7 +625,7 @@ print('   OK   4d2023 AMC421 mit Position' if ok else '   FAIL 4d2023 AMC421 mit
       python3 -I $T/sstv/gen_sstv.py $D
       mkdir -p $D/java/stub/android/graphics $D/java/out
       cp $T/sstv/stubs/*.java $D/java/stub/android/graphics/
-      javac -nowarn -d $D/java/out $D/java/stub/android/graphics/*.java $ROOT/app/src/main/java/xdsopl/robot36/*.java $T/sstv/SstvTest.java
+      javac -nowarn -d $D/java/out $D/java/stub/android/graphics/*.java $ROOT/app/src/main/java/xdsopl/robot36/*.java $T/sstv/SstvTest.java $T/sstv/SstvPartTest.java
       # Robot36 through the receiver's full input (1.92 MS/s, as the app runs SSTV); the other modes
       # test the decoder behind it and take the reduced input (240 kS/s): an eighth of the samples
       for m in robot36 martin1 pd120 scottie1; do
@@ -658,7 +658,9 @@ print('   OK   4d2023 AMC421 mit Position' if ok else '   FAIL 4d2023 AMC421 mit
         : > $D/$k.f32  # up to 60 MB each
         case "${r/–/-}" in ("${m#*:} "*) ;; (*) echo "   SSTV FAIL: $k erkannt als $r"; exit 1 ;; esac
         report "$r · " python3 -I $T/sstv/compare.py $D/${k}_ref.png $D/$k.ppm
-      done ;;
+      done
+      # pictures without their header (cut off, or lost in noise at 0 dB), and none out of noise alone
+      python3 -I $T/sstv/part.py $D ;;
     fax)
       D=$(stage fax dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp)
       cp $T/dsp/audio_out.h $T/sstv/radio_tap.cpp $D/

@@ -51,6 +51,7 @@ public class Decoder {
 	private int currentScanLineSamples;
 	private float lastFrequencyOffset;
 	private boolean inputEnded;
+	private final int syncPulseMargin;  // kept in the buffer before the line, for syncAt()
 
 	Decoder(PixelBuffer scopeBuffer, PixelBuffer imageBuffer, String rawName, int sampleRate) {
 		this.sampleRate = sampleRate;
@@ -73,6 +74,7 @@ public class Decoder {
 		leaderToneSamples = (int) Math.round(leaderToneSeconds * sampleRate);
 		double leaderToneToleranceSeconds = leaderToneSeconds * 0.2;
 		leaderToneToleranceSamples = (int) Math.round(leaderToneToleranceSeconds * sampleRate);
+		syncPulseMargin = (int) Math.round(0.025 * sampleRate);
 		double transitionSeconds = 0.0005;
 		transitionSamples = (int) Math.round(transitionSeconds * sampleRate);
 		double visCodeBitSeconds = 0.03;
@@ -121,6 +123,133 @@ public class Decoder {
 		syncPulse20msModes.add(new PaulDon("180", 96, 640, 496, 0.18304, sampleRate));
 		syncPulse20msModes.add(new PaulDon("240", 97, 640, 496, 0.24448, sampleRate));
 		syncPulse20msModes.add(new PaulDon("290", 94, 800, 616, 0.2288, sampleRate));
+	}
+
+	// ---- Pocket Spectra: pictures whose header was not received ----
+
+	/** A picture taken out of the decoder: its first [height] lines. */
+	static final class Picture {
+		final int[] pixels;
+		final int width, height;
+		final String mode;
+
+		Picture(int[] pixels, int width, int height, String mode) {
+			this.pixels = pixels;
+			this.width = width;
+			this.height = height;
+			this.mode = mode;
+		}
+	}
+
+	/** A picture that ended before its last line, or began without its header; the caller takes it and sets null. */
+	Picture ended;
+	/** The picture being received began without a header, found by its sync pulses: its first line is not that of the picture sent. */
+	boolean headless;
+	private int syncedLines, countedLines, linesSinceSync, rowsToLastSync;
+
+	private long firstSyncPulseIndex;  // of the picture, may lie before the buffer
+	private static final int STEADY_LINES = 40;
+	private static final double SYNC_LOST_SECONDS = 20;  // a fade of the ISS is shorter
+	private static final int MIN_SYNCED_LINES = 12;
+	private static final int MIN_ROWS = 32;
+
+	private boolean pictureRunning() {
+		return imageBuffer.line >= 0 && imageBuffer.line < imageBuffer.height;
+	}
+
+	/** Enough sync pulses were seen where they belong: a picture and not noise that looked like one for five lines. */
+	boolean confirmed() {
+		return syncedLines >= MIN_SYNCED_LINES && 3 * syncedLines >= countedLines - linesSinceSync;
+	}
+
+	private void beginPicture(boolean withHeader) {
+		imageBuffer.width = currentMode.getWidth();
+		imageBuffer.height = currentMode.getHeight();
+		imageBuffer.line = 0;
+		headless = !withHeader;
+		syncedLines = countedLines = linesSinceSync = rowsToLastSync = 0;
+		firstSyncPulseIndex = Long.MIN_VALUE;
+	}
+
+	/**
+	 * The line length for lines whose sync pulse is lost in noise: the mode's own, and once pulses
+	 * far enough apart were found the one measured between them (a sender whose clock is off). The
+	 * mean of the last four lines alone is off by many samples in noise, which slants the picture.
+	 */
+	private int steadyLineSamples() {
+		int nominal = currentMode.getScanLineSamples();
+		if (firstSyncPulseIndex == Long.MIN_VALUE)
+			firstSyncPulseIndex = lastSyncPulseIndex;
+		long lines = Math.round((lastSyncPulseIndex - firstSyncPulseIndex) / (double) nominal);
+		if (lines < STEADY_LINES)
+			return nominal;
+		int measured = (int) Math.round((lastSyncPulseIndex - firstSyncPulseIndex) / (double) lines);
+		return Math.abs(measured - nominal) <= scanLineToleranceSamples ? measured : nominal;
+	}
+
+	/** Whether a sync pulse ends at this index: 1200 Hz before it, and not after it (a steady tone has no line). */
+	private boolean syncAt(int index, float frequencyOffset) {
+		double seconds = syncPulse20msModes.contains(currentMode) ? 0.014 : syncPulse9msModes.contains(currentMode) ? 0.005 : 0.0035;
+		int length = (int) Math.round(seconds * sampleRate), guard = 2 * transitionSamples;
+		if (index - guard - length < 0 || index + guard + length > currentSample)
+			return false;
+		float before = 0, after = 0;
+		for (int i = 0; i < length; ++i) {
+			before += scanLineBuffer[index - guard - length + i];
+			after += scanLineBuffer[index + guard + i];
+		}
+		before = before / length - frequencyOffset;
+		after = after / length - frequencyOffset;
+		return before < -1.25f && after > before + 0.3f;  // -1.25: 1400 Hz, sync is 1200, black 1500
+	}
+
+	/** Decodes the line whose sync pulse ends at this index into the picture and notes whether the pulse was there. */
+	private void takeLine(int index, int scanLineSamples, float frequencyOffset) {
+		boolean running = pictureRunning();
+		boolean synced = running && syncAt(index, frequencyOffset);
+		copyLines(currentMode.decodeScanLine(pixelBuffer, scratchBuffer, scanLineBuffer, scopeBuffer.width, index, scanLineSamples, frequencyOffset));
+		if (!running)
+			return;
+		++countedLines;
+		if (synced) {
+			++syncedLines;
+			linesSinceSync = 0;
+			rowsToLastSync = imageBuffer.line;
+		} else {
+			++linesSinceSync;
+		}
+		if (headless && (!pictureRunning() || (double) linesSinceSync * scanLineSamples > SYNC_LOST_SECONDS * sampleRate))
+			endPicture();
+	}
+
+	/** Ends the picture being received where its last sync pulse was; kept in [ended] when there is enough of it (one with a header in any case). */
+	void endPicture() {
+		int rows = confirmed() ? rowsToLastSync : headless ? 0 : imageBuffer.line;
+		if (rows >= MIN_ROWS)
+			ended = new Picture(Arrays.copyOf(imageBuffer.pixels, imageBuffer.width * rows), imageBuffer.width, rows, currentMode.getName());
+		release();
+	}
+
+	/** No picture is being received; the sync pulses so far do not begin another one. */
+	void release() {
+		imageBuffer.line = -1;
+		headless = false;
+		for (int[] lines : new int[][] {last5msScanLines, last9msScanLines, last20msScanLines})
+			Arrays.fill(lines, 0);
+	}
+
+	/** The first line still in the buffer of a picture whose sync pulses were found from this index on. */
+	private int firstLineInBuffer(int index, int scanLineSamples, float frequencyOffset) {
+		int first = index;
+		for (int i = index - scanLineSamples, missed = 0; i >= 0 && missed < 3; i -= scanLineSamples) {
+			if (syncAt(i, frequencyOffset)) {
+				first = i;
+				missed = 0;
+			} else {
+				++missed;
+			}
+		}
+		return first;
 	}
 
 	private double scanLineMean(int[] lines) {
@@ -238,6 +367,7 @@ public class Decoder {
 		if (shift <= 0 || shift > currentSample)
 			return;
 		currentSample -= shift;
+		firstSyncPulseIndex -= shift;
 		leaderBreakIndex -= shift;
 		lastSyncPulseIndex -= shift;
 		adjustSyncPulses(last5msSyncPulses, shift);
@@ -346,11 +476,11 @@ public class Decoder {
 		}
 		if (lockMode && mode != currentMode)
 			return false;
+		if (pictureRunning())
+			endPicture();  // the one before was cut short
 		mode.resetState();
-		imageBuffer.width = mode.getWidth();
-		imageBuffer.height = mode.getHeight();
-		imageBuffer.line = 0;
 		currentMode = mode;
+		beginPicture(true);
 		lastSyncPulseIndex = syncPulseIndex + mode.getFirstSyncPulseIndex();
 		currentScanLineSamples = mode.getScanLineSamples();
 		lastFrequencyOffset = leaderFreqOffset;
@@ -360,7 +490,7 @@ public class Decoder {
 		for (int i = 0; i < pulses.length; ++i)
 			pulses[i] = oldestSyncPulseIndex + i * currentScanLineSamples;
 		Arrays.fill(lines, currentScanLineSamples);
-		shiftSamples(lastSyncPulseIndex + mode.getFirstPixelSampleIndex());
+		shiftSamples(lastSyncPulseIndex + mode.getFirstPixelSampleIndex() - syncPulseMargin);
 		drawLines(0xff00ff00, 8);
 		drawLines(0xff000000, 10);
 		return true;
@@ -385,6 +515,7 @@ public class Decoder {
 		if (scanLineStdDev(lineLengths, mean) > scanLineToleranceSamples)
 			return false;
 		boolean pictureChanged = false;
+		boolean begins = false;
 		if (lockMode || imageBuffer.line >= 0 && imageBuffer.line < imageBuffer.height) {
 			if (currentMode != rawMode && Math.abs(scanLineSamples - currentMode.getScanLineSamples()) > scanLineToleranceSamples)
 				return false;
@@ -394,6 +525,7 @@ public class Decoder {
 			pictureChanged = currentMode != prevMode
 				|| Math.abs(currentScanLineSamples - scanLineSamples) > scanLineToleranceSamples
 				|| Math.abs(lastSyncPulseIndex + scanLineSamples - syncIndexes[syncIndexes.length - 1]) > syncPulseToleranceSamples;
+			begins = currentMode != rawMode;
 		}
 		if (pictureChanged) {
 			drawLines(0xff000000, 10);
@@ -401,19 +533,25 @@ public class Decoder {
 			drawLines(0xff000000, 10);
 		}
 		float frequencyOffset = (float) frequencyOffsetMean(freqOffs);
-		if (syncIndexes[0] >= scanLineSamples && pictureChanged) {
+		if (begins) {
+			currentMode.resetState();
+			beginPicture(false);
+			for (int index = firstLineInBuffer(syncIndexes[0], scanLineSamples, frequencyOffset); index < syncIndexes[0]; index += scanLineSamples)
+				takeLine(index, scanLineSamples, frequencyOffset);
+		} else if (syncIndexes[0] >= scanLineSamples && pictureChanged) {
 			int endPulse = syncIndexes[0];
 			int extrapolate = endPulse / scanLineSamples;
 			int firstPulse = endPulse - extrapolate * scanLineSamples;
 			for (int pulseIndex = firstPulse; pulseIndex < endPulse; pulseIndex += scanLineSamples)
 				copyLines(currentMode.decodeScanLine(pixelBuffer, scratchBuffer, scanLineBuffer, scopeBuffer.width, pulseIndex, scanLineSamples, frequencyOffset));
 		}
-		for (int i = pictureChanged ? 0 : lineLengths.length - 1; i < lineLengths.length; ++i)
-			copyLines(currentMode.decodeScanLine(pixelBuffer, scratchBuffer, scanLineBuffer, scopeBuffer.width, syncIndexes[i], lineLengths[i], frequencyOffset));
+		int[] lengths = lineLengths.clone();  // the last line of a picture clears them
+		for (int i = pictureChanged || begins ? 0 : lengths.length - 1; i < lengths.length; ++i)
+			takeLine(syncIndexes[i], lengths[i], frequencyOffset);
 		lastSyncPulseIndex = syncIndexes[syncIndexes.length - 1];
-		currentScanLineSamples = scanLineSamples;
+		currentScanLineSamples = pictureRunning() ? steadyLineSamples() : scanLineSamples;
 		lastFrequencyOffset = frequencyOffset;
-		shiftSamples(lastSyncPulseIndex + currentMode.getFirstPixelSampleIndex());
+		shiftSamples(lastSyncPulseIndex + currentMode.getFirstPixelSampleIndex() - syncPulseMargin);
 		return true;
 	}
 
@@ -452,7 +590,7 @@ public class Decoder {
 		} else if (handleHeader()) {
 			newLinesPresent = true;
 		} else if (currentSample > lastSyncPulseIndex + (currentScanLineSamples * 5) / 4) {
-			copyLines(currentMode.decodeScanLine(pixelBuffer, scratchBuffer, scanLineBuffer, scopeBuffer.width, lastSyncPulseIndex, currentScanLineSamples, lastFrequencyOffset));
+			takeLine(lastSyncPulseIndex, currentScanLineSamples, lastFrequencyOffset);
 			lastSyncPulseIndex += currentScanLineSamples;
 			newLinesPresent = true;
 		}

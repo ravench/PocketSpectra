@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import xdsopl.robot36.SstvBridge
 
 /** A received SSTV (or fax) picture with the detected mode and the frequency it came in on (0: not known, older pictures). */
@@ -39,7 +40,9 @@ internal fun pictureFromFile(f: File): SstvImage {
 
 /**
  * SSTV reception: the native receiver hands its demodulated audio (48 kHz, before squelch) to the
- * Robot36 decoder, which detects the mode from the VIS header. Finished pictures are saved as PNG.
+ * Robot36 decoder, which detects the mode from the VIS header or, when that was missed or lost in
+ * noise, from the distance of the sync pulses; such a picture begins where the reception does.
+ * Finished pictures are saved as PNG, also those cut short.
  */
 class SstvRunner(ctx: Context, private val scope: CoroutineScope, private val freqHz: () -> Long = { 0L }) {
     private val dir = File(ctx.filesDir, "sstv").apply { mkdirs() }
@@ -49,6 +52,9 @@ class SstvRunner(ctx: Context, private val scope: CoroutineScope, private val fr
     val mode: StateFlow<String> = _mode
     private val _progress = MutableStateFlow(-1f)    // 0..1 while a picture comes in, -1 idle
     val progress: StateFlow<Float> = _progress
+    private val _partial = MutableStateFlow(false)
+    /** The picture coming in began without its header: how much of it is still to come is not known. */
+    val partial: StateFlow<Boolean> = _partial
     private val _level = MutableStateFlow(0f)        // audio level 0..1
     val level: StateFlow<Float> = _level
     private val _images = MutableStateFlow(loadImages())
@@ -89,16 +95,23 @@ class SstvRunner(ctx: Context, private val scope: CoroutineScope, private val fr
                             _level.value = (sqrt(e / BLOCK) * 3f).coerceAtMost(1f)
                             val newLines = bridge.process(block)  // overwrites block
                             if (newLines) _mode.value = bridge.modeName()
+                            bridge.ended()?.let {
+                                save(it.pixels, it.width, it.height, it.mode)
+                                lastLine = -1
+                                _progress.value = -1f
+                            }
                             val line = bridge.line()
+                            if (line < 0 && _progress.value >= 0f) _progress.value = -1f  // it was no picture after all
                             val now = System.currentTimeMillis()
                             if (line > 0 && line != lastLine && (now - lastPreview > 250 || bridge.complete())) {
                                 lastLine = line
                                 lastPreview = now
+                                _partial.value = bridge.partial()
                                 _progress.value = line.toFloat() / bridge.height()
                                 _live.value = snapshot(bridge, line)
                             }
                             if (bridge.complete()) {
-                                save(bridge)
+                                save(bridge.pixels(), bridge.width(), bridge.height(), bridge.modeName())
                                 bridge.reset()
                                 lastLine = -1
                                 _progress.value = -1f
@@ -114,14 +127,20 @@ class SstvRunner(ctx: Context, private val scope: CoroutineScope, private val fr
             }
             } finally {
                 // stopped in the middle of a picture: what was received of it is kept
-                val lines = bridge.line()
-                if (lines >= MIN_PARTIAL_LINES && !bridge.complete()) runCatching { save(bridge, lines) }
+                bridge.stop()
+                bridge.ended()?.let { p -> runCatching { save(p.pixels, p.width, p.height, p.mode) } }
             }
         }
     }
 
+    private var ending: Job? = null
+
+    /** After [stop]: waits until what was received of the last picture is saved (a few seconds at most). */
+    suspend fun awaitSaved() { withTimeoutOrNull(5_000) { ending?.join() } }
+
     /** Stops decoding and the audio tap. */
     fun stop() {
+        job?.let { ending = it }
         job?.cancel()
         job = null
         Engine.setAudioTap(false)
@@ -145,16 +164,15 @@ class SstvRunner(ctx: Context, private val scope: CoroutineScope, private val fr
         return bmp.asImageBitmap()
     }
 
-    /** Saves the current picture as PNG; a picture in progress with its first [lines] lines. */
-    private fun save(b: SstvBridge, lines: Int = b.height()) {
-        val mode = b.modeName()
-        val bmp = Bitmap.createBitmap(b.pixels(), 0, b.width(), b.width(), lines.coerceIn(1, b.height()), Bitmap.Config.ARGB_8888)
+    /** Saves the first [height] lines of [pixels] as PNG. */
+    private fun save(pixels: IntArray, width: Int, height: Int, mode: String) {
+        val bmp = Bitmap.createBitmap(pixels, 0, width, width, height, Bitmap.Config.ARGB_8888)
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
         val hz = freqHz()
         val f = File(dir, pictureFileName(stamp, mode, hz))
         runCatching { f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) } }
             .onFailure { AppLog.w("SSTV-Bild nicht gespeichert: ${it.message}") }
-        AppLog.i("SSTV-Bild empfangen: $mode → ${f.name}")
+        AppLog.i("SSTV-Bild empfangen: $mode, $height Zeilen → ${f.name}")
         _images.update { (listOf(SstvImage(f, mode, System.currentTimeMillis(), hz)) + it).take(MAX_IMAGES) }
         dir.listFiles()?.sortedByDescending { it.name }?.drop(MAX_IMAGES)?.forEach { it.delete() }
     }
@@ -168,7 +186,5 @@ class SstvRunner(ctx: Context, private val scope: CoroutineScope, private val fr
         const val RATE = 48000
         const val BLOCK = 1024
         const val MAX_IMAGES = 300
-        /** A picture stopped in the middle is kept from this many lines on. */
-        const val MIN_PARTIAL_LINES = 32
     }
 }

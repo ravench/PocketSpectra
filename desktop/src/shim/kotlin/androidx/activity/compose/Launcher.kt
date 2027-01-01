@@ -14,7 +14,7 @@ class ManagedActivityResultLauncher<I, O>(private val run: (I) -> Unit) {
     fun launch(input: I) = run(input)
 }
 
-/** Permissions are granted at once; "open a file" shows the desktop's file dialog. */
+/** Permissions are granted at once; "open a file" and "save as" show the desktop's file dialog. */
 @Suppress("UNCHECKED_CAST")
 @Composable
 fun <I, O> rememberLauncherForActivityResult(contract: ActivityResultContract<I, O>, onResult: (O) -> Unit): ManagedActivityResultLauncher<I, O> {
@@ -23,6 +23,13 @@ fun <I, O> rememberLauncherForActivityResult(contract: ActivityResultContract<I,
         ManagedActivityResultLauncher { input: I ->
             when (contract) {
                 is ActivityResultContracts.RequestPermission -> cb.value(true as O)
+                is ActivityResultContracts.CreateDocument -> {
+                    val d = FileDialog(null as Frame?, "", FileDialog.SAVE)
+                    d.file = input as String
+                    d.isVisible = true  // asks itself before it replaces a file
+                    val f = d.file?.let { File(d.directory, it) }
+                    cb.value((f?.let { android.net.Uri.fromFile(it) }) as O)
+                }
                 is ActivityResultContracts.OpenDocument -> {
                     val d = FileDialog(null as Frame?, "", FileDialog.LOAD)
                     val types = (input as Array<String>).toList()

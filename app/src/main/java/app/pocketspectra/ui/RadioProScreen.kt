@@ -227,7 +227,7 @@ internal fun RadioProScreen(ui: RadioUi) {
             if (active && a.demod == Demod.WFM && rds.hasData) RdsPanel(rds)
             Text(
                 tr("Spektrum: tippen = abstimmen, ziehen = verschieben. Bandplan unter „Extras“."),
-                color = TextDim, fontSize = Type.Tiny,
+                color = TextDim, fontSize = Type.Hint,
             )
         }
     }

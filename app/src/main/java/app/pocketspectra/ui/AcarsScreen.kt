@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -93,7 +93,7 @@ fun AcarsScreen() {
                     ) {
                         Column(Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(String.format(app.pocketspectra.i18n.I18n.locale, "%.3f", f / 1e6), fontSize = Type.Caption, fontWeight = FontWeight.SemiBold)
-                            Text(tr("{0} Nachr.", count), color = TextDim, fontSize = Type.Tiny)
+                            Text(tr("{0} Nachr.", count), color = TextDim, fontSize = Type.Caption)
                         }
                     }
                 }
@@ -137,19 +137,22 @@ fun AcarsScreen() {
 private val timeFmt get() = SimpleDateFormat("HH:mm:ss", app.pocketspectra.i18n.I18n.locale)  // per use: language may change
 
 /** One ACARS message: flight, registration (tap filters to this aircraft), label meaning and text. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun MessageCard(m: AcarsMessage, onReg: () -> Unit) {
     Surface(color = Surface1, shape = RoundedCornerShape(Corner.M), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    m.registration.ifEmpty { "—" },
-                    fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.padding(end = 6.dp),
-                )
-                m.flight?.let { Text(it, fontFamily = FontFamily.Monospace, color = Accent, modifier = Modifier.padding(end = 6.dp)) }
-                Badge(if (m.downlink) tr("↑ vom Flugzeug") else tr("↓ vom Boden"), if (m.downlink) Accent else TextDim)
-                Spacer(Modifier.weight(1f))
+                // with large text on a narrow phone the badge goes to a second line, the filter button stays
+                androidx.compose.foundation.layout.FlowRow(Modifier.weight(1f)) {
+                    Text(
+                        m.registration.ifEmpty { "—" },
+                        fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace,
+                        modifier = Modifier.padding(end = 6.dp).align(Alignment.CenterVertically),
+                    )
+                    m.flight?.let { Text(it, fontFamily = FontFamily.Monospace, color = Accent, modifier = Modifier.padding(end = 6.dp).align(Alignment.CenterVertically)) }
+                    Box(Modifier.align(Alignment.CenterVertically)) { Badge(if (m.downlink) tr("↑ vom Flugzeug") else tr("↓ vom Boden"), if (m.downlink) Accent else TextDim) }
+                }
                 IconButton(onClick = onReg) { Icon(Icons.Default.FilterAlt, tr("Nur dieses Flugzeug zeigen"), tint = TextDim) }
             }
             Text(

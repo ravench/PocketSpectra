@@ -1,0 +1,2 @@
+• Nouveau : widgets pour l’écran d’accueil. « Radio » démarre et arrête même avec l’app fermée et change de station ; « Prochains passages de satellites » montre les trois prochains passages et le prochain départ de l’enregistreur automatique
+• Écrans larges : la ligne Doppler n’apparaît plus qu’une fois

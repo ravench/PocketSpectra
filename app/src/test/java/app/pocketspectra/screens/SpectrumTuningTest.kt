@@ -3,6 +3,8 @@ package app.pocketspectra.screens
 
 import android.os.Looper
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -24,6 +26,7 @@ import app.pocketspectra.ui.SPECTRUM_TAG
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -238,5 +241,59 @@ class SpectrumTuningTest {
         // the carrier at +67.5 kHz, on the raster of 25 kHz steps through 392.5 MHz: +75 kHz (without it +50 kHz)
         tapAt(0.75f)
         assertEquals(392_575_000L, Radio.tetraFreq.value)
+    }
+
+    private fun spectrumActions() =
+        compose.onNodeWithTag(SPECTRUM_TAG).fetchSemanticsNode().config.getOrNull(SemanticsActions.CustomActions)
+
+    /** What a tap on a signal does, for a screen reader: actions to the next signal above and below, on the function's raster. */
+    @Test fun pagerSpectrumActionsTuneToTheNextSignal() {
+        Radio.startPager(); idle()
+        Radio.setPagerFreq(439_987_500); idle()
+        // one signal 67.5 kHz above the tuned frequency (bin 548), one 60 kHz below (bin 480)
+        fake.answers["getSpectrum"] = { a -> (a[0] as FloatArray).apply { fill(-90f); this[548] = -40f; this[480] = -45f }; true }
+        fake.answers["spectrumCenter"] = { 439_987_500L }
+        show { app.pocketspectra.ui.PagerScreen() }
+        frames()
+        fun run(label: String): Boolean = spectrumActions()!!.first { it.label == label }.action().also { frames() }
+        assertEquals(listOf("Nächstes Signal höher", "Nächstes Signal tiefer"), spectrumActions()!!.map { it.label })
+        assertTrue(run("Nächstes Signal höher"))
+        assertEquals(440_055_000L, Radio.pagerFreq.value)
+        // nothing more above: the frequency stays
+        assertFalse(run("Nächstes Signal höher"))
+        assertEquals(440_055_000L, Radio.pagerFreq.value)
+        // below: past the frequency it came from, to the other signal
+        assertTrue(run("Nächstes Signal tiefer"))
+        assertEquals(439_927_500L, Radio.pagerFreq.value)
+        assertFalse(run("Nächstes Signal tiefer"))
+    }
+
+    /** TETRA: the action lands on the carrier raster through the tuned carrier, as a tap does. */
+    @Test fun tetraSpectrumActionKeepsTheCarrierRaster() {
+        Radio.startTetra(); idle()
+        Radio.setTetraFreq(392_500_000); idle()
+        signalAt { 392_500_000L }
+        show { app.pocketspectra.ui.TetraScreen() }
+        frames()
+        assertTrue(spectrumActions()!!.first { it.label == "Nächstes Signal höher" }.action())
+        frames()
+        assertEquals(392_575_000L, Radio.tetraFreq.value)
+    }
+
+    /** Not receiving: a tap does not tune, so there are no actions either. */
+    @Test fun noSpectrumActionsWhenNotReceiving() {
+        Radio.setTetraFreq(392_512_500); idle()
+        show { app.pocketspectra.ui.TetraScreen() }
+        assertNull(spectrumActions())
+    }
+
+    /** During the channel search tap and drag are off: no actions. */
+    @Test fun noSpectrumActionsDuringTheChannelSearch() {
+        set(Radio, "_voiceMode", app.pocketspectra.sdr.VoiceMode.DMR)
+        Radio.setVoiceFreq(438_000_000)
+        Radio.startDigitalVoice(); idle()
+        set(Radio.voiceScanner, "_state", app.pocketspectra.sdr.ScanState(running = true))
+        show { app.pocketspectra.ui.DigitalVoiceScreen() }
+        assertNull(spectrumActions())
     }
 }

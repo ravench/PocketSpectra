@@ -1,0 +1,4 @@
+• El texto pequeño es más grande y legible
+• Lector de pantalla: se describen la trayectoria del satélite, el espectro de audio y DECT; siguiente señal arriba/abajo en el espectro
+• Ganancia automática: guarda solo valores medidos, ya no el nivel máximo de un canal vacío
+• Grabadora automática: obtiene sola nuevos datos orbitales para satélites

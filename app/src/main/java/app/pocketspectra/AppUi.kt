@@ -95,6 +95,13 @@ import app.pocketspectra.ui.Warn
 /** One main area: title, icon and the functions that count as "running in this tab" (for the dot). */
 private data class Tab(val key: String, val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val fns: Set<Function>)
 
+/** A page asked for from outside the screens (a widget); [App] goes there and clears it. */
+internal object AppNav {
+    const val SATELLITES = "satellites"
+    const val EXTRAS = "extras"
+    val open = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+}
+
 /** Analog, Digital, the favourite decoders (Prefs.digitalFavorites), Extras. */
 private fun tabs(favorites: List<String>): List<Tab> = buildList {
     add(Tab(TAB_ANALOG, tr("Analog"), Icons.Default.Tune, setOf(Function.RADIO)))
@@ -149,6 +156,14 @@ internal fun App() {
             tabKey = tab
             Radio.prefs.mainView = tab
         }
+    }
+    val asked by AppNav.open.collectAsState()
+    LaunchedEffect(asked) {
+        when (asked) {
+            AppNav.SATELLITES -> { app.pocketspectra.ui.DigitalNav.select("SAT"); tabKey = TAB_DIGITAL; Radio.prefs.mainView = TAB_DIGITAL }
+            AppNav.EXTRAS -> { tabKey = TAB_EXTRAS; Radio.prefs.mainView = TAB_EXTRAS }
+        }
+        AppNav.open.value = null
     }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var intro by rememberSaveable { mutableStateOf(!Radio.prefs.onboardingDone) }

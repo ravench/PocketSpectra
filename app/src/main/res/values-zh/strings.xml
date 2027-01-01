@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_radio">收音机</string>
+    <string name="widget_radio_hint">电台、开始和停止、上一个和下一个电台</string>
+    <string name="widget_pass">下一次卫星过境</string>
+    <string name="widget_pass_hint">接下来的过境和自动录制的下次启动</string>
+</resources>

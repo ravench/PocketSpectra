@@ -1,0 +1,4 @@
+• Small text is larger and easier to read
+• Screen reader: satellite track, audio spectrum and DECT are described, “Next signal up/down” in the spectrum
+• Gain “Automatic”: stores only measured values, no longer the top step of an empty channel
+• Auto recorder: fetches new orbital data for satellite programs by itself

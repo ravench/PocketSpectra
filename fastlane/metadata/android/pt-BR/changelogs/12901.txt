@@ -1,0 +1,3 @@
+• Gravador automático: em programas com satélite, busca sozinho novos dados orbitais quando há internet e ajusta o início e o Doppler; offline usa os salvos
+• SSTV: imagens sem o começo. Se o início foi perdido ou ficou no ruído (ex.: ISS), o app reconhece o modo no meio da imagem e salva a parte recebida
+• Gravador automático: exportar os programas para um arquivo, editar e importar. Formato: docs/AUTORECORDER-DATEI.md no GitHub

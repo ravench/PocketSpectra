@@ -11,6 +11,10 @@ import org.json.JSONObject
 class Prefs(context: Context) {
     private val p: SharedPreferences = context.getSharedPreferences("pocketspectra", Context.MODE_PRIVATE)
 
+    /** The DAB+ station played last when that was the last sound, null after the radio (start button of the widget). */
+    var lastDabSid: Int?
+        get() = p.getInt("lastDabSid", 0).takeIf { it != 0 }
+        set(v) = p.edit().putInt("lastDabSid", v ?: 0).apply()
     var lastFreq: Long
         get() = p.getLong("lastFreq", 100_000_000)
         set(v) = p.edit().putLong("lastFreq", v).apply()
