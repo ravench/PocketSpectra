@@ -70,6 +70,7 @@ class MainActivity : ComponentActivity() {
         when (i?.action) {
             Widgets.OPEN_SATELLITES -> AppNav.open.value = AppNav.SATELLITES
             Widgets.OPEN_EXTRAS -> AppNav.open.value = AppNav.EXTRAS
+            else -> i?.action?.takeIf { it.startsWith(Widgets.OPEN_DECODER) }?.let { AppNav.open.value = AppNav.DECODER + it.removePrefix(Widgets.OPEN_DECODER) }
         }
     }
 

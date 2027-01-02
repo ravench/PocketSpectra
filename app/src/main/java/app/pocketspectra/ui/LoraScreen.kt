@@ -84,6 +84,7 @@ private enum class LoraTab(val nameDe: String) {
  */
 @Composable
 fun LoraScreen() {
+    val cols = listColumns()
     val ctx = LocalContext.current
     val fn by Radio.function.collectAsState()
     val cfg by Radio.loraConfig.collectAsState()
@@ -137,9 +138,9 @@ fun LoraScreen() {
         if (tab == LoraTab.MAP) NodeMap(shownNodes, selected, bigMap, { bigMap = !bigMap }) { selected = it }
         else LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             when (tab) {
-                LoraTab.MESSAGES -> messageList(messages.filter { net == null || it.net == net }, active)
-                LoraTab.NODES -> nodeList(shownNodes, active) { n -> if (n.lat != null) { selected = nodeId(n); tab = LoraTab.MAP } }
-                LoraTab.PACKETS -> packetList(packets.filter { net == null || it.net == net }, active)
+                LoraTab.MESSAGES -> messageList(cols, messages.filter { net == null || it.net == net }, active)
+                LoraTab.NODES -> nodeList(cols, shownNodes, active) { n -> if (n.lat != null) { selected = nodeId(n); tab = LoraTab.MAP } }
+                LoraTab.PACKETS -> packetList(cols, packets.filter { net == null || it.net == net }, active)
                 else -> channelList(cfg)
             }
         }
@@ -179,14 +180,14 @@ private fun hopsText(h: Int?): String? = when (h) {
 @Composable
 private fun Hint(text: String) = Text(text, color = TextDim, fontSize = Type.Hint, modifier = Modifier.padding(vertical = 4.dp))
 
-private fun LazyListScope.messageList(list: List<MeshPacket>, active: Boolean) {
+private fun LazyListScope.messageList(cols: Int, list: List<MeshPacket>, active: Boolean) {
     if (list.isEmpty()) item {
         Hint(
             if (active) tr("Noch keine lesbare Nachricht. Lesbar sind die öffentlichen Kanäle und die, deren Schlüssel unter „Kanäle“ steht. Direktnachrichten bleiben immer verschlüsselt.")
             else tr("Empfang starten. Die Netze im gewählten Band werden gleichzeitig empfangen und von selbst erkannt."),
         )
     }
-    items(list, key = { it.id }) { m ->
+    cards(cols, list, key = { it.id }) { m ->
         Surface(color = Surface1, shape = RoundedCornerShape(Corner.M), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Row {
@@ -203,9 +204,9 @@ private fun LazyListScope.messageList(list: List<MeshPacket>, active: Boolean) {
     }
 }
 
-private fun LazyListScope.nodeList(list: List<MeshNode>, active: Boolean, onPick: (MeshNode) -> Unit) {
+private fun LazyListScope.nodeList(cols: Int, list: List<MeshNode>, active: Boolean, onPick: (MeshNode) -> Unit) {
     if (list.isEmpty()) item { Hint(if (active) tr("Noch kein Gerät gehört. Viele melden sich nur alle paar Stunden.") else tr("Empfang starten, um Geräte zu sehen")) }
-    items(list, key = { nodeId(it) }) { n ->
+    cards(cols, list, key = { nodeId(it) }) { n ->
         Surface(onClick = { onPick(n) }, color = Surface1, shape = RoundedCornerShape(Corner.M), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Row {
@@ -225,7 +226,7 @@ private fun nodeDetail(n: MeshNode): String = listOfNotNull(
     clock(n.lastSeen), hopsText(n.hops), n.snrDb?.let(::db), countPackets(n.packets), n.comment,
 ).joinToString(" · ")
 
-private fun LazyListScope.packetList(list: List<MeshPacket>, active: Boolean) {
+private fun LazyListScope.packetList(cols: Int, list: List<MeshPacket>, active: Boolean) {
     if (list.isEmpty()) item { Hint(if (active) tr("Warte auf Pakete …") else tr("Empfang starten, um Pakete zu sehen")) }
     else item {
         TextButton(onClick = { Radio.lora.clear() }) {
@@ -233,7 +234,7 @@ private fun LazyListScope.packetList(list: List<MeshPacket>, active: Boolean) {
             Text(tr("Alles leeren"), modifier = Modifier.padding(start = 6.dp))
         }
     }
-    items(list, key = { it.id }) { p ->
+    cards(cols, list, key = { it.id }) { p ->
         Surface(color = Surface1, shape = RoundedCornerShape(Corner.M), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
                 Row {

@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -263,7 +261,7 @@ fun DigitalScreen(fixedId: String? = null) {
     val cfg = androidx.compose.ui.platform.LocalConfiguration.current
     CompositionLocalProvider(LocalDigitalFrame provides true) {
         val twoPane = digitalTwoPane(cfg.screenWidthDp, cfg.screenHeightDp, m.id)
-        // all decoders by frequency; a high wide window has them beside the decoder anyway
+        // all decoders by frequency; a very high wide window has them beside the decoder anyway
         val overview by BandNav.digital.collectAsState()
         if (overview && fixedId == null && !(twoPane && cfg.screenHeightDp >= WRAP_DECODERS_DP)) {
             val running = DIGITAL_MODES.firstOrNull { fn in it.fns }
@@ -276,15 +274,14 @@ fun DigitalScreen(fixedId: String? = null) {
         // wide windows (tablet, laptop): the spectrum large on the left, the decoders on the right;
         // the maps (ADS-B, APRS) keep the whole width
         if (twoPane) {
-            Row(Modifier.fillMaxSize()) {
-                Column(Modifier.weight(1.25f).fillMaxHeight()) { DigitalFrame(m, wide = true) }
-                Column(Modifier.weight(1f).widthIn(max = 640.dp).fillMaxHeight()) {
-                    // a low wide window (a car radio, 1024 x 600): one row, as in one pane; all the
-                    // decoders by range took about half its height
+            TwoPanes("quer-digital", { (it / 2.25f).coerceAtMost(640f) }, { DigitalFrame(m, wide = true) }) {
+                Column(Modifier.fillMaxSize()) {
+                    // one row, as in one pane: all the decoders by range took half the height of a
+                    // tablet held sideways, away from the decoder's own list
                     if (fixedId == null && cfg.screenHeightDp < WRAP_DECODERS_DP) DecoderRow(m, fn)
                     else if (fixedId == null) BandGroupsCompact(decoderGroups(m, fn), Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp))
                     SatTrackLine(m)
-            Box(Modifier.weight(1f)) { m.screen() }
+                    Box(Modifier.weight(1f)) { m.screen() }
                 }
             }
             return@CompositionLocalProvider
@@ -306,8 +303,8 @@ fun DigitalScreen(fixedId: String? = null) {
 private fun DecoderRow(m: DigitalMode, fn: Function) =
     BandRow(decoderGroups(m, fn), decoderBand(m.id), { BandNav.digital.value = true }, Modifier.padding(start = 16.dp, bottom = 4.dp).testTag(DECODER_ROW_TAG))
 
-/** Two panes: from this window height all the decoders are shown as wrapping chips, below it as one row. */
-internal const val WRAP_DECODERS_DP = 720
+/** Two panes: from this window height all the decoders (Analog: all the bands) are shown as wrapping chips, below it as one row. */
+internal const val WRAP_DECODERS_DP = 1000
 
 /** Below this window height (a phone held sideways) Digital saves height: see [digitalSpectrumFraction]. */
 internal const val LOW_WINDOW_DP = 480
@@ -342,9 +339,10 @@ private fun DigitalFrame(m: DigitalMode, wide: Boolean = false) {
     val heightDp = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
     // a low window (a phone held sideways): the quick-select entries beside the frequency
     val low = heightDp < LOW_WINDOW_DP
+    val tall = tallTablet()
     if (wide) {
         // two panes: the spectrum fills the left column to its bottom, at any window size
-        Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp)) {
+        Column(Modifier.fillMaxSize().padding(start = 16.dp, top = 4.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
                 Surface(
                     color = Surface2, shape = RoundedCornerShape(Corner.M), modifier = Modifier.weight(1f)
@@ -366,12 +364,18 @@ private fun DigitalFrame(m: DigitalMode, wide: Boolean = false) {
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp)) {
             // closed: only a line with the frequency, the decoder (a map, a list) gets the room
             SpectrumSizer(
-                key = m.id,
+                key = spectrumKey(m.id),
                 // ADS-B: the map first, the spectrum opens with the handle
-                defaultDp = when (m.id) { "ADSB", "APRS" -> 0; "DAB" -> 80; else -> 120 },
+                // (upright tablet: a third of the window, less over a map or the station list)
+                defaultDp = when (m.id) {
+                    "ADSB", "APRS" -> 0
+                    "AIS", "SONDE", "LORA", "DAB" -> if (tall) heightDp / 6 else if (m.id == "DAB") 80 else 120
+                    else -> if (tall) heightDp / 3 else 120
+                },
                 closedLabel = freq?.let { formatFreq(it) },
                 // frequency line, spectrum, decoder row and the decoder's own start must stay visible
-                maxFraction = digitalSpectrumFraction(heightDp),
+                // (sideways tablet: a map below gets more of the height)
+                maxFraction = if (tall) 0.55f else digitalSpectrumFraction(heightDp).let { if (mapWide()) minOf(it, 0.25f) else it },
                 header = {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
                         Surface(

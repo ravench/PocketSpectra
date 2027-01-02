@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.AssistChip
@@ -78,6 +76,7 @@ fun PagerScreen() {
     val shown = if (filter) msgs.filter { it.text.isNotBlank() } else msgs
     val keys = uniqueKeys(shown) { "${it.time}-${it.address}-${it.text.hashCode()}" }
 
+    val cols = listColumns()
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             ScreenHeader(
@@ -98,7 +97,7 @@ fun PagerScreen() {
         item { PagerWideRow(freq, active) }
         if (!inFrame) item { PagerSpectrum() }
         item { SectionTitle(tr("Bekannte Kanäle")) }
-        items(PAGER_PRESETS, key = { "preset-${it.freq}" }) { p ->
+        cards(cols, PAGER_PRESETS, key = { "preset-${it.freq}" }) { p ->
             val sel = freq == p.freq
             FrequencySurface(
                 p.freq,
@@ -138,7 +137,7 @@ fun PagerScreen() {
                 )
             }
         }
-        itemsIndexed(shown, key = { i, _ -> keys[i] }) { _, m -> MessageCard(m) }
+        cardsIndexed(cols, shown, key = { i, _ -> keys[i] }) { _, m -> MessageCard(m) }
         item {
             Text(
                 tr("Hinweis: Fremde Nachrichten abzuhören, zu lesen oder weiterzugeben ist in vielen Ländern verboten, in Deutschland strafbar (§ 5, § 27 TDDDG). Nachrichten bleiben nur auf diesem Gerät. Mehr: Einstellungen → Über."),
