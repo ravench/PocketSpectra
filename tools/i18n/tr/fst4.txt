@@ -1,4 +1,4 @@
-#2447
+#2451
 en Amateur digital mode: callsign, locator, report in 15 s (FT8) or 7.5 s slots (FT4). WSPR: low-power beacons, every 2 min. JS8: conversations in plain text. Q65: weak signals from 6 m up, scatter and moon bounce. MSK144: meteor scatter from 6 m up. FST4 and FST4W (beacons): long and medium wave. Device clock within ±1 s.
 es Modo digital de radioaficionados: indicativo, locator, reporte en ranuras de 15 s (FT8) o 7,5 s (FT4). WSPR: balizas de baja potencia, cada 2 min. JS8: conversaciones en texto claro. Q65: señales débiles desde 6 m, dispersión y rebote lunar. MSK144: dispersión meteórica desde 6 m. FST4 y FST4W (balizas): onda larga y media. Reloj del dispositivo con ±1 s.
 fr Mode numérique radioamateur : indicatif, locator, report en créneaux de 15 s (FT8) ou 7,5 s (FT4). WSPR : balises de faible puissance, toutes les 2 min. JS8 : conversations en texte clair. Q65 : signaux faibles dès 6 m, diffusion et réflexion lunaire. MSK144 : diffusion météorique à partir de 6 m. FST4 et FST4W (balises) : ondes longues et moyennes. Horloge de l’appareil à ±1 s.
