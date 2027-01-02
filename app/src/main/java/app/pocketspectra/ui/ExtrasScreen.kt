@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -93,6 +92,7 @@ private fun AntennaCalculator() {
     val mhz = AntennaCalc.parseMhz(text)
     val radioFreq = Radio.analog.collectAsState().value.freq
 
+    val cols = listColumns()
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -141,7 +141,7 @@ private fun AntennaCalculator() {
             }
         }
         if (mhz != null) {
-            items(AntennaCalc.designs(mhz, k), key = { it.name }) { DesignCard(it) }
+            cards(cols, AntennaCalc.designs(mhz, k), key = { it.name }) { DesignCard(it) }
             item {
                 Text(
                     tr("Richtwerte: länger zuschneiden, dann kürzen. Die Teleskopantenne ist ein Dipol: jedes Element auf „Jedes Element“ ausziehen."),

@@ -1,148 +1,148 @@
-#2396
+#2400
 en Sat telemetry
 es Telemetría sat.
 fr Télémétrie sat.
 pt Telemetria sat.
 zh 卫星遥测
-#2397
+#2401
 en Telemetry (BPSK, 1200 Bd: FUNcube and AX.25)
 es Telemetría (BPSK, 1200 Bd: FUNcube y AX.25)
 fr Télémétrie (BPSK, 1200 Bd : FUNcube et AX.25)
 pt Telemetria (BPSK, 1200 Bd: FUNcube e AX.25)
 zh 遥测（BPSK，1200 Bd：FUNcube 和 AX.25）
-#2398
+#2402
 en Telemetry (BPSK, 9600 Bd: AX.25)
 es Telemetría (BPSK, 9600 Bd: AX.25)
 fr Télémétrie (BPSK, 9600 Bd : AX.25)
 pt Telemetria (BPSK, 9600 Bd: AX.25)
 zh 遥测（BPSK，9600 Bd：AX.25）
-#2399
+#2403
 en FUNcube satellite {0}
 es Satélite FUNcube {0}
 fr Satellite FUNcube {0}
 pt Satélite FUNcube {0}
 zh FUNcube 卫星 {0}
-#2400
+#2404
 en Orbit data {0}/12
 es Datos de órbita {0}/12
 fr Données d’orbite {0}/12
 pt Dados de órbita {0}/12
 zh 轨道数据 {0}/12
-#2401
+#2405
 en Measurement series
 es Serie de medidas
 fr Série de mesures
 pt Série de medições
 zh 测量序列
-#2402
+#2406
 en Frame {0}
 es Trama {0}
 fr Trame {0}
 pt Quadro {0}
 zh 帧 {0}
-#2403
+#2407
 en Counter
 es Contador
 fr Compteur
 pt Contador
 zh 计数
-#2404
+#2408
 en Solar voltage
 es Tensión solar
 fr Tension solaire
 pt Tensão solar
 zh 太阳能电压
-#2405
+#2409
 en Solar current
 es Corriente solar
 fr Courant solaire
 pt Corrente solar
 zh 太阳能电流
-#2406
+#2410
 en Consumption
 es Consumo
 fr Consommation
 pt Consumo
 zh 耗电
-#2407
+#2411
 en Restarts
 es Reinicios
 fr Redémarrages
 pt Reinícios
 zh 重启次数
-#2408
+#2412
 en Outer panels
 es Paneles exteriores
 fr Panneaux extérieurs
 pt Painéis externos
 zh 外侧面板
-#2409
+#2413
 en Transmitter temperature
 es Temperatura del emisor
 fr Température de l’émetteur
 pt Temperatura do emissor
 zh 发射机温度
-#2410
+#2414
 en Transmit power
 es Potencia de emisión
 fr Puissance d’émission
 pt Potência de emissão
 zh 发射功率
-#2411
+#2415
 en reflected {0}
 es reflejada {0}
 fr réfléchie {0}
 pt refletida {0}
 zh 反射 {0}
-#2412
+#2416
 en in the Earth’s shadow
 es en la sombra de la Tierra
 fr dans l’ombre de la Terre
 pt na sombra da Terra
 zh 在地影中
-#2413
+#2417
 en in sunlight
 es al sol
 fr au soleil
 pt ao sol
 zh 在阳光下
-#2414
+#2418
 en safe mode
 es modo seguro
 fr mode sécurité
 pt modo de segurança
 zh 安全模式
-#2415
+#2419
 en Measurements and messages from amateur radio satellites in BPSK, only during a pass. Started under Satellites, the frequency follows the Doppler shift.
 es Medidas y mensajes de satélites de radioaficionados en BPSK, solo durante un paso. Si se inicia en Satélites, la frecuencia sigue el Doppler.
 fr Mesures et messages de satellites radioamateurs en BPSK, seulement pendant un passage. Lancée depuis Satellites, la fréquence suit l’effet Doppler.
 pt Medições e mensagens de satélites de radioamadores em BPSK, só durante uma passagem. Iniciada em Satélites, a frequência segue o Doppler.
 zh 业余无线电卫星以 BPSK 发送的测量值和消息，仅在过境期间可收。从“卫星”启动时，频率会跟随多普勒频移。
-#2416
+#2420
 en Signal · {0}% · {1} Hz
 es Señal · {0} % · {1} Hz
 fr Signal · {0} % · {1} Hz
 pt Sinal · {0}% · {1} Hz
 zh 信号 · {0}% · {1} Hz
-#2417
+#2421
 en No BPSK signal
 es Sin señal BPSK
 fr Aucun signal BPSK
 pt Sem sinal BPSK
 zh 无 BPSK 信号
-#2418
+#2422
 en Waiting for packets … FUNcube satellites send one every five seconds.
 es Esperando paquetes… Los satélites FUNcube envían uno cada cinco segundos.
 fr En attente de paquets… Les satellites FUNcube en envoient un toutes les cinq secondes.
 pt Aguardando pacotes… Os satélites FUNcube enviam um a cada cinco segundos.
 zh 正在等待数据包… FUNcube 卫星每五秒发送一个。
-#2419
+#2423
 en This satellite’s measurements are not published; messages and packets are below.
 es Las medidas de este satélite no están publicadas; los mensajes y paquetes están abajo.
 fr Les mesures de ce satellite ne sont pas publiées ; messages et paquets figurent ci-dessous.
 pt As medições deste satélite não foram publicadas; mensagens e pacotes estão abaixo.
 zh 该卫星的测量格式未公开；消息和数据包见下方。
-#2420
+#2424
 en {0} corrected
 es {0} corregidos
 fr {0} corrigés

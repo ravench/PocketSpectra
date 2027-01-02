@@ -4,4 +4,12 @@
     <string name="widget_radio_hint">电台、开始和停止、上一个和下一个电台</string>
     <string name="widget_pass">下一次卫星过境</string>
     <string name="widget_pass_hint">接下来的过境和自动录制的下次启动</string>
+    <string name="widget_favorites">收藏</string>
+    <string name="widget_favorites_hint">以按钮显示你的 DAB+ 收藏和已存频道</string>
+    <string name="widget_aircraft">飞机</string>
+    <string name="widget_aircraft_hint">最近的飞机及其高度和距离</string>
+    <string name="widget_sensors">传感器</string>
+    <string name="widget_sensors_hint">无线传感器的最新数值</string>
+    <string name="widget_recorder">自动录制</string>
+    <string name="widget_recorder_hint">你的节目、下次启动时间和启动按钮</string>
 </resources>
