@@ -73,6 +73,13 @@ import kotlinx.coroutines.launch
 // Spectrum and waterfall view: draws the engine's FFT frames at the frequency they were measured at,
 // with band plan stripe, channel marker, tap-to-tune, drag (frozen while dragging) and pinch zoom.
 
+/**
+ * The noise floor after [age] spectra ([floor]) and one more with [f]. The first ones are averaged:
+ * from a fixed value it took seconds to settle, and the waterfall began all red after every start
+ * and every turn of the device. Later it follows slowly.
+ */
+internal fun nextFloor(floor: Float, f: Float, age: Int): Float = floor + maxOf(0.05f, 1f / (age + 1)) * (f - floor)
+
 private const val N = NativeSdr.SPECTRUM_BINS
 private const val WF_ROWS = 200
 private const val DB_RANGE = 50f
@@ -143,6 +150,7 @@ fun SpectrumWaterfall(
     val image = remember(bitmap) { bitmap.asImageBitmap() }
     val sorted = remember { FloatArray(N) }
     var floor by remember { mutableFloatHolder(-100f) }
+    val floorAge = remember { IntArray(1) }  // spectra the floor has been estimated from
     var frame by remember { mutableIntStateOf(0) }
     // the tuner filter (Radio.tunerFilter): half its width when narrowed, else 0 (as wide as the band)
     val tunerFilter by app.pocketspectra.sdr.Radio.tunerFilter.collectAsState()
@@ -167,6 +175,7 @@ fun SpectrumWaterfall(
                 System.arraycopy(bins, 0, smooth, 0, N)
                 dataSpan = curSpan
                 dataCenter = tag
+                floorAge[0] = 0
             } else if (tag != dataCenter) {
                 // retuned: move the waterfall with the frequency, start the line fresh
                 if (dataCenter != 0L) shiftRows(pixels, ((tag - dataCenter).toDouble() / curSpan * N).roundToInt())
@@ -179,7 +188,7 @@ fun SpectrumWaterfall(
             System.arraycopy(bins, b0, sorted, 0, b1 - b0)
             java.util.Arrays.sort(sorted, 0, b1 - b0)
             val f = sorted[(b1 - b0) / 5]
-            floor = if (floor < -150f) f else floor + 0.05f * (f - floor)
+            floor = nextFloor(floor, f, floorAge[0]++)
             for (i in 0 until N) smooth[i] = 0.5f * smooth[i] + 0.5f * bins[i]
             // scroll waterfall down by one row and draw the newest line on top
             System.arraycopy(pixels, 0, pixels, N, N * (WF_ROWS - 1))

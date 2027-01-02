@@ -1,130 +1,130 @@
-#2448
+#2452
 en Analogue TV
 es TV analógica
 fr TV analogique
 pt TV analógica
 zh 模拟电视
-#2449
+#2453
 en Picture and sound of analogue television: amateur television (ATV) in FM and TV stations in AM. The app finds the number of lines, PAL or NTSC, the polarity and the sound carrier by itself.
 es Imagen y sonido de la televisión analógica: televisión de radioaficionados (ATV) en FM y emisoras de TV en AM. La app detecta por sí misma el número de líneas, PAL o NTSC, la polaridad y la portadora de sonido.
 fr Image et son de la télévision analogique : télévision d’amateur (ATV) en FM et émetteurs de télévision en AM. L’app trouve elle-même le nombre de lignes, PAL ou NTSC, la polarité et la porteuse son.
 pt Imagem e som da televisão analógica: televisão de radioamadores (ATV) em FM e emissoras de TV em AM. A app deteta sozinha o número de linhas, PAL ou NTSC, a polaridade e a portadora de som.
 zh 模拟电视的图像和声音：业余电视（ATV，FM）和电视台（AM）。应用会自动识别行数、PAL 或 NTSC、极性和伴音载波。
-#2450
+#2454
 en De-emphasis
 es Deénfasis
 fr Désaccentuation
 pt Desênfase
 zh 去加重
-#2451
+#2455
 en FM needs 16 MHz of bandwidth and so a HackRF One or rad1o. This stick receives AM only, without colour or sound.
 es FM necesita 16 MHz de ancho de banda y, por tanto, un HackRF One o rad1o. Este stick solo recibe AM, sin color ni sonido.
 fr La FM demande 16 MHz de bande, donc un HackRF One ou un rad1o. Cette clé ne reçoit que l’AM, sans couleur ni son.
 pt FM precisa de 16 MHz de largura de banda e, portanto, de um HackRF One ou rad1o. Este stick só recebe AM, sem cor nem som.
 zh FM 需要 16 MHz 带宽，因此需要 HackRF One 或 rad1o。此接收棒只能接收 AM，没有彩色和声音。
-#2452
+#2456
 en Only a HackRF One or rad1o reaches this frequency.
 es Solo un HackRF One o rad1o alcanza esta frecuencia.
 fr Seul un HackRF One ou un rad1o atteint cette fréquence.
 pt Só um HackRF One ou rad1o chega a esta frequência.
 zh 只有 HackRF One 或 rad1o 能达到此频率。
-#2453
+#2457
 en Frequency: middle of the signal.
 es Frecuencia: centro de la señal.
 fr Fréquence : milieu du signal.
 pt Frequência: centro do sinal.
 zh 频率：信号中心。
-#2454
+#2458
 en Frequency: vision carrier.
 es Frecuencia: portadora de imagen.
 fr Fréquence : porteuse image.
 pt Frequência: portadora de imagem.
 zh 频率：图像载波。
-#2455
+#2459
 en Save picture
 es Guardar imagen
 fr Enregistrer l’image
 pt Guardar imagem
 zh 保存图像
-#2456
+#2460
 en Share TV picture
 es Compartir imagen de TV
 fr Partager l’image TV
 pt Partilhar imagem de TV
 zh 分享电视图像
-#2457
+#2461
 en No TV signal
 es Sin señal de TV
 fr Pas de signal TV
 pt Sem sinal de TV
 zh 无电视信号
-#2458
+#2462
 en Lines found, no picture yet
 es Líneas detectadas, aún sin imagen
 fr Lignes trouvées, pas encore d’image
 pt Linhas detetadas, ainda sem imagem
 zh 已识别行，尚无图像
-#2459
+#2463
 en {0} lines
 es {0} líneas
 fr {0} lignes
 pt {0} linhas
 zh {0} 行
-#2460
+#2464
 en no colour
 es sin color
 fr sans couleur
 pt sem cor
 zh 无彩色
-#2461
+#2465
 en TV picture
 es Imagen de TV
 fr Image TV
 pt Imagem de TV
 zh 电视图像
-#2462
+#2466
 en Waiting for a picture …
 es Esperando una imagen …
 fr En attente d’une image …
 pt À espera de uma imagem …
 zh 正在等待图像…
-#2463
+#2467
 en The picture appears here.
 es La imagen aparece aquí.
 fr L’image apparaît ici.
 pt A imagem aparece aqui.
 zh 图像显示在此处。
-#2464
+#2468
 en Standard
 es Norma
 fr Norme
 pt Norma
 zh 制式
-#2465
+#2469
 en Interlaced
 es Entrelazado
 fr Entrelacement
 pt Entrelaçado
 zh 隔行扫描
-#2466
+#2470
 en Picture SNR
 es SNR de imagen
 fr SNR image
 pt SNR da imagem
 zh 图像信噪比
-#2467
+#2471
 en Sound carrier
 es Portadora de sonido
 fr Porteuse son
 pt Portadora de som
 zh 伴音载波
-#2468
+#2472
 en none
 es ninguna
 fr aucune
 pt nenhuma
 zh 无
-#2469
+#2473
 en Vision carrier offset
 es Desvío de la portadora de imagen
 fr Écart de la porteuse image
