@@ -1,0 +1,3 @@
+• Tablette en portrait : navigation en bas, grand spectre sur toute la largeur, commandes et listes sur deux colonnes
+• Quatre nouveaux widgets : favoris (touche une station pour l’écouter), avions proches, dernières valeurs des capteurs radio, programmes de l’enregistreur automatique
+• En paysage : largeur du spectre réglable avec la poignée ; bandes et décodeurs sur une seule ligne
