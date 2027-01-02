@@ -4,4 +4,6 @@
     <color name="widget_text">#E8ECF2</color>
     <color name="widget_dim">#9AA5B4</color>
     <color name="widget_accent">#5AB0FF</color>
+    <color name="widget_cell">#262D38</color>
+    <color name="widget_cell_on">#1D3B57</color>
 </resources>

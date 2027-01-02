@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material3.FilterChip
@@ -69,6 +68,7 @@ fun IsmScreen() {
         while (true) { delay(1000); now = System.currentTimeMillis() }
     }
 
+    val cols = listColumns()
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             ScreenHeader(
@@ -112,7 +112,7 @@ fun IsmScreen() {
                     )
                 }
             }
-            items(captures, key = { it.id }) { c -> CaptureCard(c) { detail = c } }
+            cards(cols, captures, key = { it.id }) { c -> CaptureCard(c) { detail = c } }
         } else {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -143,7 +143,7 @@ fun IsmScreen() {
                     }
                 }
             }
-            items(devices, key = { it.key }) { d -> DeviceCard(d, now) }
+            cards(cols, devices, key = { it.key }) { d -> DeviceCard(d, now) }
         }
     }
     detail?.let { CaptureDetailDialog(it) { detail = null } }
@@ -207,7 +207,7 @@ private fun num(v: Any?): Double? = (v as? Number)?.toDouble() ?: v?.toString()?
 private fun fmt(v: Double, decimals: Int = 1) = String.format(app.pocketspectra.i18n.I18n.locale, "%.${decimals}f", v)
 
 /** Picks the most interesting fields and formats them for humans. */
-private fun mainValues(f: Map<String, Any>): List<Pair<String, String>> {
+internal fun mainValues(f: Map<String, Any>): List<Pair<String, String>> {
     val out = mutableListOf<Pair<String, String>>()
     num(f["temperature_C"])?.let { out += tr("Temperatur") to "${fmt(it)} °C" }
     num(f["temperature_1_C"])?.let { out += tr("Temperatur 1") to "${fmt(it)} °C" }

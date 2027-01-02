@@ -1,0 +1,4 @@
+• Cascade : ne commence plus toute rouge au démarrage ou après une rotation
+• Widget des favoris : la deuxième ligne des boutons n’est plus coupée
+• En paysage : le scanner s’ouvre en entier, son bouton de démarrage est visible
+• La touche retour ferme la vue par fréquence au lieu de quitter l’app
