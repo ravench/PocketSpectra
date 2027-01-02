@@ -1,82 +1,82 @@
-#2382
+#2386
 en Teletype as a picture: the letters arrive as dots and are printed, you do the reading. Radio amateurs on shortwave.
 es Teletipo como imagen: las letras llegan como puntos y se imprimen; leerlas te toca a ti. Radioaficionados en onda corta.
 fr Le téléscripteur en images : les lettres arrivent point par point et s’impriment, c’est toi qui lis. Radioamateurs en ondes courtes.
 pt Teletipo como imagem: as letras chegam em pontos e são impressas; quem lê és tu. Radioamadores em onda curta.
 zh 以图像方式传送的电传：字母以点的形式到达并打印出来，由你自己阅读。短波业余无线电。
-#2383
+#2387
 en Invert
 es Invertir
 fr Inverser
 pt Inverter
 zh 反转
-#2384
+#2388
 en Swap black and white
 es Intercambiar blanco y negro
 fr Échanger le noir et le blanc
 pt Trocar preto e branco
 zh 交换黑白
-#2385
+#2389
 en Squelch
 es Silenciador
 fr Silencieux
 pt Silenciador
 zh 静噪
-#2386
+#2390
 en Print only while there is a signal
 es Imprimir solo cuando hay señal
 fr N’imprimer que lorsqu’il y a un signal
 pt Imprimir só quando há sinal
 zh 仅在有信号时打印
-#2387
+#2391
 en Each line is printed twice, one above the other; one of the two is always whole. Feld-Hell is the usual kind. If FSK-Hell comes out white on black, switch “Invert”. The strip stays until the app is closed.
 es Cada línea se imprime dos veces, una encima de otra; una de las dos siempre está entera. Lo habitual es Feld-Hell. Si FSK-Hell sale en blanco sobre negro, cambia «Invertir». La tira se conserva hasta cerrar la app.
 fr Chaque ligne est imprimée deux fois, l’une au-dessus de l’autre ; l’une des deux est toujours entière. Le plus courant est Feld-Hell. Si FSK-Hell apparaît en blanc sur noir, bascule « Inverser ». La bande reste jusqu’à la fermeture de l’app.
 pt Cada linha é impressa duas vezes, uma por cima da outra; uma das duas está sempre inteira. O habitual é Feld-Hell. Se FSK-Hell sair branco sobre preto, muda «Inverter». A tira fica até fechares a app.
 zh 每行上下打印两次，其中总有一行是完整的。最常见的是 Feld-Hell。如果 FSK-Hell 显示为黑底白字，请切换“反转”。纸带会保留到应用关闭为止。
-#2388
+#2392
 en Signal {0} Hz off the middle
 es Señal a {0} Hz del centro
 fr Signal à {0} Hz du milieu
 pt Sinal a {0} Hz do centro
 zh 信号偏离中心 {0} Hz
-#2389
+#2393
 en Tap the middle of the signal, for Feld-Hell the peak.
 es Toca el centro de la señal; con Feld-Hell, el pico.
 fr Touche le milieu du signal ; pour Feld-Hell, le pic.
 pt Toca no meio do sinal; em Feld-Hell, no pico.
 zh 点击信号的中间；对于 Feld-Hell，点击峰值。
-#2390
+#2394
 en Printing
 es Imprimiendo
 fr Impression en cours
 pt A imprimir
 zh 正在打印
-#2391
+#2395
 en Paper strip
 es Tira de papel
 fr Bande de papier
 pt Tira de papel
 zh 纸带
-#2392
+#2396
 en Waiting for a signal …
 es Esperando una señal …
 fr En attente d’un signal …
 pt À espera de um sinal …
 zh 正在等待信号…
-#2393
+#2397
 en Start reception to see the strip.
 es Inicia la recepción para ver la tira.
 fr Démarre la réception pour voir la bande.
 pt Inicia a receção para ver a tira.
 zh 开始接收以查看纸带。
-#2394
+#2398
 en Paused: reception goes on, the rest appears as soon as you tap ▶.
 es En pausa: se sigue recibiendo; el resto aparece en cuanto tocas ▶.
 fr En pause : la réception continue, la suite apparaît dès que tu touches ▶.
 pt Em pausa: a receção continua; o resto aparece assim que tocares em ▶.
 zh 已暂停：接收仍在继续，点击 ▶ 后显示其余内容。
-#2395
+#2399
 en Share the paper strip
 es Compartir la tira de papel
 fr Partager la bande de papier

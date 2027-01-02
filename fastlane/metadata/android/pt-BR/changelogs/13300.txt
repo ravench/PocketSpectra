@@ -1,0 +1,3 @@
+• Tablet na vertical: navegação embaixo, espectro grande em toda a largura, controles e listas em duas colunas
+• Quatro widgets novos: favoritos (toque em uma estação para ouvir), aviões próximos, últimos valores dos sensores de rádio, programas do gravador automático
+• Na horizontal: largura do espectro ajustável pela alça; bandas e decodificadores em uma só linha

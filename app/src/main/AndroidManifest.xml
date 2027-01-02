@@ -104,5 +104,53 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_pass" />
         </receiver>
+        <!-- widget; only the system and the app's own buttons reach it -->
+        <receiver
+            android:name=".FavoritesWidget"
+            android:exported="false"
+            android:label="@string/widget_favorites">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_favorites" />
+        </receiver>
+        <!-- widget; only the system and the app's own buttons reach it -->
+        <receiver
+            android:name=".AircraftWidget"
+            android:exported="false"
+            android:label="@string/widget_aircraft">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_aircraft" />
+        </receiver>
+        <!-- widget; only the system and the app's own buttons reach it -->
+        <receiver
+            android:name=".SensorWidget"
+            android:exported="false"
+            android:label="@string/widget_sensors">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_sensors" />
+        </receiver>
+        <!-- widget; only the system and the app's own buttons reach it -->
+        <receiver
+            android:name=".RecorderWidget"
+            android:exported="false"
+            android:label="@string/widget_recorder">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_recorder" />
+        </receiver>
     </application>
 </manifest>

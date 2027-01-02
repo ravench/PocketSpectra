@@ -7,4 +7,18 @@
     <string name="widget_pass_hint">The next passes and the auto recorder’s next start</string>
     <string name="widget_sample_radio" translatable="false">WFM · 100.300 MHz</string>
     <string name="widget_sample_pass" translatable="false">ISS · 19:42–19:52 · 62°</string>
+    <string name="widget_favorites">Favourites</string>
+    <string name="widget_favorites_hint">Your DAB+ favourites and stored channels as buttons</string>
+    <string name="widget_aircraft">Aircraft</string>
+    <string name="widget_aircraft_hint">The nearest aircraft with altitude and distance</string>
+    <string name="widget_sensors">Sensors</string>
+    <string name="widget_sensors_hint">The last values of your radio sensors</string>
+    <string name="widget_recorder">Auto recorder</string>
+    <string name="widget_recorder_hint">Your programs with their next start and a start button</string>
+    <string name="widget_sample_station1" translatable="false">SWR3 · DAB+</string>
+    <string name="widget_sample_station2" translatable="false">Tower · 118.800 MHz</string>
+    <string name="widget_sample_aircraft1" translatable="false">DLH4AB · 10,973 m · 12 km</string>
+    <string name="widget_sample_aircraft2" translatable="false">RYR82TK · 3,414 m · 25 km</string>
+    <string name="widget_sample_sensor" translatable="false">Nexus TH · 21.4 °C · 48 %</string>
+    <string name="widget_sample_program" translatable="false">ISS SSTV · 19:41</string>
 </resources>
