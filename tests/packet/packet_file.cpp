@@ -1,7 +1,7 @@
 // Replays a recording through the 9600 Bd packet decoder and lists the AX.25 frames found.
 // Input: WAV, 16 bit, of the FM discriminator ("9600 port", not the speaker audio); other sample
 // rates than 48 kHz are resampled linearly. No recordings are included.
-// Usage: packet_file recording.wav [more.wav ...]
+// Usage: packet_file [1200] recording.wav [more.wav ...]     1200: AFSK, only frames with FX.25 or IL2P
 #include "packet.h"
 #include <algorithm>
 #include <cstddef>
@@ -21,7 +21,8 @@ static std::string call(const uint8_t* a) {
 
 int main(int argc, char** argv) {
     int total = 0;
-    for (int a = 1; a < argc; a++) {
+    const bool afsk = argc > 1 && !strcmp(argv[1], "1200");
+    for (int a = afsk ? 2 : 1; a < argc; a++) {
         FILE* f = fopen(argv[a], "rb");
         if (!f) { perror(argv[a]); return 2; }
         std::vector<uint8_t> d;
@@ -51,15 +52,23 @@ int main(int argc, char** argv) {
             x.swap(y);
         }
         PacketDecoder dec;
-        dec.feed(x.data(), x.size());
-        auto frames = dec.poll();
+        AfskFecDecoder slow;
+        std::vector<PacketFrame> frames;
+        for (size_t i = 0; i < x.size(); i += 48000) {
+            const size_t k = std::min<size_t>(48000, x.size() - i);
+            if (afsk) slow.feed(&x[i], k); else dec.feed(&x[i], k);
+            for (auto& p : afsk ? slow.poll() : dec.poll()) frames.push_back(std::move(p));
+        }
         printf("%s: %.1f s, %d Hz, %zu frames\n", argv[a], x.size() / (double)PacketDecoder::kRate, rate, frames.size());
-        for (auto& fr : frames) {
+        for (auto& p : frames) {
+            const std::vector<uint8_t>& fr = p.data;
             size_t n = 14;
             std::string hdr = call(&fr[7]) + ">" + call(&fr[0]);
             while (!(fr[n - 1] & 1)) { hdr += "," + call(&fr[n]) + (fr[n + 6] & 0x80 ? "*" : ""); n += 7; }
             printf("  %s ctl %02X, %zu bytes: ", hdr.c_str(), fr[n], fr.size() - n - 1);
             for (size_t i = n + 1; i < fr.size() && i < n + 61; i++) putchar(fr[i] >= 32 && fr[i] < 127 ? fr[i] : '.');
+            static const char* kind[] = {"", " [FX.25", " [IL2P", " [IL2P+CRC"};
+            if (p.kind != PacketFrame::Plain) printf("%s, %d bytes corrected]", kind[p.kind], p.fixed);
             printf("\n");
         }
         total += (int)frames.size();

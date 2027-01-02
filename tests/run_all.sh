@@ -92,6 +92,23 @@
 #          and clock; Iridium-shaped bursts at random times, TETRA (uplink bursts and downlink), DMR, GSM-like bursts,
 #          FSK pager, carriers and 2 min of noise are not recognised (t full: longer table and an hour of noise).
 #          iridium_file replays a recording (or standard input) and prints counts only
+#   atv    own television transmitter (625 lines PAL, 525 lines NTSC, interlaced or not, colour bars and grey steps,
+#          sound carrier; FM with pre-emphasis, AM with vestigial sideband) -> AtvRx/Cvbs: standard, polarity,
+#          colours, place and steadiness of an edge, sound carrier and tone, tuning error, clock; FM table over
+#          the carrier to noise ratio, AM with a stick's 2.4 MS/s, noise alone gives no picture
+#   ts     transport stream player (ts_demux.h, ts_decode.h, ts_player.h) on three small streams made with ffmpeg
+#          (MPEG-2 with layer II, H.264 with AAC in ADTS, H.265 with AAC in LATM): names, sizes, colours, the tone;
+#          two programmes, scrambled packets, missing and wrong bytes; in bursts at real pace: sound and pictures in time
+#   dvbs   DVB-S/S2: every LDPC and BCH code of S2 and T2, Reed-Solomon; symbols made by gr-dtv and leandvbtx;
+#          own transmitter (dvbs_tx.h) with offset, clock error, phase noise and mirrored band -> DvbsRx: symbol rate
+#          found or given, every packet compared; table over Es/N0; noise alone gives no lock (dvbs_test table: longer)
+#   dvbt   own DVB-T transmitter (packets, dispersal, RS, interleavers, convolutional code, pilots, TPS, 2K and 8K,
+#          hierarchical modes, narrow channels) -> DvbtRx: every packet compared; tuning and clock error, echoes up
+#          to 80 % of the guard interval, change of the sender, C/N against the standard's values, noise alone
+#   dvbt2  own DVB-T2 transmitter (dvbt2_tx.h) -> DvbT2Rx: cells per symbol against the standard's tables; every packet
+#          compared for FFT 1K to 32K, guard intervals, PP1 to PP8, QPSK to 256-QAM, T2-Lite, several PLPs, FEF;
+#          clocks 100 ppm off, echoes, noise and a carrier alone (dvbt2_test sens, load, all: longer);
+#          two short signals of GNU Radio's transmitter (vectors/, made by grdtv_tx.py)
 #   dmr    own DMR repeater transmitter (two slots, LC header/terminator, voice superframes with EMB and
 #          embedded LC) -> DmrDecoder, also at 240 kS/s; late entry, encrypted calls, 20 s calls with clock
 #          offset and noise; speech output (voice_out.h): gaps, clicks, images against the former output
@@ -101,10 +118,11 @@
 #   dpmr   own dPMR transmitter (header with FS1, FS2 frames, CCH with IDs, channel code, AMBE frames, end with
 #          FS3) -> DpmrDecoder: sensitivity table 20-8 dB, noise/analogue FM/DMR/random 4FSK give no frame
 #   nxdn   NXDN against NXDN TS 1-A (FSW, scrambler, LICH table, CRCs, convolutional code, puncturing,
-#          interleaving, the EHR vocoder test frames through mbelib); own NXDN48/NXDN96 transmitter (header,
+#          interleaving, the EHR and EFR vocoder test frames through mbelib); own NXDN48/NXDN96 transmitter (header,
 #          SACCH superframes with VCALL, VCH, FACCH1, TX_REL, control channel with SITE_INFO) -> NxdnDecoder:
-#          IDs, RAN, AMBE frames bit-exact at noise levels, both polarities, late entry, encrypted and EFR calls
-#          muted (also on late entry), hang time IDLE and repeated TX_REL start no call, retuning; noise, random
+#          IDs, RAN, AMBE frames bit-exact at noise levels, both polarities, late entry, full rate
+#          calls (EFR) bit-exact and the test tone out of mbelib, encrypted calls muted (also on late
+#          entry), hang time IDLE and repeated TX_REL start no call, retuning; noise, random
 #          4FSK, the other rate and the recordings of the DMR and dPMR test transmitters start nothing; u8 I/Q
 #          through AnalogRx NFM with a table over the frequency offset
 #   dstar  own D-STAR transmitter (header with code, interleaver, scrambler and CRC; voice frames with slow
@@ -123,16 +141,32 @@
 #          calls (HDU, LDU1/2, TDU, TDULC with their codes; C4FM) -> P25VoiceDecoder: speech bit-exact and through
 #          mbelib a tone of 1011 Hz, IDs, late entry, encrypted calls silent, a lost NID, end, noise steps; noise
 #          and random 4FSK give nothing
+#   p25p2  scrambler and I-ISCH against OP25's; own P25 phase 2 transmitter (both time slots, 4V/2V bursts with
+#          encryption sync, SACCH/FACCH with RS and CRC, scrambling; H-DQPSK) -> P25Phase2Decoder, never told WACN,
+#          system ID and NAC: it finds them, from speech or from one MAC PDU; IDs, voice bits through mbelib, late
+#          entry, encrypted calls silent, change of channel and site, noise steps; noise and random symbols give nothing
+#   freedv codec2's own FreeDV transmitter (1600, 700C, 700D, 700E) and RADE V1/V2 signals (tests/data) -> noise, frequency offset, fading ->
+#          FreedvReceiver and AnalogRx USB: mode found, speech without gaps, text, retune, weak input; noise gives nothing
 #   m17    constants against the M17 specification and libm17's vectors; own M17 transmitter (LSF,
 #          stream frames with LICH, Codec 2 speech from codec2's encoder) -> AnalogRx -> M17Decoder
 #          -> codec2: payload bit-exact, speech as codec2's decoder, late entry, noise sweep,
 #          offsets, polarity, no wrong callsigns, noise and DMR/dPMR without M17 calls
 #   aprs   AFSK1200 test transmitter -> multimon-ng -A (APRS mode) at two noise levels; the same packets on an NFM
 #          carrier through AnalogRx's discriminator tap at 1.92 MS/s and 240 kS/s (the input in "Fokus"), noise sweep
+#   bpsk   BPSK telemetry of satellites: a packet received from AO-73 (soft symbols from the tests of gr-satellites)
+#          gives the 256 bytes in it; own transmitter of AO-40 FEC and AX.25 frames (plain and G3RUH, 1200 to 9600 Bd)
+#          with offset, Doppler, clock error and noise -> AnalogRx -> decoder; noise and carriers give nothing.
 #   packet own 9600 Bd packet transmitter (AX.25, CRC, bit stuffing, NRZI, G3RUH scrambler, FSK) -> AnalogRx
 #          NFM 20 kHz -> PacketDecoder: frames byte for byte, shared flags, offset, inverted, clock off,
 #          bad CRC, noise sweep (also at 240 kS/s, the input in "Fokus"), filter widths, noise alone; the same bits must decode in multimon-ng's
 #          FSK9600 (independent scrambler and CRC). packet_file replays a recording (not included)
+#          packet_fec_test: FX.25 (all 11 tags) and IL2P (with and without CRC, both FEC levels) from an own transmitter
+#          with as many wrong bytes as they correct and one more; at 9600 and 1200 Bd through AnalogRx: once each, noise
+#          table against plain AX.25, deviation and pre-emphasis, noise alone
+#   hfpacket own 300 Bd packet transmitter (AX.25, CRC, bit stuffing, NRZI, two tones 200 Hz apart) in USB -> AnalogRx
+#          audio tap -> HfPacketDecoder: frames byte for byte, tuning and baud error, tones the other way round, a weak
+#          tone, bad CRC, noise sweep (also at 1.92 MS/s); noise and a carrier give no frame, no frame comes twice;
+#          FX.25 and IL2P at 300 Bd: the receivers' bits through the C++ decoder, noise alone
 #   engine USB ring buffer, the R820T's lowest stick centre, stall watchdog, hung-stick close and reconnect (fake driver), rtl_tcp source (fake server), raw recording + playback, WAV;
 #          HackRF One / rad1o (fake libhackrf): USB IDs against libhackrf, every function's rate from a multiple >= 2 MS/s,
 #          the decimation filter (flat to 0.42, 60 dB from 0.58 of the rate), stations kept and signals outside not folded
@@ -163,6 +197,20 @@
 #          slot, noise sweep (also at 240 kS/s, the input in "Fokus"), empty band, wrong clock, consecutive slots,
 #          lost samples. ft8_file replays a
 #          recording of a slot the same way (tests/ft8/compare.py against WSJT-X lists; recordings not included)
+#   wspr   own WSPR transmitter: coder against a published transmission, the three kinds of messages, noise from -20
+#          to -32 dB with drift, noise alone, a full band, one slot over USB carrier -> AnalogRx -> Ft8Rx
+#   js8    transmissions of JS8Call (tests/js8/vectors.txt, made with its own source code), all four speeds: every
+#          frame, noise sweep, noise alone, a band with all speeds at once over USB carrier -> AnalogRx -> Ft8Rx,
+#          with a gap in the samples and a clock that is off
+#   q65    coder against transmissions of WSJT-X (tests/q65/vectors.txt, made with its q65sim), own transmitter: all 17
+#          slot lengths and submodes, noise and Doppler tables, averaging over several slots, two stations taking turns,
+#          90 min of noise, three slots over USB carrier -> AnalogRx -> Ft8Rx
+#   msk144 own MSK144 transmitter, frames compared with those of WSJT-X (tests/msk144/vectors.txt): every kind of message
+#          with offsets up to 190 Hz, pings of 50 to 500 ms in noise, 10 min of noise alone, short messages with known and
+#          unknown callsigns, USB carrier -> AnalogRx -> Ft8Rx, time stamps after a gap
+#   fst4   FST4 and FST4W: coder and messages against transmissions made with WSJT-X (tests/fst4/vectors.txt), own
+#          transmitter with noise around the limit for slots of 15 s to half an hour, noise and carriers alone, a full
+#          band, slots over USB carrier -> AnalogRx -> Ft8Rx
 #   lora   own LoRa transmitter (all SF 7-12, BW 62.5-500 kHz, CR 4/5-4/8, header, CRC, low data rate mode) -> LoraRx at
 #          2 MS/s: every combination and length, several networks at once, frequency and clock error, broken CRC and
 #          header, sensitivity table; noise, a carrier and FSK give no packet.
@@ -172,6 +220,18 @@
 #          noise only and a carrier give no text; the plain signal and two noise levels at 1.92 MS/s and 240 kS/s
 #   psk    own PSK31 transmitter (Varicode, shaped reversals) in USB -> AnalogRx audio tap -> PskDecoder: PSK31/63/125,
 #          tuning and baud error, drift, fading, a second signal beside it, noise sweep; noise, a carrier and idle give no text
+#   olivia own Olivia and Contestia transmitter (Walsh functions by formula) the same way -> OliviaDecoder: kinds from
+#          8/250 to 32/1000, tuning and clock error, drift, fading, noise sweep; noise, a carrier and a lone tone give no text
+#   hell   own Hellschreiber transmitter the same way -> HellDecoder, the printed strip read by comparing it with the
+#          font: Feld-Hell, Slow-Hell, X5, FSK-Hell and Hell 80, tuning and clock error, fading, noise; noise prints nothing
+#   mfsk   own MFSK transmitter (varicode, convolutional code, pictures as FM) the same way -> MfskReceiver: MFSK8 to 64,
+#          tuning and clock error, drift, fading, colour and grey pictures, MFSK32 text with an MFSK64 picture between,
+#          a picture cut short, noise sweep; 10 min of noise, a carrier and idle give no text
+#   domino own DominoEX and Thor transmitter the same way -> DominoDecoder: kinds from DominoEX 8 to Thor 50x1, tuning and
+#          clock error, drift, fading, echo, a carrier in the signal, second text, noise sweep; noise and a carrier give no text
+#   mt63   own MT63 transmitter (64 carriers, Walsh functions by formula) the same way -> Mt63Decoder: 500, 1000 and
+#          2000 Hz, both interleaves, tuning and clock error, drift, fading, a notch through the signal, a carrier on
+#          it, crashes of static, noise sweep; noise, a carrier and idle give no text
 #   navtex own NAVTEX transmitter (SITOR-B, 7-unit code, phasing) the same way -> NavtexDecoder: tuning and baud error,
 #          tones reversed, weak tone, gaps, short phasing, noise sweep; noise, a carrier and phasing give no text
 #   dcf77  own DCF77 transmitter (time code from UTC, 15 % reductions, phase modulation) at 240 kS/s -> AnalogRx
@@ -182,7 +242,7 @@
 set -e -o pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 T=$ROOT/tests; APP=$ROOT/app/src/main/cpp; H=$ROOT/build/host
-TESTS=${*:-dsp wfm snr tone scan spur search tunerfilter perf nr afc sonde sonde_dfm sonde_m10 sonde_m20 sonde_types vdl2 dmr dpmr nxdn rds ais acars engine dab ism adsb pager aprs sstv apt lrpt ft8 cw packet dstar ysf m17 fax rtty psk navtex dcf77 tetra tetrapol p25 p25voice tetravoice mpt1327 hdlc4800 wmbus iridium lora mbelib selcall}
+TESTS=${*:-dsp wfm snr tone scan spur search tunerfilter perf nr afc sonde sonde_dfm sonde_m10 sonde_m20 sonde_types vdl2 dmr dpmr nxdn rds ais acars engine dab ism adsb pager aprs sstv apt lrpt ft8 wspr js8 q65 msk144 fst4 cw packet hfpacket bpsk dstar ysf m17 fax freedv rtty psk olivia hell mfsk domino mt63 navtex dcf77 tetra tetrapol p25 p25voice p25p2 tetravoice mpt1327 hdlc4800 wmbus iridium lora mbelib selcall atv ts dvbs dvbt dvbt2}
 mkdir -p $H
 
 stage() { # dir files... -> copies app sources + stubs into build/host/<dir>
@@ -192,13 +252,32 @@ stage() { # dir files... -> copies app sources + stubs into build/host/<dir>
   echo $d
 }
 
+# The libraries behind ts_decode.cpp as one archive, with the app's options: libmpeg2, and mpg123 and faad2 of
+# welle.io. Prints its path; built once for the tests ts and engine.
+TS_INC="-I$ROOT/third_party/xdsopl-ldpc -I$ROOT/third_party/libmpeg2/include -I$ROOT/third_party/welle.io/src/libs/mpg123/include -I$ROOT/third_party/welle.io/src/libs/faad2/include"
+ts_libs() {
+  local o=$H/tslibs M=$ROOT/third_party/libmpeg2 L=$ROOT/third_party/welle.io/src/libs f
+  if [ ! -f $o/libts.a ]; then
+    rm -rf $o; mkdir -p $o/a
+    ( cd $o/a
+      gcc -O2 -w -I$M/pocketspectra -I$M/include -I$M/libmpeg2 -c $M/libmpeg2/*.c
+      for f in parse frame format dct64 equalizer id3 icy icy2utf8 optimize readers tabinit libmpg123 lfs_wrap index layer1 layer2 layer3 dither feature synth synth_real ntom synth_8bit synth_s32 stringbuf; do
+        gcc -O2 -w -DOPT_GENERIC -DHAVE_CONFIG_H -I$L/mpg123 -I$L/mpg123/include -c $L/mpg123/libmpg123/$f.c -o mpg_$f.o
+      done
+      gcc -O2 -w -DHAVE_CONFIG_H -I$L/mpg123 -I$L/mpg123/include -c $L/mpg123/compat/*.c
+      for f in $L/faad2/libfaad/*.c; do gcc -O2 -w -DHAVE_CONFIG_H -I$L/faad2 -I$L/mpg123 -I$L/faad2/include -I$L/faad2/libfaad -I$L/faad2/libfaad/codebook -c $f -o faad_$(basename $f .c).o; done
+      ar rcs ../new.a *.o && mv ../new.a ../libts.a ) 1>&2 || return 1
+  fi
+  echo $o/libts.a
+}
+
 # The receiver behind AnalogRx and the decoders at its sinks: compiled once per flag set into
 # build/host/rx/<name>-<key>/rx.a, its files side by side, and linked by every test that used to
 # compile all of them for itself (a quarter of the whole run's time). The key is a checksum over the
 # sources, the headers, the stubs, the flags and the compiler's version: a later run builds the
 # library again only when one of them changed. It is built beside its place and moved there when
 # complete, so two runs at once do not see each other's half. The tests stage the same headers.
-RXLIB="dsp analog_rx pager_multi spur_filter cw noise_reduction rs41 sonde_fsk dfm m10 m20 vdl2 dmr dpmr nxdn rds fifo_writer tetra tetrapol p25 p25_voice dstar ysf m17 packet mpt1327 hdlc4800 tetra_dmo tetra_speech tetra_voice voice_auto"
+RXLIB="dsp analog_rx pager_multi spur_filter cw noise_reduction rs41 sonde_fsk dfm m10 m20 vdl2 dmr dpmr nxdn rds fifo_writer tetra tetrapol p25 p25_voice p25p2_voice dstar ysf m17 packet packet_fec mpt1327 hdlc4800 tetra_dmo tetra_speech tetra_voice voice_auto bpsk"
 ASAN="-O2 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
 rxlib() { # name flags... -> prints the library's path (nothing when it did not build)
   local n=$1 f key d tmp; shift
@@ -352,8 +431,8 @@ for t in $TESTS; do
       g++ -O2 -std=c++17 -I$D -o $D/t $D/tetra_test.cpp $(rxlib plain -O2) -pthread
       $D/t
       # the automatic voice choice, with TETRA main carrier and Direct Mode recognition
-      D=$(stage voiceauto dsp.h dsp.cpp analog_rx.h pager_multi.h spur_filter.h cw.h dfm.h m10.h m20.h sonde_fsk.h dstar.h ysf.h m17.h tetra.h tetrapol.h p25.h p25_voice.h tetra_dmo.h tetra_speech.h tetra_voice.h voice_auto.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h rs41.h vdl2.h dmr.h dpmr.h nxdn.h rds.h common.h fifo_writer.h)
-      cp $T/dsp/audio_out.h $T/dstar/dv_signal.h $T/dstar/dstar_tx.h $T/ysf/ysf_tx.h $T/m17/m17_tx.h $T/tetrapol/netid_signals.h $T/tetrapol/tetrapol_tx.h $T/p25/p25_tx.h $T/p25voice/p25_ldus.h $T/nxdn/nxdn_tx.h $T/voiceauto/tetra_dmo_tx.h $T/tetravoice/tetra_voice_tx.h $T/voiceauto/voiceauto_test.cpp $D/
+      D=$(stage voiceauto dsp.h dsp.cpp analog_rx.h pager_multi.h spur_filter.h cw.h dfm.h m10.h m20.h sonde_fsk.h dstar.h ysf.h m17.h tetra.h tetrapol.h p25.h p25_voice.h p25p2_voice.h tetra_dmo.h tetra_speech.h tetra_voice.h voice_auto.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h rs41.h vdl2.h dmr.h dpmr.h nxdn.h rds.h common.h fifo_writer.h)
+      cp $T/dsp/audio_out.h $T/dstar/dv_signal.h $T/dstar/dstar_tx.h $T/ysf/ysf_tx.h $T/m17/m17_tx.h $T/tetrapol/netid_signals.h $T/tetrapol/tetrapol_tx.h $T/p25/p25_tx.h $T/p25voice/p25_ldus.h $T/p25p2/p25p2_tx.h $T/nxdn/nxdn_tx.h $T/voiceauto/tetra_dmo_tx.h $T/tetravoice/tetra_voice_tx.h $T/voiceauto/voiceauto_test.cpp $D/
       openacelp $D
       g++ -O2 -std=c++17 -DNETID_P25 -I$D -I$ROOT/third_party/openacelp/include -o $D/t $D/voiceauto_test.cpp $(rxlib plain -O2) $D/oa_*.o -pthread
       S=$(samples dmr)
@@ -380,6 +459,11 @@ for t in $TESTS; do
       for f in ecc mbelib imbe7200x4400 ambe3600x2400 ambe3600x2450; do gcc -w -O2 -I$ROOT/third_party/mbelib -c $ROOT/third_party/mbelib/$f.c -o $D/$f.o; done
       g++ $ASAN -std=c++17 -I$APP -I$ROOT/third_party/mbelib -o $D/t $T/p25voice/p25voice_test.cpp $(rxlib asan $ASAN) $D/*.o -pthread
       $D/t ;;
+    p25p2)
+      D=$H/p25p2; mkdir -p $D
+      for f in ecc mbelib imbe7200x4400 ambe3600x2400 ambe3600x2450; do gcc -w -O2 -I$ROOT/third_party/mbelib -c $ROOT/third_party/mbelib/$f.c -o $D/$f.o; done
+      g++ $ASAN -std=c++17 -I$APP -I$ROOT/third_party/mbelib -o $D/t $T/p25p2/p25p2_test.cpp $(rxlib asan $ASAN) $D/*.o -pthread
+      $D/t ;;
     mpt1327)
       D=$(stage mpt1327 dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp mpt1327.h mpt1327.cpp)
       cp $T/dsp/audio_out.h $T/dstar/dv_signal.h $T/mpt1327/mpt1327_tx.h $T/mpt1327/mpt1327_test.cpp $T/mpt1327/mpt1327_file.cpp $D/
@@ -387,7 +471,7 @@ for t in $TESTS; do
       g++ -O2 -std=c++17 -I$D -o $D/mpt1327_file $D/mpt1327_file.cpp $(rxlib plain -O2) -pthread
       $D/t ;;
     hdlc4800)
-      D=$(stage hdlc4800 dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h dstar.h dstar.cpp ysf.h ysf.cpp m17.h m17.cpp tetra.h tetra.cpp tetrapol.h tetrapol.cpp wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp packet.h packet.cpp hdlc4800.h hdlc4800.cpp)
+      D=$(stage hdlc4800 dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h dstar.h dstar.cpp ysf.h ysf.cpp m17.h m17.cpp tetra.h tetra.cpp tetrapol.h tetrapol.cpp wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp packet.h packet.cpp packet_fec.h packet_fec.cpp hdlc4800.h hdlc4800.cpp)
       cp $T/dsp/audio_out.h $T/dstar/dv_signal.h $T/dstar/dstar_tx.h $T/ysf/ysf_tx.h $T/m17/m17_tx.h $T/tetrapol/netid_signals.h $T/tetrapol/tetrapol_tx.h $T/p25/p25_tx.h $T/mpt1327/mpt1327_tx.h $T/packet/packet_tx.h $T/hdlc4800/hdlc4800_tx.h $T/hdlc4800/hdlc4800_test.cpp $T/hdlc4800/hdlc4800_file.cpp $T/dmr/dmr_test.cpp $D/
       g++ $ASAN -std=c++17 -I$D -o $D/t $D/hdlc4800_test.cpp $(rxlib asan $ASAN) -pthread
       g++ -O2 -std=c++17 -I$D -o $D/hdlc4800_file $D/hdlc4800_file.cpp $(rxlib plain -O2) -pthread
@@ -454,7 +538,7 @@ for t in $TESTS; do
     nxdn)
       D=$(stage nxdn dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp sonde_fsk.h sonde_fsk.cpp dfm.h dfm.cpp m10.h m10.cpp m20.h m20.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp)
       cp $T/dsp/audio_out.h $T/nxdn/nxdn_test.cpp $T/nxdn/nxdn_tx.h $T/dmr/dmr_test.cpp $T/dpmr/dpmr_test.cpp $D/
-      # mbelib for the vocoder test frames of TS 1-A 7.2.1
+      # mbelib for the vocoder test frames of TS 1-A 7.2.1 and 7.2.2
       for f in ecc mbelib ambe3600x2400 ambe3600x2450 imbe7200x4400 imbe7100x4400; do gcc -w -O2 -I$ROOT/third_party/mbelib -c $ROOT/third_party/mbelib/$f.c -o $D/mbe_$f.o; done
       g++ -O2 -std=c++17 -I$D -I$ROOT/third_party/mbelib -o $D/t $D/nxdn_test.cpp $(rxlib plain -O2) $D/mbe_*.o -pthread -lm
       # the DMR and dPMR test transmitters' recordings: signals that must not start NXDN
@@ -508,7 +592,7 @@ for t in $TESTS; do
       g++ -O2 -std=c++17 -I$D -o $D/t $D/acars_test.cpp $D/dsp.cpp $D/acars_rx.cpp -pthread
       for c in "0.01 0 0" "0.01 1 0" "0.15 1 -200" "0.5 0 200"; do set -- $c; echo -n "   Rauschen $1, Konvention $2, Bitrate $3 ppm: "; $D/t $1 $2 $3; done ;;
     engine)
-      D=$(stage engine engine.h engine.cpp hackrf_sdr.h hackrf_sdr.cpp hackrf_util.h dect.h dect.cpp tuner_filter.h spur_cal.h spur_cal.cpp sdr_device.h sdr_device.cpp recorder.h recorder.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp sonde_fsk.h sonde_fsk.cpp dfm.h dfm.cpp m10.h m10.cpp m20.h m20.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp ais_rx.h ais_rx.cpp acars_rx.h acars_rx.cpp wmbus.h wmbus.cpp iridium.h iridium.cpp lora.h lora.cpp dsp.h dsp.cpp spectrum.h spectrum.cpp search_spectrum.h search_spectrum.cpp fifo_writer.h fifo_writer.cpp common.h)
+      D=$(stage engine dvb_fec.h dvb_fec.cpp dvbt_rx.h dvbt_rx.cpp dvbt2_tables.h dvbt2_fft.h dvbt2_frame.h dvbt2_frame.cpp dvbt2_sync.h dvbt2_sync.cpp dvbt2_demod.h dvbt2_demod.cpp dvbt2_rx.h dvbt2_rx.cpp dvbs_demod.h dvbs_demod.cpp dvbs_rx.h dvbs_rx.cpp ts_demux.h ts_demux.cpp ts_decode.h ts_decode.cpp ts_player.h ts_player.cpp engine.h engine.cpp hackrf_sdr.h hackrf_sdr.cpp hackrf_util.h dect.h dect.cpp cvbs.h cvbs.cpp atv_rx.h atv_rx.cpp tuner_filter.h spur_cal.h spur_cal.cpp sdr_device.h sdr_device.cpp recorder.h recorder.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp sonde_fsk.h sonde_fsk.cpp dfm.h dfm.cpp m10.h m10.cpp m20.h m20.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp ais_rx.h ais_rx.cpp acars_rx.h acars_rx.cpp wmbus.h wmbus.cpp iridium.h iridium.cpp lora.h lora.cpp dsp.h dsp.cpp spectrum.h spectrum.cpp search_spectrum.h search_spectrum.cpp fifo_writer.h fifo_writer.cpp common.h)
       cp $T/engine/*.h $T/engine/*.cpp $T/wmbus/wmbus_tx.h $T/hackrf/fake_hackrf.h $T/hackrf/fake_hackrf.cpp $D/
       KF=$ROOT/third_party/welle.io/src/libs/kiss_fft
       HRF=$ROOT/third_party/hackrf/libhackrf/src
@@ -518,7 +602,7 @@ for t in $TESTS; do
       # the DECT band occupancy (energy only) on its own, then in the engine with the HackRF
       g++ -O2 -std=c++17 -I$D -I$HRF -o $D/dect_test $T/dect/dect_test.cpp $D/dect.cpp $D/hackrf_sdr.cpp $D/fake_hackrf.cpp -pthread
       $D/dect_test $ROOT 2>&1 | grep -v "^PocketSpectra"
-      g++ -O2 -std=c++17 -I$D -I$HRF -I$ROOT/third_party/welle.io/src -o $D/t $D/main.cpp $D/engine.cpp $D/hackrf_sdr.cpp $D/dect.cpp $D/fake_hackrf.cpp $D/spur_cal.cpp $D/sdr_device.cpp $D/recorder.cpp $D/analog_rx.cpp $D/pager_multi.cpp $D/spur_filter.cpp $D/cw.cpp $D/noise_reduction.cpp $D/rs41.cpp $D/sonde_fsk.cpp $D/dfm.cpp $D/m10.cpp $D/m20.cpp $D/vdl2.cpp $D/dmr.cpp $D/dpmr.cpp $D/nxdn.cpp $D/rds.cpp $D/ais_rx.cpp $D/acars_rx.cpp $D/wmbus.cpp $D/iridium.cpp $D/lora.cpp $D/dsp.cpp $D/spectrum.cpp $D/search_spectrum.cpp $D/fifo_writer.cpp $D/fake_rtlsdr.cpp $KF/kiss_fft.c -pthread
+      g++ -O2 -std=c++17 -I$D -I$HRF -I$ROOT/third_party/welle.io/src -I$KF $TS_INC -o $D/t $D/main.cpp $D/engine.cpp $D/hackrf_sdr.cpp $D/dect.cpp $D/cvbs.cpp $D/atv_rx.cpp $D/fake_hackrf.cpp $D/spur_cal.cpp $D/sdr_device.cpp $D/recorder.cpp $D/analog_rx.cpp $D/pager_multi.cpp $D/spur_filter.cpp $D/cw.cpp $D/noise_reduction.cpp $D/rs41.cpp $D/sonde_fsk.cpp $D/dfm.cpp $D/m10.cpp $D/m20.cpp $D/vdl2.cpp $D/dmr.cpp $D/dpmr.cpp $D/nxdn.cpp $D/rds.cpp $D/ais_rx.cpp $D/acars_rx.cpp $D/wmbus.cpp $D/iridium.cpp $D/lora.cpp $D/dvb_fec.cpp $D/dvbs_demod.cpp $D/dvbs_rx.cpp $D/dvbt_rx.cpp $D/dvbt2_frame.cpp $D/dvbt2_sync.cpp $D/dvbt2_demod.cpp $D/dvbt2_rx.cpp $D/ts_demux.cpp $D/ts_decode.cpp $D/ts_player.cpp $D/dsp.cpp $D/spectrum.cpp $D/search_spectrum.cpp $D/fifo_writer.cpp $D/fake_rtlsdr.cpp $KF/kiss_fft.c $(ts_libs) -pthread
       $D/t $D/fifo 2>&1 | grep -v "^PocketSpectra"
       # the real audio_out.cpp (the engine test above has a stub) against a scripted AAudio:
       # reopening after a stream error
@@ -626,20 +710,82 @@ print('   OK   4d2023 AMC421 mit Position' if ok else '   FAIL 4d2023 AMC421 mit
         if [ $snr -ge 10 ] && { [ "$N_full" != "${#ALL[@]}" ] || [ "$N_narrow" != "${#ALL[@]}" ]; }; then echo "   APRS FAIL: nicht alle Pakete bei $snr dB"; exit 1; fi
         [ "$N_narrow" -ge $((N_full - 1)) ] || { echo "   APRS FAIL: 240 kS/s schlechter als 1,92 MS/s bei $snr dB"; exit 1; }
       done ;;
+    atv)
+      D=$(stage atv common.h cvbs.h cvbs.cpp atv_rx.h atv_rx.cpp)
+      cp $T/atv/atv_tx.h $T/atv/atv_test.cpp $D/
+      echo '#include "common.h"' > $D/lut.cpp; echo 'const U8Lut kU8;' >> $D/lut.cpp
+      # the options of the app's build
+      g++ -O3 -ffast-math -fno-finite-math-only -std=c++17 -I$D -c -o $D/cvbs.o $D/cvbs.cpp
+      g++ -O3 -ffast-math -fno-finite-math-only -std=c++17 -I$D -c -o $D/atv_rx.o $D/atv_rx.cpp
+      g++ -O2 -std=c++17 -I$D -o $D/atv_test $D/atv_test.cpp $D/lut.cpp $D/cvbs.o $D/atv_rx.o -pthread
+      $D/atv_test fm & a=$!
+      $D/atv_test am
+      wait $a
+      $D/atv_test rtl
+      $D/atv_test noise ;;
+    ts)
+      D=$(stage ts common.h ts_demux.h ts_demux.cpp ts_decode.h ts_decode.cpp ts_player.h ts_player.cpp)
+      g++ -O2 -std=c++17 -I$D $TS_INC -o $D/ts_test $T/ts/ts_test.cpp $D/ts_demux.cpp $D/ts_decode.cpp $D/ts_player.cpp $(ts_libs) -pthread
+      $D/ts_test $T/ts/streams ;;
+    dvbs)
+      D=$(stage dvbs common.h dvb_fec.h dvb_fec.cpp dvbs_demod.h dvbs_demod.cpp dvbs_rx.h dvbs_rx.cpp)
+      cp $T/dvbs/dvbs_tx.h $T/dvbs/dvbs_test.cpp $D/
+      echo '#include "common.h"' > $D/lut.cpp; echo 'const U8Lut kU8;' >> $D/lut.cpp
+      KF=$ROOT/third_party/welle.io/src/libs/kiss_fft
+      # the options of the app's build
+      for f in dvb_fec dvbs_demod dvbs_rx; do g++ -O3 -ffast-math -fno-finite-math-only -std=c++17 -I$D -I$KF $TS_INC -c -o $D/$f.o $D/$f.cpp; done
+      gcc -O3 -ffast-math -w -c -o $D/kiss_fft.o $KF/kiss_fft.c
+      g++ -O2 -std=c++17 -I$D -I$KF $TS_INC -o $D/dvbs_test $D/dvbs_test.cpp $D/lut.cpp $D/dvb_fec.o $D/dvbs_demod.o $D/dvbs_rx.o $D/kiss_fft.o -pthread
+      $D/dvbs_test fec
+      $D/dvbs_test vectors $T/dvbs/vectors
+      $D/dvbs_test rx & a=$!
+      $D/dvbs_test noise
+      wait $a
+      $D/dvbs_test table ;;
+    dvbt)
+      D=$(stage dvbt common.h dvb_fec.h dvb_fec.cpp dvbt_rx.h dvbt_rx.cpp)
+      cp $T/dvbt/dvbt_tx.h $T/dvbt/dvbt_test.cpp $D/
+      echo '#include "common.h"' > $D/lut.cpp; echo 'const U8Lut kU8;' >> $D/lut.cpp
+      KF=$ROOT/third_party/welle.io/src/libs/kiss_fft
+      INC="-I$D -I$KF -I$ROOT/third_party/welle.io/src -I$ROOT/third_party/xdsopl-ldpc"
+      gcc -O3 -ffast-math -I$KF -c -o $D/kiss.o $KF/kiss_fft.c
+      for f in dvb_fec dvbt_rx; do g++ -O3 -ffast-math -fno-finite-math-only -std=c++17 $INC -c -o $D/$f.o $D/$f.cpp & done; wait
+      g++ -O2 -std=c++20 $INC -o $D/t $D/dvbt_test.cpp $D/lut.cpp $D/dvb_fec.o $D/dvbt_rx.o $D/kiss.o -pthread
+      g++ $ASAN -std=c++20 $INC -o $D/ta $D/dvbt_test.cpp $D/lut.cpp $D/dvb_fec.cpp $D/dvbt_rx.cpp $D/kiss.o -pthread
+      # independent parts, three at a time
+      printf '%s\n' "noise 0 2" "noise 2 4" "noise 4 5" "noise 5 6" "noise 6 7" modes channel change false | xargs -P 3 -I{} sh -c "$D/t {}"
+      echo "mit AddressSanitizer und UndefinedBehaviorSanitizer (kurz):"; $D/ta quick ;;
+    dvbt2)
+      D=$(stage dvbt2 common.h dvb_fec.h dvb_fec.cpp dvbt2_tables.h dvbt2_fft.h dvbt2_frame.h dvbt2_frame.cpp dvbt2_sync.h dvbt2_sync.cpp dvbt2_demod.h dvbt2_demod.cpp dvbt2_rx.h dvbt2_rx.cpp)
+      cp $T/dvbt2/dvbt2_tx.h $T/dvbt2/dvbt2_test.cpp $D/
+      INC="-I$D -I$ROOT/third_party/xdsopl-ldpc"
+      for f in dvb_fec dvbt2_frame dvbt2_sync dvbt2_demod dvbt2_rx; do g++ -O3 -ffast-math -fno-finite-math-only -std=c++17 $INC -c -o $D/$f.o $D/$f.cpp & done; wait
+      echo '#include "common.h"' > $D/lut.cpp; echo 'const U8Lut kU8;' >> $D/lut.cpp
+      g++ -O2 -std=c++17 $INC -o $D/t $D/dvbt2_test.cpp $D/lut.cpp $D/*.o -pthread
+      $D/t vectors $T/dvbt2/vectors
+      printf '%s\n' tables "shapes 3" special lite offsets echoes nothing threads | xargs -P 3 -I{} sh -c "$D/t {}" ;;
     packet)
       host_tools
       # the decoder is fed through AnalogRx's discriminator sink, so only this test stages it
-      D=$(stage packet dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h packet.h packet.cpp wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp)
-      cp $T/dsp/audio_out.h $T/packet/packet_tx.h $T/packet/packet_test.cpp $T/packet/packet_file.cpp $D/
+      D=$(stage packet dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h packet.h packet.cpp packet_fec.h packet_fec.cpp wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp)
+      cp $T/dsp/audio_out.h $T/packet/packet_tx.h $T/packet/packet_fec_tx.h $T/packet/packet_test.cpp $T/packet/packet_fec_test.cpp $T/packet/packet_file.cpp $D/
       g++ -O2 -std=c++17 -I$D -o $D/packet_test $D/packet_test.cpp $(rxlib plain -O2) -pthread
-      g++ -O2 -std=c++17 -I$D -o $D/packet_file $D/packet_file.cpp $D/packet.cpp
+      g++ -O2 -std=c++17 -I$D -o $D/packet_file $D/packet_file.cpp $D/packet.cpp $D/packet_fec.cpp
       # the test transmitter against an independent decoder: multimon-ng must read all five frames
       $D/packet_test bits $D/bits.raw
       $H/multimon/multimon-ng -q -t raw -a FSK9600 $D/bits.raw > $D/multimon.txt 2>/dev/null
       N=$(grep -c "^FSK9600: fm " $D/multimon.txt || true)
       echo "   Testsender gegen multimon-ng FSK9600: $N von 5 Rahmen"
       [ "$N" = 5 ] && grep -q "fm N0CALL-9 to APRS-0 via DB0XYZ-0,WIDE2-1 UI" $D/multimon.txt && grep -q "fm DB0XYZ-7 to N0CALL-0 I22" $D/multimon.txt || { echo "   PACKET FAIL"; exit 1; }
-      $D/packet_test ;;
+      $D/packet_test
+      g++ -O2 -std=c++17 -I$D -o $D/packet_fec_test $D/packet_fec_test.cpp $(rxlib plain -O2) -pthread
+      $D/packet_fec_test ;;
+    bpsk)
+      # BPSK telemetry of satellites: a received packet of AO-73, then the own transmitter over AnalogRx
+      D=$(stage bpsk dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h packet.h packet.cpp packet_fec.h packet_fec.cpp bpsk.h bpsk.cpp wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp)
+      cp $T/dsp/audio_out.h $T/packet/packet_tx.h $T/bpsk/bpsk_test.cpp $D/
+      g++ -O2 -std=c++17 -I$D -o $D/bpsk_test $D/bpsk_test.cpp $(rxlib plain -O2) -pthread
+      $D/bpsk_test $T/bpsk/ao73.txt ;;
     sstv)
       # PySSTV test card over FM (ISS) and USB (shortwave) -> AnalogRx audio tap -> Robot36 decoder
       D=$(stage sstv dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp sonde_fsk.h sonde_fsk.cpp dfm.h dfm.cpp m10.h m10.cpp m20.h m20.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp)
@@ -770,7 +916,100 @@ print('   OK   4d2023 AMC421 mit Position' if ok else '   FAIL 4d2023 AMC421 mit
       report "nur Rauschen, 5 min, 450 Hz: " java -cp $D/java RttyTest $D/noise-usb.f32 $D/noise.txt expect=none baud=50 shift=450
       rt carrier "Träger in der Mitte" "parts=carrier seconds=60" 10 expect=none
       rt carrierm "Träger auf dem Mark-Ton" "parts=carrier seconds=60 tune=85" 10 expect=none ;;
-    psk | navtex)
+    hfpacket)
+      D=$(stage hfpacket dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp packet.h packet.cpp packet_fec.h packet_fec.cpp)
+      cp $T/dsp/audio_out.h $T/sstv/radio_tap.cpp $D/
+      g++ -O2 -std=c++17 -I$D -o $D/tap $D/radio_tap.cpp $(rxlib plain -O2) -pthread
+      mkdir -p $D/java
+      javac -nowarn -d $D/java $ROOT/app/src/main/java/app/pocketspectra/rtty/*.java $T/hfpacket/HfPacketTest.java
+      # SNR as for rtty: the tap's argument plus 10 dB is the signal over the noise in 3 kHz
+      hp() { # name label "transmitter options" tap_snr [test options ...]
+        local n=$1 l=$2 g=$3 snr=$4; shift 4
+        python3 -I $T/hfpacket/gen_hfpacket.py $D/$n.f32 $D/$n.txt $g >/dev/null
+        $D/tap $D/$n.f32 $D/$n-usb.f32 usb $snr 1800 $(case $n in (plain) ;; (*_full) echo full-agc ;; (*) echo narrow ;; esac)
+        report "$l: " java -cp $D/java HfPacketTest $D/$n-usb.f32 $D/$n.txt "$@"
+      }
+      hp plain "Pakete 300 Bd, 1,92 MS/s" "" 20
+      hp t90 "90 Hz zu hoch" "tune=90" 20
+      hp t_90 "90 Hz zu tief" "tune=-90" 20
+      hp swap "Töne umgekehrt (LSB)" "swap=1 tune=40" 20
+      hp b1 "Baudrate +0,5 %" "bauderr=0.5" 20
+      hp b_1 "Baudrate -0,5 %" "bauderr=-0.5" 20
+      hp weak "ein Ton 10 dB schwächer" "weak=10 repeat=3 spread=90" 10
+      hp bad "ein Bit falsch" "parts=badcrc repeat=3" 20
+      hp n-4 "SNR 6 dB in 3 kHz" "repeat=6 spread=90" -4
+      hp n-6 "SNR 4 dB in 3 kHz" "repeat=6 spread=90" -6 min=0.9
+      hp n-6_full "SNR 4 dB in 3 kHz, 1,92 MS/s" "repeat=6 spread=90" -6 min=0.9
+      hp noise "nur Rauschen, 5 min" "parts=none seconds=300" 0
+      hp carrier "Träger" "parts=carrier seconds=60" 10
+      # FX.25 and IL2P: the bits of the nine receivers go to the C++ decoder, as in the app
+      cp $T/packet/packet_tx.h $T/packet/packet_fec_tx.h $T/packet/packet_fec_test.cpp $D/
+      g++ -O2 -std=c++17 -I$D -o $D/packet_fec_test $D/packet_fec_test.cpp $(rxlib plain -O2) -pthread
+      $D/packet_fec_test hftx $D/fec.tx $D/fec.want
+      hf() { # name label "transmitter options" tap_snr [share]
+        python3 -I $T/hfpacket/gen_hfpacket.py $D/$1.f32 $D/none.txt bits=$D/fec.tx $3 >/dev/null
+        $D/tap $D/$1.f32 $D/$1-usb.f32 usb $4 1800 narrow
+        java -cp $D/java HfPacketTest $D/$1-usb.f32 $D/none.txt min=0 bits=$D/$1.bits >/dev/null || true  # the plain frames in FX.25 are not in the list
+        report "$2: " $D/packet_fec_test hfrx $D/$1.bits $D/fec.want ${5:-1}
+      }
+      hf fec "FX.25 und IL2P" "spread=90" 20
+      hf fecswap "FX.25 und IL2P, Töne umgekehrt" "swap=1 tune=-60" 20
+      hf fec-8 "FX.25 und IL2P, SNR 2 dB in 3 kHz" "spread=90" -8 0.95
+      hf fec-10 "FX.25 und IL2P, SNR 0 dB in 3 kHz" "spread=90" -10 0.75
+      java -cp $D/java HfPacketTest $D/noise-usb.f32 $D/none.txt bits=$D/noise.bits >/dev/null
+      report "FX.25 und IL2P, nur Rauschen, 5 min: " $D/packet_fec_test hfrx $D/noise.bits $D/none.txt ;;
+    mfsk)
+      D=$(stage $t dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp)
+      cp $T/dsp/audio_out.h $T/sstv/radio_tap.cpp $D/
+      g++ -O2 -std=c++17 -I$D -o $D/tap $D/radio_tap.cpp $(rxlib plain -O2) -pthread
+      mkdir -p $D/java
+      javac -nowarn -d $D/java $ROOT/app/src/main/java/app/pocketspectra/rtty/*.java $T/mfsk/MfskTest.java
+      # SNR as for rtty: the tap's argument plus 10 dB is the signal over the noise in 3 kHz
+      mf() { # name label "transmitter options" tap_snr [test options ...]
+        local n=$1 l=$2 g=$3 snr=$4; shift 4
+        python3 -I $T/mfsk/gen_mfsk.py $D/$n.f32 $D/$n.txt $g >/dev/null
+        $D/tap $D/$n.f32 $D/$n-usb.f32 usb $snr 1800 $(case $n in (plain) ;; (*_full) echo full-agc ;; (*) echo narrow ;; esac)
+        report "$l: " java -Dstdout.encoding=UTF-8 -cp $D/java MfskTest $D/$n-usb.f32 $D/$n.txt "$@"
+        rm -f $D/$n.f32 $D/$n-usb.f32
+      }
+      mf plain "MFSK32" "" 20 offset=0
+      mf m16 "MFSK16, 40 Hz zu hoch" "kind=16 tune=40" 20 offset=40
+      mf m64 "MFSK64, 50 Hz zu tief" "kind=64 tune=-50" 20 offset=-50 tol=5
+      mf m8 "MFSK8, 30 Hz zu hoch" "kind=8 tune=30" 20 kind=8 offset=30
+      mf drift "MFSK16 wandert um 15 Hz" "kind=16 drift=15" 10
+      mf b1 "Takt +0,02 %" "bauderr=0.02 repeat=2" 10
+      mf fade "schwindet um bis zu 20 dB" "fade=20 repeat=2" 10 cer=0.01
+      mf pause "60 s Rauschen, dann Text" "lead=60" -12 cer=0.01
+      mf p32 "Farbbild in MFSK32, 20 Hz zu hoch" "pic=60x40C tune=20" 20 rms=25
+      mf p16 "Graubild in MFSK16" "kind=16 pic=60x40" 20 rms=30
+      mf p64 "Bild in MFSK64 zwischen Text in MFSK32" "pic=80x60C pickind=64" 10 rms=25
+      mf p4 "Bild mit halber Punktdauer in MFSK64" "kind=64 pic=80x60Cp4" 20 rms=35
+      mf pcut "Sender geht im Bild aus" "kind=64 pic=80x240C cut=0.5" 10 rms=30 part=0.5
+      mf n16 "MFSK16, SNR -10 dB in 3 kHz" "kind=16 repeat=2" -20 cer=0.03
+      mf n32 "MFSK32, SNR -7 dB in 3 kHz" "repeat=2" -17 cer=0.03
+      mf n32_full "MFSK32, SNR -7 dB in 3 kHz, 1,92 MS/s" "repeat=2" -17 cer=0.03
+      mf n64 "MFSK64, SNR -4 dB in 3 kHz" "kind=64 repeat=2" -14 cer=0.03
+      mf idle "Sendung ohne Text" "parts=idle seconds=60" 10 expect=none
+      mf carrier "Träger" "parts=carrier seconds=60" 10 expect=none
+      mf noise "10 min Rauschen" "parts=none seconds=600" 0 expect=none
+      python3 -I $T/mfsk/gen_mfsk.py $D/n8.f32 $D/n8.txt parts=none seconds=600 >/dev/null
+      $D/tap $D/n8.f32 $D/n8-usb.f32 usb 0 1800 narrow
+      report "10 min Rauschen, MFSK8: " java -Dstdout.encoding=UTF-8 -cp $D/java MfskTest $D/n8-usb.f32 $D/n8.txt kind=8 expect=none
+      rm -f $D/n8*.f32 ;;
+    freedv)
+      D=$H/freedv; mkdir -p $D
+      # codec2 as the app builds it (CMakeLists.txt), with the FreeDV modems
+      C2=$ROOT/third_party/codec2
+      C2DEF="-DCODEC2_MODE_EN_DEFAULT=0 -DCODEC2_MODE_3200_EN=1 -DCODEC2_MODE_1600_EN=1 -DCODEC2_MODE_1300_EN=1 -DCODEC2_MODE_700C_EN=1 -DFREEDV_MODE_EN_DEFAULT=0 -DFREEDV_MODE_1600_EN=1 -DFREEDV_MODE_700C_EN=1 -DFREEDV_MODE_700D_EN=1 -DFREEDV_MODE_700E_EN=1"
+      grep -o '[$]{C2}/[a-z]*/[A-Za-z0-9_]*[.]c' $APP/CMakeLists.txt | sed 's/^[$]{C2}.//; s/[.]c$//' | xargs -P "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)" -I{} sh -c 'gcc -O2 -w '"$C2DEF"' -DGIT_HASH=\"1.2.0\" -I'$C2'/src -I'$C2'/generated -c '$C2'/{}.c -o '$D'/c2_$(basename {}).o'
+      RA=$ROOT/third_party/rade; RAI="-I$RA -I$RA/opus/include -I$RA/opus/dnn -I$RA/opus/celt -I$RA/opus/silk -I$RA/opus -I$RA/src"
+      ls $RA/src/*.c $RA/opus/dnn/*.c | xargs -P "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)" -I{} sh -c "gcc -O3 -w -DHAVE_CONFIG_H $RAI -c {} -o $D/ra_\$(basename {}).o"
+      L=$(rxlib plain -O2)
+      g++ -O2 -std=c++17 -I$(dirname $L) -I$C2/src -I$C2/generated $RAI -o $D/t $T/freedv/freedv_test.cpp $APP/freedv_rx.cpp $L $D/c2_*.o $D/ra_*.o -pthread -lm
+      # one process per mode and one for the rest, side by side
+      printf '%s\n' 0 1 2 3 4 5 6 | xargs -P "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)" -I{} sh -c "$D/t {} $T/data > $D/{}.txt || echo failed >> $D/{}.txt"
+      cat $D/[0-6].txt; ! grep -q '^failed' $D/[0-6].txt ;;
+    psk | navtex | olivia | domino | mt63)
       D=$(stage $t dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp)
       cp $T/dsp/audio_out.h $T/sstv/radio_tap.cpp $D/
       g++ -O2 -std=c++17 -I$D -o $D/tap $D/radio_tap.cpp $(rxlib plain -O2) -pthread
@@ -780,9 +1019,10 @@ print('   OK   4d2023 AMC421 mit Position' if ok else '   FAIL 4d2023 AMC421 mit
       tt() { # name label "transmitter options" tap_snr [test options ...]
         local n=$1 l=$2 g=$3 snr=$4; shift 4
         python3 -I $T/$t/gen_$t.py $D/$n.f32 $D/$n.txt $g >/dev/null
-        $D/tap $D/$n.f32 $D/$n-usb.f32 usb $snr 1800 $(case $n in (plain) ;; (*_full) echo full-agc ;; (*) echo narrow ;; esac)
+        $D/tap $D/$n.f32 $D/$n-usb.f32 usb $snr $width $(case $n in (plain) ;; (*_full) echo full-agc ;; (*) echo narrow ;; esac)
         report "$l: " java -Dstdout.encoding=UTF-8 -cp $D/java TextTest $t $D/$n-usb.f32 $D/$n.txt "$@"
       }
+      width=1800; [ $t = mt63 ] && width=2700
       if [ $t = psk ]; then
         # a character may be wrong where the transmitter switches off
         tt plain "PSK31" "" 20 cer=0.01 offset=0
@@ -802,6 +1042,118 @@ print('   OK   4d2023 AMC421 mit Position' if ok else '   FAIL 4d2023 AMC421 mit
         tt n-20 "SNR -10 dB in 3 kHz" "repeat=2" -20 cer=0.08
         tt n-18_full "SNR -8 dB in 3 kHz, 1,92 MS/s" "repeat=2" -18 cer=0.03
         tt idle "Umtastung ohne Text" "parts=idle seconds=60" 10 expect=none
+      elif [ $t = olivia ]; then
+        # each a run of its own, as many at once as there are cores; the output in order at the end
+        O= R=0 C=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
+        ol() {
+          local n=$1 l=$2 g=$3 snr=$4; shift 4
+          while [ $(jobs -rp | wc -l) -ge $C ]; do wait -n || true; done
+          (olt $n "$l" "$g" $snr "$@") > $D/$n.log 2>&1 && touch $D/$n.good &
+          O="$O $n"
+        }
+        rm -f $D/*.good
+        olt() { local n=$1 l=$2 g=$3 snr=$4; shift 4; tt $n "$l" "$g" $snr $(for w in $g; do case $w in (tones=*|bw=*|contestia=*) echo $w ;; esac; done) "$@"; }
+        ol plain "Olivia 32/1000" "tones=32 bw=1000" 20 offset=0 tol=8
+        ol o8 "Olivia 8/250, 40 Hz zu hoch" "tones=8 bw=250 tune=40" 20 offset=40 tol=8
+        ol o16 "Olivia 16/500, 80 Hz zu tief" "tones=16 bw=500 tune=-80" 20 offset=-80 tol=8
+        ol o4 "Olivia 4/1000" "tones=4 bw=1000" 20
+        ol o64 "Olivia 64/1000" "tones=64 bw=1000" 20
+        ol o4n "Olivia 4/125" "tones=4 bw=125" 20
+        ol c16 "Contestia 16/500, 37 Hz zu tief" "tones=16 bw=500 contestia=1 tune=-37" 20 offset=-37 tol=8
+        ol c4 "Contestia 4/250" "tones=4 bw=250 contestia=1" 20
+        ol latin "Umlaute" "tones=16 bw=500 latin=1" 20
+        ol drift "wandert um 20 Hz" "tones=16 bw=500 drift=20" 0
+        ol b1 "Takt +0,05 %" "tones=16 bw=500 bauderr=0.05" 0
+        ol fade "schwindet um bis zu 20 dB" "tones=16 bw=500 fade=20" 10 cer=0.01
+        ol pause "60 s Rauschen, dann Text" "tones=16 bw=500 lead=60" -15
+        ol n-21 "32/1000, SNR -11 dB in 3 kHz" "tones=32 bw=1000" -21 cer=0.03
+        ol n-22_full "32/1000, SNR -12 dB in 3 kHz, 1,92 MS/s" "tones=32 bw=1000" -22 cer=0.05
+        ol n-23 "8/250, SNR -13 dB in 3 kHz" "tones=8 bw=250" -23 cer=0.05
+        ol idle "Sendung ohne Text" "tones=16 bw=500 parts=idle seconds=60" 10 expect=none
+        wait
+        for n in $O; do cat $D/$n.log; [ -f $D/$n.good ] || R=1; done
+        [ $R = 0 ]
+      elif [ $t = domino ]; then
+        # each a run of its own, as many at once as there are cores; the output in order at the end
+        O= R=0 C=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
+        # some characters may come where the transmitter switches on and off, more with the deep interleaver
+        do_() { # name label mode "transmitter options" tap_snr [test options ...]
+          local n=$1 l=$2 m=$3 g=$4 snr=$5; shift 5
+          case $m in # symbol rate, tone spacing, interleaver and code
+            DOMINO_8) g="baud=8000/1024 spread=2 $g" ;;
+            *_11) g="baud=11025/1024 $g" ;;
+            *_16) g="baud=8000/512 $g" ;;
+            *_22) g="baud=11025/512 $g" ;;
+            DOMINO_44) g="baud=11025/256 spread=2 $g" ;;
+            THOR_8) g="baud=8000/1024 spread=2 $g" ;;
+            THOR_25X4) g="baud=25 spread=4 $g" ;;
+            THOR_50X1) g="baud=50 $g" ;;
+          esac
+          local junk=4
+          case $m in (THOR_25X4 | THOR_50X1) g="depth=50 k=15 $g" junk=25 ;; (THOR_*) g="depth=10 $g" ;; esac
+          while [ $(jobs -rp | wc -l) -ge $C ]; do wait -n || true; done
+          (tt $n "$l" "mode=$m $g" $snr mode=$m junk=$junk "$@") > $D/$n.log 2>&1 && touch $D/$n.good &
+          O="$O $n"
+        }
+        rm -f $D/*.good
+        do_ plain "DominoEX 11" DOMINO_11 "" 20 offset=0
+        do_ d8 "DominoEX 8, 30 Hz zu hoch" DOMINO_8 "tune=30" 20 offset=30
+        do_ d16 "DominoEX 16, 60 Hz zu tief" DOMINO_16 "tune=-60" 20 offset=-60
+        do_ d44 "DominoEX 44" DOMINO_44 "" 20
+        do_ f11 "DominoEX 11 FEC" FEC_11 "" 20
+        do_ t8 "Thor 8" THOR_8 "" 20
+        do_ t11 "Thor 11, 50 Hz zu tief" THOR_11 "tune=-50" 20 offset=-50
+        do_ t16 "Thor 16, 80 Hz zu hoch" THOR_16 "tune=80" 20 offset=80
+        do_ t22 "Thor 22" THOR_22 "" 20
+        do_ t25 "Thor 25x4" THOR_25X4 "" 20
+        do_ t50 "Thor 50x1" THOR_50X1 "" 20
+        do_ latin "Umlaute" DOMINO_11 "latin=1" 20
+        do_ latint "Umlaute, Thor" THOR_16 "latin=1" 20
+        do_ sec "zweiter Text" DOMINO_11 "second=1" 20 "second=DL0XYZ JN47 DL0XYZ"
+        do_ sect "zweiter Text, Thor" THOR_16 "second=1" 20 "second=DL0XYZ JN47 DL0XYZ"
+        do_ drift "wandert um 15 Hz" DOMINO_16 "drift=15" 10
+        do_ b1 "Takt +0,05 %" THOR_16 "bauderr=0.05" 10
+        do_ b_1 "Takt -0,05 %" DOMINO_16 "bauderr=-0.05" 10
+        do_ fade "Thor 16, schwindet um bis zu 20 dB" THOR_16 "fade=20" 10 cer=0.03
+        do_ echo "Echo 15 ms später" DOMINO_16 "echo=15" 10
+        do_ jam "Träger im Signal, 6 dB stärker" THOR_16 "jam=6" 20 cer=0.03
+        do_ pause "60 s Rauschen, dann Text" THOR_16 "lead=60" -15
+        do_ n-20 "DominoEX 11, SNR -10 dB in 3 kHz" DOMINO_11 "" -20 cer=0.03
+        do_ n-20_full "DominoEX 11, SNR -10 dB in 3 kHz, 1,92 MS/s" DOMINO_11 "" -20 cer=0.03
+        do_ n-22 "Thor 11, SNR -12 dB in 3 kHz" THOR_11 "" -22 cer=0.03
+        do_ n-20t "Thor 16, SNR -10 dB in 3 kHz" THOR_16 "" -20 cer=0.03
+        do_ n-17 "Thor 50x1, SNR -7 dB in 3 kHz" THOR_50X1 "" -17 cer=0.03
+        do_ idle "Sendung ohne Text" DOMINO_11 "parts=idle seconds=60" 10 expect=none maxchars=5
+        do_ idlet "Thor-Sendung ohne Text" THOR_16 "parts=idle seconds=60" 10 expect=none maxchars=3
+        do_ noiset "nur Rauschen, 10 min, Thor 16" THOR_16 "parts=none seconds=600" 0 expect=none
+        do_ noisef "nur Rauschen, 10 min, Thor 50x1" THOR_50X1 "parts=none seconds=600" 0 expect=none
+        do_ carriert "Träger, Thor 16" THOR_16 "parts=carrier seconds=60" 10 expect=none
+        wait
+        for n in $O; do cat $D/$n.log; [ -f $D/$n.good ] || R=1; done
+        [ $R = 0 ]
+      elif [ $t = mt63 ]; then
+        # a character may be wrong where the transmitter begins
+        for b in 500 1000 2000; do for i in 0 1; do
+          tt m$b-$i "$b Hz, $([ $i = 1 ] && echo lang || echo kurz)" "bw=$b long=$i" 20 bw=$b long=$i offset=0 cer=0.01
+        done; done
+        tt t45 "500 Hz, 45 Hz zu hoch" "bw=500 tune=45" 20 bw=500 offset=45 cer=0.01
+        tt t_90 "1000 Hz, 90 Hz zu tief" "tune=-90" 20 offset=-90 cer=0.01
+        tt t150 "2000 Hz, 150 Hz zu hoch" "bw=2000 tune=150" 20 bw=2000 offset=150 cer=0.01
+        tt utf "Umlaute (UTF-8)" "text=utf8" 20 cer=0.01
+        tt latin "Umlaute (Latin-1)" "text=latin1" 20 cer=0.01
+        tt drift "wandert um 5 Hz" "drift=5" 5 cer=0.01
+        tt b1 "Takt +0,05 %" "bauderr=0.05" 5 cer=0.01
+        tt b_1 "Takt -0,05 %" "bauderr=-0.05" 5 cer=0.01
+        tt fade "schwindet um bis zu 15 dB" "fade=15" 10 cer=0.01
+        tt selective "Lücke von 30 dB wandert durch das Signal" "selective=30" 10 cer=0.01
+        tt tone "Träger im Signal, 10 dB stärker" "carrier=10" 10 cer=0.01
+        tt crash "Knackser, 20 dB stärker" "crash=20" 10 cer=0.01
+        tt pause "60 s Rauschen, dann Text" "lead=60" -12 cer=0.01
+        tt n500 "500 Hz, SNR -9 dB in 3 kHz" "bw=500" -19 bw=500 cer=0.05
+        tt n1000 "1000 Hz, SNR -7 dB in 3 kHz" "repeat=2" -17 cer=0.05
+        tt n1000_full "1000 Hz, SNR -7 dB in 3 kHz, 1,92 MS/s" "repeat=2" -17 cer=0.05
+        tt n2000 "2000 Hz, SNR -4 dB in 3 kHz" "bw=2000 repeat=2" -14 bw=2000 cer=0.05
+        tt idle "Sendung ohne Text" "parts=idle seconds=60" 10 expect=none
       else
         tt plain "NAVTEX" "" 20 offset=0
         tt t50 "50 Hz zu hoch" "tune=50" 20 offset=50 tol=8
@@ -820,6 +1172,49 @@ print('   OK   4d2023 AMC421 mit Position' if ok else '   FAIL 4d2023 AMC421 mit
       fi
       tt noise "nur Rauschen, 10 min" "parts=none seconds=600" 0 expect=none
       tt carrier "Träger" "parts=carrier seconds=60" 10 expect=none ;;
+    hell)
+      D=$(stage hell dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp)
+      cp $T/dsp/audio_out.h $T/sstv/radio_tap.cpp $D/
+      g++ -O2 -std=c++17 -I$D -o $D/tap $D/radio_tap.cpp $(rxlib plain -O2) -pthread
+      mkdir -p $D/java
+      javac -nowarn -d $D/java $ROOT/app/src/main/java/app/pocketspectra/rtty/*.java $T/hell/HellTest.java
+      # SNR as for rtty: the tap's argument plus 10 dB is the full tone over the noise in 3 kHz.
+      # Each run on its own, as many at once as there are cores; the output in order at the end.
+      he() { # name mode label "transmitter options" tap_snr [test options ...]
+        local n=$1 m=$2 l=$3 g=$4 snr=$5; shift 5
+        python3 -I $T/hell/gen_hell.py $D/$n.f32 $D/$n.txt mode=$m $g >/dev/null
+        $D/tap $D/$n.f32 $D/$n-usb.f32 usb $snr 1800 $(case $n in (*_full) echo full-agc ;; (*) echo narrow ;; esac)
+        report "$l: " java -Dstdout.encoding=UTF-8 -cp $D/java HellTest $D/$n-usb.f32 $D/$n.txt mode=$m "$@"
+      }
+      rm -f $D/*.good
+      O= R=0 C=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
+      hell() {
+        while [ $(jobs -rp | wc -l) -ge $C ]; do wait -n || true; done
+        (he "$@") > $D/$1.log 2>&1 && touch $D/$1.good &
+        O="$O $1"
+      }
+      hell plain FELD "Feld-Hell" "" 20 pgm=$D/plain.pgm
+      hell t30 FELD "Feld-Hell, 30 Hz zu hoch" "tune=30" 20
+      hell t_40 FELD "Feld-Hell, 40 Hz zu tief" "tune=-40" 20
+      hell clock FELD "Feld-Hell, Takt +0,1 %" "clock=0.1" 20 pgm=$D/clock.pgm
+      hell fade FELD "Feld-Hell, schwindet um bis zu 12 dB" "fade=12" 20
+      hell n-10 FELD "Feld-Hell, SNR 0 dB in 3 kHz" "repeat=2" -10 cer=0.02 pgm=$D/n-10.pgm
+      hell n-13 FELD "Feld-Hell, SNR -3 dB in 3 kHz" "repeat=2" -13 cer=0.1 pgm=$D/n-13.pgm
+      hell n-10_full FELD "Feld-Hell, SNR 0 dB in 3 kHz, 1,92 MS/s" "repeat=2" -10 cer=0.03
+      hell slow SLOW "Slow-Hell, SNR -9 dB in 3 kHz" "text=DL0XYZ" -19 cer=0.2
+      hell x5 X5 "Hell X5" "repeat=3" 20
+      hell f105 FSK105 "FSK-Hell 105" "" 20 pgm=$D/f105.pgm
+      hell f105n FSK105 "FSK-Hell 105, SNR 0 dB in 3 kHz" "repeat=2" -10 cer=0.05 pgm=$D/f105n.pgm
+      hell f245 FSK245 "FSK-Hell 245" "" 20
+      hell f245s FSK245 "FSK-Hell 245 mit 122,5 Hz Shift, 20 Hz zu hoch" "shift=122.5 tune=20" 20
+      hell f245i FSK245 "FSK-Hell 245, Töne umgekehrt" "invert=1" 20 invert=1
+      hell h80 HELL80 "Hell 80" "repeat=2" 20
+      hell noise FELD "nur Rauschen, 10 min, Feld-Hell" "parts=none seconds=600" 0 expect=none
+      hell noisef FSK105 "nur Rauschen, 10 min, FSK-Hell 105" "parts=none seconds=600" 0 expect=none
+      hell noise8 HELL80 "nur Rauschen, 10 min, Hell 80" "parts=none seconds=600" 0 expect=none
+      wait
+      for n in $O; do cat $D/$n.log; [ -f $D/$n.good ] || R=1; done
+      [ $R = 0 ] ;;
     dcf77)
       D=$(stage dcf77 dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp)
       cp $T/dsp/audio_out.h $T/dcf77/dcf77_rx.cpp $D/
@@ -871,7 +1266,7 @@ print('   OK   4d2023 AMC421 mit Position' if ok else '   FAIL 4d2023 AMC421 mit
         python3 -I $T/lrpt/check.py $D/dec$esn0.txt "Es/N0 $esn0 dB"
       done ;;
     ft8)
-      D=$(stage ft8 dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp ft8_rx.h ft8_rx.cpp)
+      D=$(stage ft8 dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp ft8_rx.h ft8_rx.cpp wspr.h wspr.cpp js8.h js8.cpp js8_tables.h q65.h q65.cpp msk144.h msk144.cpp msk144_tables.h fst4.h fst4.cpp fst4_tables.h)
       F=$ROOT/third_party/ft8_lib
       cp $T/dsp/audio_out.h $T/ft8/ft8_path.h $T/ft8/ft8_test.cpp $T/ft8/ft8_file.cpp $D/
       # ft8_lib as in app/src/main/cpp/CMakeLists.txt: quiet, its KISS FFT under its own names
@@ -880,10 +1275,106 @@ print('   OK   4d2023 AMC421 mit Position' if ok else '   FAIL 4d2023 AMC421 mit
         gcc -O2 -w -I$F "-DLOG_PRINTF(...)=((void)0)" -Dkiss_fft=ft8_kiss_fft -Dkiss_fft_alloc=ft8_kiss_fft_alloc -Dkiss_fft_stride=ft8_kiss_fft_stride \
           -Dkiss_fft_cleanup=ft8_kiss_fft_cleanup -Dkiss_fft_next_fast_size=ft8_kiss_fft_next_fast_size -c $c -o $D/lib/$(basename $c .c).o
       done
+      for c in q65 qracodes pdmath npfwht qra15_65_64_irr_e23; do gcc -O2 -w -c $ROOT/third_party/q65/$c.c -o $D/lib/code_$c.o; done
       for p in ft8_test ft8_file; do
-        g++ -O2 -std=c++17 -I$D -I$F -o $D/$p $D/$p.cpp $D/ft8_rx.cpp $(rxlib plain -O2) $D/lib/*.o -pthread
+        g++ -O2 -std=c++17 -I$D -I$F -I$ROOT/third_party -o $D/$p $D/$p.cpp $D/ft8_rx.cpp $D/wspr.cpp $D/js8.cpp $D/q65.cpp $D/msk144.cpp $D/fst4.cpp $(rxlib plain -O2) $D/lib/*.o -pthread
       done
       $D/ft8_test ;;
+    wspr)
+      D=$(stage wspr dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp ft8_rx.h ft8_rx.cpp wspr.h wspr.cpp js8.h js8.cpp js8_tables.h q65.h q65.cpp msk144.h msk144.cpp msk144_tables.h fst4.h fst4.cpp fst4_tables.h)
+      F=$ROOT/third_party/ft8_lib
+      cp $T/dsp/audio_out.h $T/ft8/ft8_path.h $T/ft8/wspr_test.cpp $D/
+      # ft8_lib as in app/src/main/cpp/CMakeLists.txt: quiet, its KISS FFT under its own names
+      mkdir -p $D/lib
+      for c in $F/ft8/*.c $F/common/monitor.c $F/fft/*.c; do
+        gcc -O2 -w -I$F "-DLOG_PRINTF(...)=((void)0)" -Dkiss_fft=ft8_kiss_fft -Dkiss_fft_alloc=ft8_kiss_fft_alloc -Dkiss_fft_stride=ft8_kiss_fft_stride \
+          -Dkiss_fft_cleanup=ft8_kiss_fft_cleanup -Dkiss_fft_next_fast_size=ft8_kiss_fft_next_fast_size -c $c -o $D/lib/$(basename $c .c).o
+      done
+      for c in q65 qracodes pdmath npfwht qra15_65_64_irr_e23; do gcc -O2 -w -c $ROOT/third_party/q65/$c.c -o $D/lib/code_$c.o; done
+      g++ -O2 -std=c++17 -I$D -I$F -I$ROOT/third_party -o $D/wspr_test $D/wspr_test.cpp $D/ft8_rx.cpp $D/wspr.cpp $D/js8.cpp $D/q65.cpp $D/msk144.cpp $D/fst4.cpp $(rxlib plain -O2) $D/lib/*.o -pthread
+      # the parts have nothing to do with each other: side by side, their output in order
+      P=
+      for p in 1 2 3 4; do $D/wspr_test $p > $D/part$p.txt & P="$P $!"; done
+      R=0
+      for p in $P; do wait $p || R=1; done
+      cat $D/part?.txt
+      [ $R = 0 ] ;;
+    js8)
+      D=$(stage js8 dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp ft8_rx.h ft8_rx.cpp wspr.h wspr.cpp js8.h js8.cpp js8_tables.h q65.h q65.cpp msk144.h msk144.cpp msk144_tables.h fst4.h fst4.cpp fst4_tables.h)
+      F=$ROOT/third_party/ft8_lib
+      cp $T/dsp/audio_out.h $T/ft8/ft8_path.h $T/js8/js8_test.cpp $D/
+      # ft8_lib as in app/src/main/cpp/CMakeLists.txt: quiet, its KISS FFT under its own names
+      mkdir -p $D/lib
+      for c in $F/ft8/*.c $F/common/monitor.c $F/fft/*.c; do
+        gcc -O2 -w -I$F "-DLOG_PRINTF(...)=((void)0)" -Dkiss_fft=ft8_kiss_fft -Dkiss_fft_alloc=ft8_kiss_fft_alloc -Dkiss_fft_stride=ft8_kiss_fft_stride \
+          -Dkiss_fft_cleanup=ft8_kiss_fft_cleanup -Dkiss_fft_next_fast_size=ft8_kiss_fft_next_fast_size -c $c -o $D/lib/$(basename $c .c).o
+      done
+      for c in q65 qracodes pdmath npfwht qra15_65_64_irr_e23; do gcc -O2 -w -c $ROOT/third_party/q65/$c.c -o $D/lib/code_$c.o; done
+      g++ -O2 -std=c++17 -I$D -I$F -I$ROOT/third_party -o $D/js8_test $D/js8_test.cpp $D/ft8_rx.cpp $D/wspr.cpp $D/js8.cpp $D/q65.cpp $D/msk144.cpp $D/fst4.cpp $(rxlib plain -O2) $D/lib/*.o -pthread
+      # the parts have nothing to do with each other: side by side, their output in order
+      P=
+      for p in 1 2 3 4; do $D/js8_test $p $T/js8/vectors.txt > $D/part$p.txt & P="$P $!"; done
+      R=0
+      for p in $P; do wait $p || R=1; done
+      cat $D/part?.txt
+      [ $R = 0 ] ;;
+    q65)
+      D=$(stage q65 dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp ft8_rx.h ft8_rx.cpp wspr.h wspr.cpp js8.h js8.cpp js8_tables.h q65.h q65.cpp msk144.h msk144.cpp msk144_tables.h fst4.h fst4.cpp fst4_tables.h)
+      F=$ROOT/third_party/ft8_lib
+      cp $T/dsp/audio_out.h $T/ft8/ft8_path.h $T/q65/q65_test.cpp $D/
+      # ft8_lib as in app/src/main/cpp/CMakeLists.txt: quiet, its KISS FFT under its own names
+      mkdir -p $D/lib
+      for c in $F/ft8/*.c $F/common/monitor.c $F/fft/*.c; do
+        gcc -O2 -w -I$F "-DLOG_PRINTF(...)=((void)0)" -Dkiss_fft=ft8_kiss_fft -Dkiss_fft_alloc=ft8_kiss_fft_alloc -Dkiss_fft_stride=ft8_kiss_fft_stride \
+          -Dkiss_fft_cleanup=ft8_kiss_fft_cleanup -Dkiss_fft_next_fast_size=ft8_kiss_fft_next_fast_size -c $c -o $D/lib/$(basename $c .c).o
+      done
+      for c in q65 qracodes pdmath npfwht qra15_65_64_irr_e23; do gcc -O2 -w -c $ROOT/third_party/q65/$c.c -o $D/lib/code_$c.o; done
+      g++ -O2 -std=c++17 -I$D -I$F -I$ROOT/third_party -o $D/q65_test $D/q65_test.cpp $D/ft8_rx.cpp $D/wspr.cpp $D/js8.cpp $D/q65.cpp $D/msk144.cpp $D/fst4.cpp $(rxlib plain -O2) $D/lib/*.o -pthread
+      # the parts have nothing to do with each other: side by side, their output in order
+      P=
+      for p in 1 2 3 4; do $D/q65_test $p $T/q65/vectors.txt > $D/part$p.txt & P="$P $!"; done
+      R=0
+      for p in $P; do wait $p || R=1; done
+      cat $D/part?.txt
+      [ $R = 0 ] ;;
+    msk144)
+      D=$(stage msk144 dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp ft8_rx.h ft8_rx.cpp wspr.h wspr.cpp js8.h js8.cpp js8_tables.h q65.h q65.cpp msk144.h msk144.cpp msk144_tables.h fst4.h fst4.cpp fst4_tables.h)
+      F=$ROOT/third_party/ft8_lib
+      cp $T/dsp/audio_out.h $T/ft8/ft8_path.h $T/msk144/msk144_test.cpp $D/
+      # ft8_lib as in app/src/main/cpp/CMakeLists.txt: quiet, its KISS FFT under its own names
+      mkdir -p $D/lib
+      for c in $F/ft8/*.c $F/common/monitor.c $F/fft/*.c; do
+        gcc -O2 -w -I$F "-DLOG_PRINTF(...)=((void)0)" -Dkiss_fft=ft8_kiss_fft -Dkiss_fft_alloc=ft8_kiss_fft_alloc -Dkiss_fft_stride=ft8_kiss_fft_stride \
+          -Dkiss_fft_cleanup=ft8_kiss_fft_cleanup -Dkiss_fft_next_fast_size=ft8_kiss_fft_next_fast_size -c $c -o $D/lib/$(basename $c .c).o
+      done
+      for c in q65 qracodes pdmath npfwht qra15_65_64_irr_e23; do gcc -O2 -w -c $ROOT/third_party/q65/$c.c -o $D/lib/code_$c.o; done
+      g++ -O2 -std=c++17 -I$D -I$F -I$ROOT/third_party -o $D/msk144_test $D/msk144_test.cpp $D/ft8_rx.cpp $D/wspr.cpp $D/js8.cpp $D/q65.cpp $D/msk144.cpp $D/fst4.cpp $(rxlib plain -O2) $D/lib/*.o -pthread
+      # the parts have nothing to do with each other: side by side, their output in order
+      P=
+      for p in 1 2 3 4; do $D/msk144_test $p $T/msk144/vectors.txt > $D/part$p.txt & P="$P $!"; done
+      R=0
+      for p in $P; do wait $p || R=1; done
+      cat $D/part?.txt
+      [ $R = 0 ] ;;
+    fst4)
+      D=$(stage fst4 dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h dfm.cpp dfm.h m10.cpp m10.h m20.cpp m20.h sonde_fsk.cpp sonde_fsk.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp ft8_rx.h ft8_rx.cpp wspr.h wspr.cpp js8.h js8.cpp js8_tables.h q65.h q65.cpp msk144.h msk144.cpp msk144_tables.h fst4.h fst4.cpp fst4_tables.h)
+      F=$ROOT/third_party/ft8_lib
+      cp $T/dsp/audio_out.h $T/ft8/ft8_path.h $T/fst4/fst4_test.cpp $D/
+      # ft8_lib as in app/src/main/cpp/CMakeLists.txt: quiet, its KISS FFT under its own names
+      mkdir -p $D/lib
+      for c in $F/ft8/*.c $F/common/monitor.c $F/fft/*.c; do
+        gcc -O2 -w -I$F "-DLOG_PRINTF(...)=((void)0)" -Dkiss_fft=ft8_kiss_fft -Dkiss_fft_alloc=ft8_kiss_fft_alloc -Dkiss_fft_stride=ft8_kiss_fft_stride \
+          -Dkiss_fft_cleanup=ft8_kiss_fft_cleanup -Dkiss_fft_next_fast_size=ft8_kiss_fft_next_fast_size -c $c -o $D/lib/$(basename $c .c).o
+      done
+      for c in q65 qracodes pdmath npfwht qra15_65_64_irr_e23; do gcc -O2 -w -c $ROOT/third_party/q65/$c.c -o $D/lib/code_$c.o; done
+      g++ -O2 -std=c++17 -I$D -I$F -I$ROOT/third_party -o $D/fst4_test $D/fst4_test.cpp $D/ft8_rx.cpp $D/wspr.cpp $D/js8.cpp $D/q65.cpp $D/msk144.cpp $D/fst4.cpp $(rxlib plain -O2) $D/lib/*.o -pthread
+      # the parts have nothing to do with each other: side by side, their output in order
+      P=
+      for p in 1 2 3 4; do $D/fst4_test $T/fst4/vectors.txt $p > $D/part$p.txt & P="$P $!"; done
+      R=0
+      for p in $P; do wait $p || R=1; done
+      cat $D/part?.txt
+      [ $R = 0 ] ;;
     pager)
       host_tools
       D=$(stage pager dsp.h dsp.cpp analog_rx.h pager_multi.h pager_multi.cpp spur_filter.h spur_filter.cpp analog_rx.cpp cw.cpp cw.h wfm_monitor.h signal_detector.h voice_out.h tone_squelch.h noise_reduction.h noise_reduction.cpp rs41.h rs41.cpp sonde_fsk.h sonde_fsk.cpp dfm.h dfm.cpp m10.h m10.cpp m20.h m20.cpp vdl2.h vdl2.cpp dmr.h dmr.cpp dpmr.h dpmr.cpp nxdn.h nxdn.cpp rds.h rds.cpp common.h fifo_writer.h fifo_writer.cpp)

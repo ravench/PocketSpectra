@@ -2,8 +2,8 @@
 package app.pocketspectra.rtty;
 
 /**
- * Common front end of the text decoders (RTTY, NAVTEX, PSK31): SSB audio at any sample rate, the
- * signal around [#center()] Hz. Mixes the centre to 0 Hz, lowpass, decimates to about 6 kHz and hands
+ * Common front end of the text decoders (RTTY, NAVTEX, PSK31, Olivia, Hell, MFSK, DominoEX, MT63): SSB audio at any sample rate, the
+ * signal around [#center()] Hz. Mixes the centre to 0 Hz, lowpass, decimates to about 6 kHz (MT63 8 kHz) and hands
  * each baseband sample to [#sample]. A smoothed spectrum, which stays put while the mixer follows the
  * signal, serves the frequency search ([#searched]) and the tuning display.
  */
@@ -18,6 +18,7 @@ public abstract class AudioBaseband {
 
     final double rate;
     final double fs;                             // sample rate after decimation
+    final double span;                           // width of the tuning display, Hz
     private final int dec;
     double center = CENTER;
     double afc;                                  // Hz, mixer runs at center + afc
@@ -39,13 +40,19 @@ public abstract class AudioBaseband {
     final StringBuilder out = new StringBuilder();
 
     AudioBaseband(double rate) {
+        this(rate, 6000, 1100, SPEC_SPAN);
+    }
+
+    /** At least [least] samples a second after the decimation, passing +-[pass] Hz; [span]: width of the tuning display. */
+    AudioBaseband(double rate, double least, double pass, double span) {
         this.rate = rate;
-        dec = Math.max(1, (int) Math.floor(rate / 6000));
+        this.span = span;
+        dec = Math.max(1, (int) Math.floor(rate / least));
         fs = rate / dec;
-        // lowpass at 1100 Hz before decimation (Blackman windowed sinc)
+        // lowpass at [pass] before decimation (Blackman windowed sinc)
         int taps = (int) Math.round(rate / 500) | 1;
         lp = new float[taps];
-        double fc = 1100 / rate, sum = 0;
+        double fc = pass / rate, sum = 0;
         for (int i = 0; i < taps; i++) {
             int k = i - taps / 2;
             double w = 0.42 - 0.5 * Math.cos(2 * Math.PI * i / (taps - 1)) + 0.08 * Math.cos(4 * Math.PI * i / (taps - 1));
@@ -176,15 +183,20 @@ public abstract class AudioBaseband {
     }
 
     final double median(double span) {
+        return quantile(span, 0.5);
+    }
+
+    /** Power that the share [q] of the bins within +-span stays below. */
+    final double quantile(double span, double q) {
         int k = (int) Math.ceil(span / (fs / FFT));
         double[] v = new double[2 * k + 1];
         for (int i = -k; i <= k; i++) v[i + k] = powerAt(i);
         java.util.Arrays.sort(v);
-        return v[k];
+        return v[(int) (q * 2 * k)];
     }
 
     /** In-place radix-2 FFT. */
-    private static void fft(double[] re, double[] im) {
+    static void fft(double[] re, double[] im) {
         int len = re.length;
         for (int i = 1, j = 0; i < len; i++) {
             int bit = len >> 1;
@@ -226,12 +238,16 @@ public abstract class AudioBaseband {
         return afc;
     }
 
-    /** Tuning display: SPEC_BINS values in dB over the median, from center - SPEC_SPAN/2 upwards. */
+    /** Tuning display: SPEC_BINS values in dB over the median, from center - span/2 upwards. */
     public void spectrum(float[] dst) {
-        double binHz = fs / FFT, floor = Math.max(median(SPEC_SPAN / 2), 1e-20);
+        spectrum(dst, median(span / 2));
+    }
+
+    final void spectrum(float[] dst, double noise) {
+        double binHz = fs / FFT, floor = Math.max(noise, 1e-20);
         for (int i = 0; i < SPEC_BINS; i++) {
-            double f0 = -SPEC_SPAN / 2 + i * SPEC_SPAN / SPEC_BINS;
-            int k0 = (int) Math.floor(f0 / binHz), k1 = (int) Math.floor((f0 + SPEC_SPAN / SPEC_BINS) / binHz);
+            double f0 = -span / 2 + i * span / SPEC_BINS;
+            int k0 = (int) Math.floor(f0 / binHz), k1 = (int) Math.floor((f0 + span / SPEC_BINS) / binHz);
             double p = 0;
             for (int k = k0; k <= Math.max(k0, k1); k++) p = Math.max(p, powerAt(k));
             dst[i] = p > 0 ? (float) (10 * Math.log10(p / floor)) : 0f;

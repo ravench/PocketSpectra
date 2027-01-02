@@ -360,6 +360,7 @@ fun PocketSpectraTheme(content: @Composable () -> Unit) {
         // the theme's text colour everywhere, also where no Surface/Scaffold sets a content colour
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.material3.LocalContentColor provides p.text,
+            LocalDialogBars provides dialogBars(),
             content = content,
         )
     }

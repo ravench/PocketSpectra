@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -136,9 +137,28 @@ class ThemeEquivalenceTest {
         apply(ThemeStyle.STANDARD, true)
     }
 
+    /**
+     * An entry of the overview may lie below the window's edge. performScrollTo() would wait for ever here, because
+     * the clock stands still; so the page is pushed step by step.
+     */
+    private fun scrollTo(node: SemanticsNodeInteraction) {
+        repeat(5) {
+            val n = node.fetchSemanticsNode()
+            val page = generateSequence(n.parent) { it.parent }
+                .firstOrNull { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null } ?: return
+            val below = n.positionInRoot.y + n.size.height - (page.positionInRoot.y + page.size.height)
+            if (below <= 0f) return
+            compose.runOnUiThread { page.config.getOrNull(SemanticsActions.ScrollBy)?.action?.invoke(0f, below) }
+            compose.mainClock.advanceTimeBy(600)
+            compose.waitForIdle()
+        }
+    }
+
     private fun click(text: String, icon: Boolean = false) {
         val m = if (icon) hasContentDescription(text) else hasText(text)
-        compose.onAllNodes(m and hasClickAction())[0].performClick()
+        val node = compose.onAllNodes(m and hasClickAction())[0]
+        scrollTo(node)
+        node.performClick()
         compose.waitForIdle()
     }
 

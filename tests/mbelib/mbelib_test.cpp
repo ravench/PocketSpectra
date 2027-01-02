@@ -7,6 +7,7 @@
 // rounding error), and in the AMBE decoder of D-STAR and the IMBE decoder of System Fusion Voice FR:
 // random frames through every decoder the app uses (as noise on the air gives them). Built with
 // AddressSanitizer and UndefinedBehaviorSanitizer by run_all.sh, which stop at the first bad read.
+// Last, the Hamming code of the IMBE frame: every single error has to be put right.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -58,6 +59,26 @@ int main() {
         }
         printf("   %s %d Zufallsrahmen %s: %d nicht endlich\n", notFinite ? "FAIL" : "OK  ", n, kinds[kind], notFinite);
         fails += notFinite != 0;
+    }
+    // Hamming(15,11) of IMBE 7200x4400: every single error of every code word is put right
+    {
+        int words = 0, wrong = 0;
+        for (int v = 0; v < 32768; v++) {
+            char w[15], o[15];
+            for (int k = 0; k < 15; k++) w[k] = (char)(v >> k & 1);
+            if (mbe_hamming1511(w, o) != 0) continue;
+            words++;
+            for (int p = 0; p < 15; p++) {
+                char e[15];
+                std::copy(w, w + 15, e);
+                e[p] ^= 1;
+                mbe_hamming1511(e, o);
+                if (!std::equal(w, w + 15, o)) wrong++;
+            }
+        }
+        const bool good = words == 2048 && !wrong;
+        printf("   %s Hamming(15,11): %d code words, %d of %d single errors not put right\n", good ? "OK  " : "FAIL", words, wrong, words * 15);
+        fails += !good;
     }
     // Hamming(15,11) of IMBE 7200x4400: every single error of every code word is put right
     {

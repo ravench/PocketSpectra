@@ -21,8 +21,8 @@ Pocket Spectra 是一款用于 RTL-SDR 接收器的无线电接收应用，集�
 • AIS：地图上的船舶
 • APRS：地图上的业余无线电位置
 • 探空仪（Vaisala RS41, Graw DFM, Meteomodem M10/M20）：探空气球的位置、高度和轨迹
-• FT8 和 FT4：短波业余无线电数字模式，显示呼号、网格定位、距离和已收到的电台列表
-• 其他解码器：POCSAG 和 FLEX 寻呼、DMR、dPMR、M17、D-STAR 和 System Fusion 数字语音、航空数据链 ACARS 和 VDL2、无线电电传 RTTY（DWD 天气报告、业余无线电）、PSK31、NAVTEX、LoRa（Meshtastic、MeshCore）、DCF77 授时信号、TETRA 网络显示（小区标识、业务和无线参数，不含通话）、Tetrapol 网络显示（基站系统信息，不含通话）、P25 网络显示（控制信道上的站点标识、信道规划和相邻站点，不含通话）
+• FT8、FT4、WSPR、JS8、Q65、MSK144、FST4 和 FST4W：业余无线电数字模式，显示呼号、网格定位、距离和已收到的电台列表
+• 其他解码器：POCSAG 和 FLEX 寻呼、DMR、dPMR、M17、D-STAR 和 System Fusion 数字语音、航空数据链 ACARS 和 VDL2、无线电电传 RTTY（DWD 天气报告、业余无线电）、PSK31、Olivia、Hell、MFSK、MT63、NAVTEX、LoRa（Meshtastic、MeshCore）、DCF77 授时信号、TETRA 网络显示（小区标识、业务和无线参数，不含通话）、Tetrapol 网络显示（基站系统信息，不含通话）、P25 网络显示（控制信道上的站点标识、信道规划和相邻站点，不含通话）
 • 频段规划、天线计算器、音频录音（WAV）和原始信号录制（cu8）
 • 界面语言：英语、德语、西班牙语、法语、葡萄牙语和中文
 

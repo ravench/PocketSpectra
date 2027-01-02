@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Every push to main, every release tag and every pull request: decoder programs rebuilt from third_party/ (must give the
 # committed files bit for bit), JUnit, lint, release build (unsigned) in the job "build"; the host signal tests
-# (tests/run_all.sh) in four jobs side by side, with "signal-tests" as their one result.
+# (tests/run_all.sh) in six jobs side by side, with "signal-tests" as their one result.
 # Actions are pinned to commits (the tag is in the comment); update both together.
 name: CI
 on:
@@ -20,18 +20,23 @@ concurrency:
 env:
   # The host signal tests, one line per job of "signal-shard". Every test of tests/run_all.sh is in
   # exactly one line ("signal-tests" checks that): a new test goes into the line that is shortest then.
-  # Balanced by the times of one run on main (seconds, 3940 in all; a job of four then takes
-  # 16 to 17 minutes plus one for its set-up):
-  #   1  iridium 624, wmbus 198, dcf77 77, tetra 48, lrpt 9, mbelib 2
+  # Times of one run on main when there were four jobs (seconds, 3940 in all, 16 to 17 minutes a job
+  # plus one for its set-up); 5 and 6 came with the modes for radio amateurs, on a faster machine about
+  # two thirds of these: rtty 128, sstv 132, tetra 363, js8 86, olivia 91, hell 86, mfsk 108
+  #   1  iridium 624, wmbus 198, lrpt 9, mbelib 2
   #   2  tetrapol 273, hdlc4800 215, mpt1327 150, p25 144, ysf 91, dstar 89
-  #   3  rtty 294, sstv 139, fax 128, dpmr 121, cw 106, ft8 92, apt 58, m17 58
-  #   4  the rest, none over 101; with dab, ism, adsb, pager, aprs, packet and selcall it has all
+  #   3  apt 58, m17 58
+  #   4  the rest, none over 101 (packet is longer since FX.25 and IL2P); with dab, ism, adsb, pager, aprs, packet and selcall it has all
   #      tests that need the recordings or the host builds of rtl_433, multimon-ng and dump1090,
   #      so those are fetched and built once
-  SHARD_1: iridium wmbus dcf77 tetra lrpt mbelib lora
-  SHARD_2: tetrapol hdlc4800 mpt1327 p25 p25voice tetravoice ysf dstar navtex
-  SHARD_3: rtty sstv fax dpmr cw ft8 apt m17 psk
+  #   5  rtty 294, sstv 139, fax 128, dpmr 121, cw 106, ft8 92
+  #   6  dcf77 77, tetra 48 (longer since "Auto" of digital voice)
+  SHARD_1: iridium wmbus lrpt mbelib lora q65 freedv
+  SHARD_2: tetrapol hdlc4800 mpt1327 p25 p25voice tetravoice ysf dstar navtex p25voice p25p2
+  SHARD_3: apt m17 psk msk144 fst4 domino mt63 atv ts dvbs dvbt dvbt2
   SHARD_4: dsp wfm snr tone scan spur search tunerfilter perf nr afc sonde sonde_dfm sonde_m10 sonde_m20 sonde_types vdl2 dmr nxdn rds ais acars engine dab ism adsb pager aprs packet selcall
+  SHARD_5: rtty sstv fax dpmr cw ft8 wspr js8 mfsk
+  SHARD_6: dcf77 tetra hfpacket olivia hell bpsk
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -123,11 +128,11 @@ jobs:
   # handed from one to the other. A failed job does not end the others, so one run shows every
   # failing group.
   signal-shard:
-    name: signal-tests (${{ matrix.shard }}/4)
+    name: signal-tests (${{ matrix.shard }}/6)
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     runs-on: ubuntu-24.04
     # a job takes 17 to 18 minutes on the runner the lines above were measured on; runners differ by
     # about half
@@ -162,7 +167,7 @@ jobs:
           tests=SHARD_${{ matrix.shard }}
           PERF_SECS=60 bash tests/run_all.sh ${!tests}
 
-  # One result for the four jobs above, for a required check: green only when all four passed and
+  # One result for the six jobs above, for a required check: green only when all six passed and
   # their lines together are the list of tests/run_all.sh, each test once.
   signal-tests:
     if: always()
@@ -177,8 +182,8 @@ jobs:
           all=$(grep -o 'TESTS=${\*:-[^}]*' tests/run_all.sh | sed 's/.*:-//')
           [ -n "$all" ] || { echo "Testliste in tests/run_all.sh nicht gefunden"; exit 1; }
           # lines with "<" are tests no job runs, lines with ">" are run twice or unknown to run_all.sh
-          diff <(tr ' ' '\n' <<<"$all" | sort) <(tr ' ' '\n' <<<"$SHARD_1 $SHARD_2 $SHARD_3 $SHARD_4" | sort)
-      - name: Ergebnis der vier Jobs
+          diff <(tr ' ' '\n' <<<"$all" | sort) <(tr ' ' '\n' <<<"$SHARD_1 $SHARD_2 $SHARD_3 $SHARD_4 $SHARD_5 $SHARD_6" | sort)
+      - name: Ergebnis der sechs Jobs
         env:
           RESULT: ${{ needs.signal-shard.result }}
         run: |

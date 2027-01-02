@@ -99,12 +99,12 @@ internal fun <T> ChipRow(label: String, choices: List<T>, selected: T, name: (T)
 
 /**
  * Audio spectrum of the receiver's passband (dB over its median) with the marks a decoder draws on
- * it; they get a function from Hz off the middle to x. [onTap] gets the Hz tapped; [key]: what it uses.
+ * it; they get a function from Hz off the middle to x. [onTap] gets the Hz tapped; [key]: what it uses,
+ * [span]: Hz shown.
  */
 @Composable
-internal fun AudioSpectrum(spectrum: FloatArray, key: Any?, onTap: (Double) -> Unit, marks: DrawScope.((Double) -> Float) -> Unit) {
-    val span = AudioBaseband.SPEC_SPAN
-    val strongest = strongestAudioSignal(spectrum)
+internal fun AudioSpectrum(spectrum: FloatArray, key: Any?, onTap: (Double) -> Unit, span: Double = AudioBaseband.SPEC_SPAN, marks: DrawScope.((Double) -> Float) -> Unit) {
+    val strongest = strongestAudioSignal(spectrum, span)
     Canvas(
         Modifier
             .fillMaxWidth()
@@ -135,13 +135,14 @@ internal fun AudioSpectrum(spectrum: FloatArray, key: Any?, onTap: (Double) -> U
 /**
  * Hz off the middle of the strongest bin of an audio spectrum (dB over its median), if it stands
  * at least 6 dB over the median as the PSK tap needs (PskBands.snap); null = no signal.
+ * [span]: Hz shown.
  */
-internal fun strongestAudioSignal(spectrum: FloatArray): Double? {
+internal fun strongestAudioSignal(spectrum: FloatArray, span: Double = AudioBaseband.SPEC_SPAN): Double? {
     if (spectrum.isEmpty()) return null
     val best = spectrum.indices.maxBy { spectrum[it] }
     if (spectrum[best] < 6f) return null
-    val bin = AudioBaseband.SPEC_SPAN / spectrum.size
-    return (best + 0.5) * bin - AudioBaseband.SPEC_SPAN / 2
+    val bin = span / spectrum.size
+    return (best + 0.5) * bin - span / 2
 }
 
 /** What the audio spectrum shows, for a screen reader: the strongest signal, [hz] off the middle (null: none). */

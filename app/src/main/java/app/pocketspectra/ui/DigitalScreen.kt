@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -28,6 +26,11 @@ import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Anchor
 import androidx.compose.material.icons.filled.CellTower
 import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Textsms
+import androidx.compose.material.icons.filled.Print
+import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.filled.Casino
+import androidx.compose.material.icons.filled.GridOn
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.FlightTakeoff
@@ -42,6 +45,8 @@ import androidx.compose.material.icons.filled.Router
 import androidx.compose.material.icons.filled.Satellite
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.SatelliteAlt
+import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Speed
@@ -127,8 +132,14 @@ val DIGITAL_MODES: List<DigitalMode> = listOf(
     DigitalMode("FAX", { tr("Fax") }, Icons.Default.Map, setOf(Function.FAX), channelHz = 3_000, zoom = 8f, tune = { Radio.setFax(it) }, focusable = true) { FaxScreen() },
     DigitalMode("RTTY", { "RTTY" }, Icons.Default.Keyboard, setOf(Function.RTTY), channelHz = 3_000, zoom = 8f, tune = { Radio.setRtty(Radio.rttySettings.value.copy(freq = it)) }, focusable = true) { RttyScreen() },
     DigitalMode("PSK", { "PSK31" }, Icons.Default.Forum, setOf(Function.PSK), channelHz = 3_000, zoom = 8f, tune = { Radio.setPsk(Radio.pskSettings.value.copy(freq = it)) }, focusable = true) { PskScreen() },
+    DigitalMode("OLIVIA", { "Olivia" }, Icons.Default.Textsms, setOf(Function.OLIVIA), channelHz = 3_000, zoom = 8f, tune = { Radio.setOlivia(Radio.oliviaSettings.value.copy(freq = it)) }, focusable = true) { OliviaScreen() },
+    DigitalMode("HELL", { "Hellschreiber" }, Icons.Default.Print, setOf(Function.HELL), channelHz = 3_000, zoom = 8f, tune = { Radio.setHell(Radio.hellSettings.value.copy(freq = it)) }, focusable = true) { HellScreen() },
+    DigitalMode("MFSK", { "MFSK" }, Icons.Default.Newspaper, setOf(Function.MFSK), channelHz = 3_000, zoom = 8f, tune = { Radio.setMfsk(Radio.mfskSettings.value.copy(freq = it)) }, focusable = true) { MfskScreen() },
+    DigitalMode("DOMINO", { "DominoEX" }, Icons.Default.Casino, setOf(Function.DOMINO), channelHz = 3_000, zoom = 8f, tune = { Radio.setDomino(Radio.dominoSettings.value.copy(freq = it)) }, focusable = true) { DominoScreen() },
+    DigitalMode("MT63", { "MT63" }, Icons.Default.GridOn, setOf(Function.MT63), channelHz = 3_000, zoom = 8f, tune = { Radio.setMt63(Radio.mt63Settings.value.copy(freq = it)) }, focusable = true) { Mt63Screen() },
     DigitalMode("NAVTEX", { "NAVTEX" }, Icons.Default.Anchor, setOf(Function.NAVTEX), channelHz = 3_000, zoom = 8f, tune = { Radio.setNavtex(it) }, focusable = true) { NavtexScreen() },
     DigitalMode("SAT", { tr("Satelliten") }, Icons.Default.Satellite, setOf(Function.WXSAT, Function.LRPT), channelHz = 40_000, zoom = 2f) { SatelliteScreen() },
+    DigitalMode("SATTLM", { tr("Sat-Telemetrie") }, Icons.Default.Sensors, setOf(Function.SATTLM), channelHz = 12_500, zoom = 8f, tune = { Radio.setSatTlm(Radio.satTlmSettings.value.copy(freq = it)) }, focusable = true) { SatTelemetryScreen() },
     DigitalMode("AIS", { "AIS" }, Icons.Default.DirectionsBoat, setOf(Function.AIS)) { AisScreen() },
     DigitalMode("ACARS", { "ACARS" }, Icons.Default.FlightTakeoff, setOf(Function.ACARS)) { AcarsScreen() },
     // any frequency (packet radio on CB channels 24/25, 10 m …), the usual ones are chips on the screen
@@ -163,6 +174,26 @@ val DIGITAL_MODES: List<DigitalMode> = listOf(
     DigitalMode("WMBUS", { "Wireless M-Bus" }, Icons.Default.Speed, setOf(Function.WMBUS), channelHz = 200_000, zoom = 2f) { WmbusScreen() },
     DigitalMode("LORA", { "LoRa" }, Icons.Default.Hub, setOf(Function.LORA), channelHz = 250_000, zoom = 2f) { LoraScreen() },
     DigitalMode("IRIDIUM", { "Iridium" }, Icons.Default.SatelliteAlt, setOf(Function.IRIDIUM), channelHz = 41_667) { IridiumScreen() },
+    // FM (ATV) needs a HackRF, AM runs on every stick; its frequencies go up to the HackRF's 6 GHz
+    DigitalMode(
+        "TV", { tr("Analog-TV") }, Icons.Default.Tv, setOf(Function.TV), tune = { hz -> Radio.setTv(Radio.tvSettings.value.copy(freq = hz)) },
+        range = 40_000_000L..app.pocketspectra.sdr.TvRunner.HACKRF_MAX_HZ, spectrum = { TvSpectrum() },
+    ) { TvScreen() },
+    // frequencies on the air: a converter's oscillator lies between them and the stick
+    DigitalMode(
+        "DVBS", { "DVB-S/S2" }, Icons.Default.LiveTv, setOf(Function.DVBS), tune = { hz -> Radio.setDvbs(Radio.dvbsSettings.value.copy(freq = hz)) },
+        range = 40_000_000L..app.pocketspectra.sdr.DvbsSettings.MAX_HZ, spectrum = { DvbsSpectrum() },
+    ) { DvbsScreen() },
+    // the usual channels need a HackRF, the narrow ones of radio amateurs run on every stick
+    DigitalMode(
+        "DVBT", { "DVB-T" }, Icons.Default.LiveTv, setOf(Function.DVBT), tune = { hz -> Radio.setDvbt(Radio.dvbtSettings.value.copy(freq = hz)) },
+        range = 40_000_000L..app.pocketspectra.sdr.TvRunner.HACKRF_MAX_HZ, spectrum = { DvbtSpectrum() },
+    ) { DvbtScreen() },
+    // 1.7 MHz on every stick, the usual channels with a HackRF
+    DigitalMode(
+        "DVBT2", { "DVB-T2" }, Icons.Default.LiveTv, setOf(Function.DVBT2), tune = { hz -> Radio.setDvbt2(Radio.dvbt2Settings.value.copy(freq = hz)) },
+        range = 40_000_000L..app.pocketspectra.sdr.TvRunner.HACKRF_MAX_HZ, spectrum = { Dvbt2Spectrum() },
+    ) { Dvbt2Screen() },
     // only with a HackRF One or rad1o (the screen says so otherwise); the ten carriers in place of a spectrum
     DigitalMode("DECT", { tr("DECT-Belegung") }, Icons.Default.Phone, setOf(Function.DECT), spectrum = { DectBandBars() }) { DectScreen() },
 )
@@ -254,7 +285,7 @@ fun DigitalScreen(fixedId: String? = null) {
     val cfg = androidx.compose.ui.platform.LocalConfiguration.current
     CompositionLocalProvider(LocalDigitalFrame provides true) {
         val twoPane = digitalTwoPane(cfg.screenWidthDp, cfg.screenHeightDp, m.id)
-        // all decoders by frequency; a high wide window has them beside the decoder anyway
+        // all decoders by frequency; a very high wide window has them beside the decoder anyway
         val overview by BandNav.digital.collectAsState()
         if (overview && fixedId == null && !(twoPane && cfg.screenHeightDp >= WRAP_DECODERS_DP)) {
             val running = DIGITAL_MODES.firstOrNull { fn in it.fns }
@@ -267,15 +298,14 @@ fun DigitalScreen(fixedId: String? = null) {
         // wide windows (tablet, laptop): the spectrum large on the left, the decoders on the right;
         // the maps (ADS-B, APRS) keep the whole width
         if (twoPane) {
-            Row(Modifier.fillMaxSize()) {
-                Column(Modifier.weight(1.25f).fillMaxHeight()) { DigitalFrame(m, wide = true) }
-                Column(Modifier.weight(1f).widthIn(max = 640.dp).fillMaxHeight()) {
-                    // a low wide window (a car radio, 1024 x 600): one row, as in one pane; all the
-                    // decoders by range took about half its height
+            TwoPanes("quer-digital", { (it / 2.25f).coerceAtMost(640f) }, { DigitalFrame(m, wide = true) }) {
+                Column(Modifier.fillMaxSize()) {
+                    // one row, as in one pane: all the decoders by range took half the height of a
+                    // tablet held sideways, away from the decoder's own list
                     if (fixedId == null && cfg.screenHeightDp < WRAP_DECODERS_DP) DecoderRow(m, fn)
                     else if (fixedId == null) BandGroupsCompact(decoderGroups(m, fn), Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp))
                     SatTrackLine(m)
-            Box(Modifier.weight(1f)) { m.screen() }
+                    Box(Modifier.weight(1f)) { m.screen() }
                 }
             }
             return@CompositionLocalProvider
@@ -297,8 +327,8 @@ fun DigitalScreen(fixedId: String? = null) {
 private fun DecoderRow(m: DigitalMode, fn: Function) =
     BandRow(decoderGroups(m, fn), decoderBand(m.id), { BandNav.digital.value = true }, Modifier.padding(start = 16.dp, bottom = 4.dp).testTag(DECODER_ROW_TAG))
 
-/** Two panes: from this window height all the decoders are shown as wrapping chips, below it as one row. */
-internal const val WRAP_DECODERS_DP = 720
+/** Two panes: from this window height all the decoders (Analog: all the bands) are shown as wrapping chips, below it as one row. */
+internal const val WRAP_DECODERS_DP = 1000
 
 /** Below this window height (a phone held sideways) Digital saves height: see [digitalSpectrumFraction]. */
 internal const val LOW_WINDOW_DP = 480
@@ -333,9 +363,10 @@ private fun DigitalFrame(m: DigitalMode, wide: Boolean = false) {
     val heightDp = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
     // a low window (a phone held sideways): the quick-select entries beside the frequency
     val low = heightDp < LOW_WINDOW_DP
+    val tall = tallTablet()
     if (wide) {
         // two panes: the spectrum fills the left column to its bottom, at any window size
-        Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp)) {
+        Column(Modifier.fillMaxSize().padding(start = 16.dp, top = 4.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
                 Surface(
                     color = Surface2, shape = RoundedCornerShape(Corner.M), modifier = Modifier.weight(1f)
@@ -357,12 +388,18 @@ private fun DigitalFrame(m: DigitalMode, wide: Boolean = false) {
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp)) {
             // closed: only a line with the frequency, the decoder (a map, a list) gets the room
             SpectrumSizer(
-                key = m.id,
+                key = spectrumKey(m.id),
                 // ADS-B: the map first, the spectrum opens with the handle
-                defaultDp = when (m.id) { "ADSB", "APRS" -> 0; "DAB" -> 80; else -> 120 },
+                // (upright tablet: a third of the window, less over a map or the station list)
+                defaultDp = when (m.id) {
+                    "ADSB", "APRS" -> 0
+                    "AIS", "SONDE", "LORA", "DAB" -> if (tall) heightDp / 6 else if (m.id == "DAB") 80 else 120
+                    else -> if (tall) heightDp / 3 else 120
+                },
                 closedLabel = freq?.let { formatFreq(it) },
                 // frequency line, spectrum, decoder row and the decoder's own start must stay visible
-                maxFraction = digitalSpectrumFraction(heightDp),
+                // (sideways tablet: a map below gets more of the height)
+                maxFraction = if (tall) 0.55f else digitalSpectrumFraction(heightDp).let { if (mapWide()) minOf(it, 0.25f) else it },
                 header = {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
                         Surface(

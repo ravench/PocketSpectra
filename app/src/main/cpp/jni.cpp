@@ -15,13 +15,16 @@
 #include "engine.h"
 #include "ft8_rx.h"
 #include "packet.h"
+#include "bpsk.h"
 #include "dstar.h"
 #include "dmr_voice.h"
 #include "p25_voice.h"
+#include "p25p2_voice.h"
 #include "tetra_voice.h"
 #include "ysf.h"
 #include "m17.h"
 #include "m17_voice.h"
+#include "freedv_rx.h"
 #include "tetra.h"
 #include "tetrapol.h"
 #include "p25.h"
@@ -226,23 +229,70 @@ JNIEXPORT jstring JNICALL FN(cwPoll)(JNIEnv* env, jobject) { return javaString(e
 JNIEXPORT jint JNICALL FN(cwWpm)(JNIEnv*, jobject) { return E().analog.cw.wpm(); }
 // 9600 Bd packet radio (G3RUH) on the NFM discriminator; kept here, fed through the receiver's sink
 static PacketDecoder packetRx;
-JNIEXPORT void JNICALL FN(setPacketDecoder)(JNIEnv*, jobject, jboolean on) {
+// FX.25 and IL2P beside the plain frames that multimon-ng (1200 Bd) and HfPacketDecoder (300 Bd) read
+static AfskFecDecoder packetAfsk;
+static HfFecDecoder packetHf;
+/** 9600: all frames; 1200: those with FEC; 300: those with FEC, from packetBits(); 0: off. */
+JNIEXPORT void JNICALL FN(setPacketDecoder)(JNIEnv*, jobject, jint baud) {
     E().analog.setDiscriminatorSink(nullptr);  // waits for a feed() in progress
-    if (!on) return;
-    packetRx.reset();
-    E().analog.setDiscriminatorSink([](const float* x, size_t n) { packetRx.feed(x, n); });
+    packetRx.reset();  // all of them: nothing of the speed before may come out at the new one
+    packetAfsk.reset();
+    packetHf.reset();
+    if (baud == 9600) E().analog.setDiscriminatorSink([](const float* x, size_t n) { packetRx.feed(x, n); });
+    else if (baud == 1200) E().analog.setDiscriminatorSink([](const float* x, size_t n) { packetAfsk.feed(x, n); });
 }
-/** AX.25 frames since the last call, one per line, as hex digits (without the CRC). */
+/** The next bits (bytes 0 or 1) of one of HfPacketDecoder's receivers. */
+JNIEXPORT void JNICALL FN(packetBits)(JNIEnv* env, jobject, jint branch, jbyteArray bits) {
+    std::vector<uint8_t> b((size_t)env->GetArrayLength(bits));
+    env->GetByteArrayRegion(bits, 0, (jsize)b.size(), (jbyte*)b.data());
+    packetHf.bits(branch, b.data(), b.size());
+}
+/** AX.25 frames since the last call, one per line: hex digits (without the CRC), then for frames with
+ *  FEC " F" (FX.25), " I" (IL2P) or " C" (IL2P with CRC) and the number of bytes corrected. */
 JNIEXPORT jstring JNICALL FN(packetPoll)(JNIEnv* env, jobject) {
     std::string s;
-    for (auto& f : packetRx.poll()) {
-        for (uint8_t b : f) {
+    auto put = [&s](const std::vector<PacketFrame>& frames) {
+        for (auto& f : frames) {
+            for (uint8_t b : f.data) {
+                s += "0123456789ABCDEF"[b >> 4];
+                s += "0123456789ABCDEF"[b & 15];
+            }
+            if (f.kind != PacketFrame::Plain) s = s + ' ' + " FIC"[f.kind] + ' ' + std::to_string(f.fixed);
+            s += '\n';
+        }
+    };
+    put(packetRx.poll());
+    put(packetAfsk.poll());
+    put(packetHf.poll());
+    return javaString(env, s);
+}
+// BPSK telemetry of satellites: decoder kept here, fed with the complex channel samples (AM filter)
+static BpskDecoder bpskRx;
+JNIEXPORT void JNICALL FN(setBpskDecoder)(JNIEnv*, jobject, jint baud) {  // 1200, 2400, 4800, 9600; 0 off
+    E().analog.setIqSink(nullptr);  // waits for a feed() in progress
+    if (baud <= 0) return;
+    bpskRx.setBaud(baud);
+    E().analog.setIqSink([](const std::complex<float>* x, size_t n) { bpskRx.feed(x, n); });
+}
+/** Frames since the last call, one per line: "F errors hex" (AO-40 FEC, 256 bytes) or "A 0 hex" (AX.25 without the CRC). */
+JNIEXPORT jstring JNICALL FN(bpskPoll)(JNIEnv* env, jobject) {
+    std::string s;
+    for (auto& f : bpskRx.poll()) {
+        s += (f.fec ? "F " : "A ") + std::to_string(f.errors) + " ";
+        for (uint8_t b : f.data) {
             s += "0123456789ABCDEF"[b >> 4];
             s += "0123456789ABCDEF"[b & 15];
         }
         s += '\n';
     }
     return javaString(env, s);
+}
+/** quality 0..1, offset in the channel in Hz */
+JNIEXPORT jfloatArray JNICALL FN(bpskState)(JNIEnv* env, jobject) {
+    const jfloat v[2] = {bpskRx.quality(), bpskRx.offsetHz()};
+    jfloatArray a = env->NewFloatArray(2);
+    if (a) env->SetFloatArrayRegion(a, 0, 2, v);
+    return a;
 }
 JNIEXPORT void JNICALL FN(setVdl2Decoder)(JNIEnv*, jobject, jboolean on) { E().analog.setVdl2Decoder(on); }
 /** VDL2 messages, records separated by 0x1E, fields by 0x1F:
@@ -275,6 +325,8 @@ JNIEXPORT void JNICALL FN(setNxdnDecoder)(JNIEnv*, jobject, jint baud) { E().ana
 static DstarDecoder dstarRx;
 static YsfDecoder ysfRx;
 static P25VoiceDecoder p25VoiceRx;
+static P25Phase2Decoder p25p2Rx;  // beside phase 1 wherever that runs
+static DmrVoice p25p2Voice[2];    // one speaker per time slot
 static TetraVoice tetraVoiceRx;
 static DmrVoice dvVoice;  // used only on the processing thread, inside the sink
 // The automatic choice of the digital voice mode (voice_auto.h): all voice decoders side by side,
@@ -306,6 +358,15 @@ static void p25Speech(const char f[8][23], bool first) {
     dvVoice.imbe(f, pcm);
     E().analog.voicePcm(1, pcm);
 }
+static void p25p2Speech(int slot, const char f[4][24], bool first) {
+    bool fresh = false;  // another mode spoke last
+    if (!voiceAuto.speaks(VoiceAuto::P25Voice, fresh)) return;
+    if (fresh) for (DmrVoice& v : p25p2Voice) v.reset();
+    else if (first) p25p2Voice[slot - 1].reset();
+    float pcm[160];
+    p25p2Voice[slot - 1].frame(f, pcm);
+    E().analog.voicePcm(slot, pcm);
+}
 static void tetraSpeech(const float* pcm8k, bool first) {
     if (!voiceAuto.speaks(VoiceAuto::TetraTalk, first)) return;
     float pcm[160];
@@ -324,9 +385,10 @@ JNIEXPORT void JNICALL FN(setSignallingDecoder)(JNIEnv*, jobject, jint which) { 
         ysfRx.setVoiceSink(ysfSpeech);
         E().analog.setSignallingSink([](const float* x, size_t n) { ysfRx.feed(x, n); });
     } else if (which == 3) {
-        { std::lock_guard<std::mutex> l(voiceRetuneMtx); p25VoiceRx.reset(); }
+        { std::lock_guard<std::mutex> l(voiceRetuneMtx); p25VoiceRx.reset(); p25p2Rx.reset(); }
         p25VoiceRx.setVoiceSink(p25Speech);
-        E().analog.setSignallingSink([](const float* x, size_t n) { p25VoiceRx.feed(x, n); });
+        p25p2Rx.setVoiceSink(p25p2Speech);
+        E().analog.setSignallingSink([](const float* x, size_t n) { p25VoiceRx.feed(x, n); p25p2Rx.feed(x, n); });
     } else if (which == 4) {
         { std::lock_guard<std::mutex> l(voiceRetuneMtx); tetraVoiceRx.reset(); }
         tetraVoiceRx.setVoiceSink(tetraSpeech);
@@ -510,6 +572,84 @@ JNIEXPORT jbyteArray JNICALL FN(dectPoll)(JNIEnv* env, jobject) {
     env->SetByteArrayRegion(out, 0, (jsize)r.size(), reinterpret_cast<const jbyte*>(r.data()));
     return out;
 }
+// Analogue television (engine mode Tv): FM or AM, de-emphasis
+JNIEXPORT void JNICALL FN(tvConfig)(JNIEnv*, jobject, jboolean fm, jboolean deemph) {
+    E().tv.setDeemphasis(deemph);
+    E().setTv(fm);
+}
+// its state: [lines (0: no line sync), fields, colour, interlaced, inverted, SNR in tenths of a dB,
+// pictures, sound carrier in Hz (0: none), carrier's offset in Hz (AM), FM]
+JNIEXPORT jintArray JNICALL FN(tvStatus)(JNIEnv* env, jobject) {
+    const Cvbs::Status s = E().tv.video.status();
+    const jint v[10] = {s.locked ? s.lines : 0, s.fields, s.colour, s.interlaced, s.inverted, (jint)(10 * s.snrDb), (jint)s.frames,
+                        E().tv.soundHz(), (jint)E().tv.carrierHz(), E().tv.fm()};
+    jintArray out = env->NewIntArray(10);
+    if (out) env->SetIntArrayRegion(out, 0, 10, v);
+    return out;
+}
+// The last picture into px (720 x 576, ARGB) when newer than seq: number * 1000 + height; else 0
+JNIEXPORT jlong JNICALL FN(tvPicture)(JNIEnv* env, jobject, jintArray px, jlong seq) {
+    static thread_local std::vector<uint32_t> buf;
+    uint32_t s = (uint32_t)seq;
+    int h = 0;
+    if (!E().tv.video.picture(buf, &h, &s) || env->GetArrayLength(px) < (jsize)buf.size()) return 0;
+    env->SetIntArrayRegion(px, 0, (jsize)buf.size(), reinterpret_cast<const jint*>(buf.data()));
+    return (jlong)s * 1000 + h;
+}
+// DVB-S/S2 (engine mode Dvbs): input rate, symbol rate (0: automatic), the signal's place from the
+// stick's centre, how far around it to look
+JNIEXPORT void JNICALL FN(dvbsConfig)(JNIEnv*, jobject, jint rate, jint symbolRate, jint offsetHz, jint rangeHz) { E().setDvbs(rate, symbolRate, offsetHz, rangeHz); }
+static jbyteArray bytesOf(JNIEnv* env, const std::string& r) {
+    jbyteArray out = env->NewByteArray((jsize)r.size());
+    if (out) env->SetByteArrayRegion(out, 0, (jsize)r.size(), reinterpret_cast<const jbyte*>(r.data()));
+    return out;
+}
+// its state, fields separated by 0x1F (DvbsRx::state)
+JNIEXPORT jbyteArray JNICALL FN(dvbsPoll)(JNIEnv* env, jobject) { return bytesOf(env, E().dvbs.state()); }
+// some symbols after the carrier recovery: x, y, x, y ...
+JNIEXPORT jfloatArray JNICALL FN(dvbsPoints)(JNIEnv* env, jobject) {
+    const std::vector<cf> p = E().dvbs.points();
+    jfloatArray out = env->NewFloatArray((jsize)(2 * p.size()));
+    if (out) env->SetFloatArrayRegion(out, 0, (jsize)(2 * p.size()), reinterpret_cast<const jfloat*>(p.data()));
+    return out;
+}
+// DVB-T (engine mode Dvbt): input rate, channel width, the channel's middle from the stick's centre,
+// the second stream of a hierarchical signal
+JNIEXPORT void JNICALL FN(dvbtConfig)(JNIEnv*, jobject, jint rate, jint widthHz, jint offsetHz, jboolean low) { E().setDvbt(rate, widthHz, offsetHz, low); }
+JNIEXPORT jbyteArray JNICALL FN(dvbtPoll)(JNIEnv* env, jobject) { return bytesOf(env, E().dvbt.state()); }
+// DVB-T2 (engine mode Dvbt2): input rate, channel width, the channel's middle from the stick's centre,
+// the PLP to follow (-1: the first with data)
+JNIEXPORT void JNICALL FN(dvbt2Config)(JNIEnv*, jobject, jint rate, jint widthHz, jint offsetHz, jint plp) { E().setDvbt2(rate, widthHz, offsetHz, plp); }
+JNIEXPORT jbyteArray JNICALL FN(dvbt2Poll)(JNIEnv* env, jobject) { return bytesOf(env, E().dvbt2.state()); }
+// The transport stream player (ts_player.h), for every receiver that feeds it
+JNIEXPORT jbyteArray JNICALL FN(tsPoll)(JNIEnv* env, jobject) { return bytesOf(env, E().ts.state()); }
+JNIEXPORT void JNICALL FN(tsSelect)(JNIEnv*, jobject, jint service) { E().ts.select(service); }
+// The next access unit of H.264 or H.265 into the direct buffer; info: [stream type, time stamp in
+// 90 kHz (tsClock() says when that is), 1 parameter sets in it (2: first after a gap), width, height]. Returns its size, 0: none, -size: too large.
+JNIEXPORT jint JNICALL FN(tsVideoUnit)(JNIEnv* env, jobject, jobject buf, jlongArray info) {
+    uint8_t* p = static_cast<uint8_t*>(env->GetDirectBufferAddress(buf));
+    if (!p) return 0;
+    TsPlayer::Unit u;
+    const long n = E().ts.videoUnit(p, (size_t)env->GetDirectBufferCapacity(buf), &u);
+    if (n > 0) {
+        const jlong v[5] = {u.codec, u.pts, u.key, u.size.w, u.size.h};
+        env->SetLongArrayRegion(info, 0, 5, v);
+    }
+    return (jint)n;
+}
+// Monotonic time in ns of the time stamp 0
+JNIEXPORT jlong JNICALL FN(tsClock)(JNIEnv*, jobject) { return E().ts.showAt(0); }
+// The MPEG-1/2 picture due now as ARGB, null: no new one; info: [width, height, pixel aspect w, h]
+JNIEXPORT jintArray JNICALL FN(tsPicture)(JNIEnv* env, jobject, jintArray info) {
+    static thread_local std::vector<uint32_t> buf;
+    Mpeg2Video::Size s;
+    if (!E().ts.picture(buf, &s)) return nullptr;
+    const jint v[4] = {s.w, s.h, s.parW, s.parH};
+    env->SetIntArrayRegion(info, 0, 4, v);
+    jintArray out = env->NewIntArray((jsize)buf.size());
+    if (out) env->SetIntArrayRegion(out, 0, (jsize)buf.size(), reinterpret_cast<const jint*>(buf.data()));
+    return out;
+}
 // LoRa receiver (engine mode Lora): what to receive, "hz,bw,sf;hz,bw,sf"
 JNIEXPORT void JNICALL FN(loraConfig)(JNIEnv* env, jobject, jstring s) {
     const char* c = env->GetStringUTFChars(s, nullptr);
@@ -536,6 +676,8 @@ JNIEXPORT jbyteArray JNICALL FN(iridiumPoll)(JNIEnv* env, jobject) {
 // M17: decoder and Codec 2 speech kept here, fed through the receiver's signalling sink; the
 // speech goes to the same output as DMR's (voicePcm, then level, 48 kHz and playout buffer)
 static M17Decoder m17Rx;
+static FreedvReceiver freedvRx;
+static std::atomic<bool> freedvRetuned{false};
 static M17Voice m17Voice;  // used only on the processing thread, inside the sink
 // Every frequency change of the receiver (AnalogRx::voiceRetuned, under its lock): the decoders
 // kept here end a call when it is another channel, as the ones inside AnalogRx do
@@ -545,6 +687,8 @@ static void voiceRetuned(int64_t hz) {
     ysfRx.retuned(hz);
     m17Rx.retuned(hz);
     p25VoiceRx.retuned(hz);
+    p25p2Rx.retuned(hz);
+    freedvRetuned = true;
     tetraVoiceRx.retuned(hz);
     voiceAuto.retuned(hz);
 }
@@ -563,6 +707,36 @@ JNIEXPORT void JNICALL FN(setM17Decoder)(JNIEnv*, jobject, jboolean on) {
     m17Rx.setVoiceSink(m17Speech);
     E().analog.setSignallingSink([](const float* x, size_t n) { m17Rx.feed(x, n); });
 }
+// FreeDV on the USB/LSB audio of the radio. Its speech plays while a mode is held, the SSB audio else.
+JNIEXPORT void JNICALL FN(setFreedvDecoder)(JNIEnv*, jobject, jboolean on) {
+    E().analog.setSsbVoice(nullptr);  // waits for a feed() in progress
+    if (!on) { freedvRx.start(0); return; }
+    freedvRx.start((1u << FreedvReceiver::kModes) - 1);
+    freedvRetuned = false;
+    E().analog.setSsbVoice([speech = std::vector<int16_t>(), pos = (size_t)0](const float* x, size_t n) mutable {
+        if (freedvRetuned.exchange(false)) { freedvRx.retuned(); speech.clear(); pos = 0; }
+        freedvRx.feed(x, n, speech);
+        // 20 ms at a time: 8 kHz, of RADE 16 kHz
+        const size_t frame = freedvRx.wide() ? 320 : 160;
+        for (; speech.size() - pos >= frame; pos += frame) {
+            float pcm[320];
+            for (size_t i = 0; i < frame; i++) pcm[i] = speech[pos + i];
+            if (frame == 320) E().analog.voicePcm16(pcm); else E().analog.voicePcm(1, pcm);
+        }
+        speech.erase(speech.begin(), speech.begin() + (long)pos);
+        pos = 0;
+        if (freedvRx.state().mode < 0) speech.clear();
+        return freedvRx.state().mode >= 0;
+    });
+}
+// "mode|SNR in dB|text of the station", mode: 0 1600, 1 700C, 2 700D, 3 700E, 4 RADE V1, 5 RADE V2; empty while none is held
+JNIEXPORT jstring JNICALL FN(freedvState)(JNIEnv* env, jobject) {
+    const FreedvReceiver::State s = freedvRx.state();
+    if (s.mode < 0) return javaString(env, "");
+    char b[128];
+    snprintf(b, sizeof b, "%d|%.0f|%s", s.mode, s.snrDb, s.text.c_str());
+    return javaString(env, b);
+}
 // mask: bit k = the voice mode of ordinal k (DMR, dPMR, NXDN48, NXDN96, D-STAR, YSF, M17, P25,
 // TETRA) is a candidate, bit 9 = recognise TETRA, Tetrapol and P25, bit 10 = play analogue FM when the channel
 // carries no digital signal; 0 = off (the decoder switches apply)
@@ -575,6 +749,7 @@ JNIEXPORT void JNICALL FN(setVoiceAuto)(JNIEnv*, jobject, jint mask) {
     dstarRx.setVoiceSink(dstarSpeech);
     ysfRx.setVoiceSink(ysfSpeech);
     p25VoiceRx.setVoiceSink(p25Speech);
+    p25p2Rx.setVoiceSink(p25p2Speech);
     tetraVoiceRx.setVoiceSink(tetraSpeech);
     VoiceAuto::Decoders d;
     d.dmr = &E().analog.dmr;
@@ -588,6 +763,7 @@ JNIEXPORT void JNICALL FN(setVoiceAuto)(JNIEnv*, jobject, jint mask) {
     d.tetrapol = &tetrapolRx;
     d.p25 = &p25Rx;
     d.p25Voice = &p25VoiceRx;
+    d.p25Phase2 = &p25p2Rx;
     d.tetraVoice = &tetraVoiceRx;
     voiceAuto.start((unsigned)mask, d);
     E().analog.setVoiceAuto([](const cf* pre, const cf* chan, const float* disc, size_t n, int hz, bool carrier) { voiceAuto.feed(pre, chan, disc, n, hz, carrier); },
@@ -612,7 +788,9 @@ JNIEXPORT jfloatArray JNICALL FN(voiceAutoPoll)(JNIEnv* env, jobject) {
  *  M17: M|kind(V start / H more known / E end)|source|destination|type|CAN|encrypted|signed|latitude|longitude|originator|reflector|text
  *  (type: V voice 3200, W voice + data 1600, D data, P packet, empty = LSF not yet received; CAN -1 = unknown;
  *  each M record tells all that is known of the transmission; the text is the last field and holds no '|')
- *  P25: A|kind(V start / H more known / E end)|NAC|caller|talk group or called unit|group|encrypted|emergency (IDs 0 = not known yet)
+ *  P25: A|kind(V start / H more known / E end)|NAC|caller|talk group or called unit|group|encrypted|emergency|time slot (IDs 0 = not known yet; slot 1/2 in phase 2, 0 in phase 1)
+ *  P25 phase 2: T|state|WACN|system ID|NAC while such a signal is there; state 1 = the values its scrambling needs are
+ *  not found (yet), nothing of it can be read, the values are 0; 2 = read with these values
  *  TETRA: T|kind(V start / H more known / E end)|1 Direct Mode or 0 base station|timeslot|MCC|MNC|caller|called group or radio|encrypted
  *  DMR Capacity Plus: C|cc|linked|rest LSN|site|neighbours as site:rest separated by ','|busy logical slots as
  *  LSN:G:talk group or LSN:P:radio ID (private or data call) separated by ',' ("" none, "?" not known); 0 = not known.
@@ -676,7 +854,16 @@ JNIEXPORT jstring JNICALL FN(digitalVoicePoll)(JNIEnv* env, jobject) {
         s += line;
     }
     for (auto& e : p25VoiceRx.poll()) {
-        snprintf(line, sizeof line, "A|%c|%d|%u|%u|%d|%d|%d\n", kKind[e.kind], e.nac, e.src, e.dst, e.group ? 1 : 0, e.encrypted ? 1 : 0, e.emergency ? 1 : 0);
+        snprintf(line, sizeof line, "A|%c|%d|%u|%u|%d|%d|%d|0\n", kKind[e.kind], e.nac, e.src, e.dst, e.group ? 1 : 0, e.encrypted ? 1 : 0, e.emergency ? 1 : 0);
+        s += line;
+    }
+    for (auto& e : p25p2Rx.poll()) {
+        snprintf(line, sizeof line, "A|%c|%d|%u|%u|%d|%d|%d|%d\n", kKind[e.kind], e.nac, e.src, e.dst, e.group ? 1 : 0, e.encrypted ? 1 : 0, e.emergency ? 1 : 0, e.slot);
+        s += line;
+    }
+    const P25Phase2Decoder::Status p2 = p25p2Rx.status();
+    if (p2.state != P25Phase2Decoder::Status::None && voiceAuto.plays(VoiceAuto::P25Voice)) {
+        snprintf(line, sizeof line, "T|%d|%d|%d|%d\n", p2.state, p2.wacn, p2.sysid, p2.nac);
         s += line;
     }
     for (auto& e : tetraVoiceRx.poll()) {
@@ -715,14 +902,19 @@ JNIEXPORT void JNICALL FN(setVolume)(JNIEnv*, jobject, jfloat v) { E().audio.set
 
 // Sync words of the digital voice decoders found so far (the channel scan checks whether a
 // channel carries the chosen mode); M17 counts frames that passed their checks
-JNIEXPORT jlong JNICALL FN(voiceSyncs)(JNIEnv*, jobject) { return E().analog.dmr.syncs() + E().analog.dpmr.syncs() + E().analog.nxdn.syncs() + E().analog.nxdnHi.syncs() + dstarRx.syncs() + ysfRx.syncs() + m17Rx.syncs() + p25VoiceRx.syncs() + tetraVoiceRx.good(); }
+JNIEXPORT jlong JNICALL FN(voiceSyncs)(JNIEnv*, jobject) { return E().analog.dmr.syncs() + E().analog.dpmr.syncs() + E().analog.nxdn.syncs() + E().analog.nxdnHi.syncs() + dstarRx.syncs() + ysfRx.syncs() + m17Rx.syncs() + p25VoiceRx.syncs() + p25p2Rx.syncs() + tetraVoiceRx.good(); }
+// the phase that was heard last (a channel carries one of them)
+static float p25Dc() {
+    const P25Phase2Decoder::Status s = p25p2Rx.status();
+    return s.state != P25Phase2Decoder::Status::None || p25VoiceRx.syncs() == 0 ? p25p2Rx.syncDc() : p25VoiceRx.syncDc();
+}
 // How far beside the tuned frequency the carrier was at the last sync of a decoder (Hz, positive:
 // above): 0 DMR, 1 dPMR, 2 NXDN (the NXDN96 one when the automatic choice found NXDN96), 3 D-STAR,
 // 4 System Fusion, 5 M17, 6 P25 (TETRA tells none: 0); the discriminator's DC there
 JNIEXPORT jfloat JNICALL FN(voiceOffsetHz)(JNIEnv*, jobject, jint decoder) {
     const NxdnDecoder& nxdn = voiceAuto.on() && voiceAuto.plays(VoiceAuto::Nxdn96) ? E().analog.nxdnHi : E().analog.nxdn;
     const float dc = decoder == 0 ? E().analog.dmr.syncDc() : decoder == 1 ? E().analog.dpmr.syncDc() : decoder == 2 ? nxdn.syncDc()
-                   : decoder == 3 ? dstarRx.syncDc() : decoder == 4 ? ysfRx.syncDc() : decoder == 5 ? m17Rx.syncDc() : decoder == 6 ? p25VoiceRx.syncDc() : 0.f;
+                   : decoder == 3 ? dstarRx.syncDc() : decoder == 4 ? ysfRx.syncDc() : decoder == 5 ? m17Rx.syncDc() : decoder == 6 ? p25Dc() : 0.f;
     return dc * 10000.f;  // nfmScale: 1.0 = 10 kHz
 }
 // NFM tone squelch: mode 0 noise, 1 CTCSS (tone index), 2 DCS (code, negative = inverted)
@@ -737,6 +929,7 @@ JNIEXPORT jintArray JNICALL FN(toneHeard)(JNIEnv* env, jobject) {
 }
 JNIEXPORT void JNICALL FN(setAnalogNarrow)(JNIEnv*, jobject, jboolean on, jboolean restart) { E().setAnalogNarrow(on, restart); }
 JNIEXPORT jlong JNICALL FN(analogTune)(JNIEnv*, jobject, jlong hz) { return E().analogTune(hz); }
+JNIEXPORT jlong JNICALL FN(analogFollow)(JNIEnv*, jobject, jlong hz) { return E().analogFollow(hz); }
 JNIEXPORT void JNICALL FN(setHwFrequency)(JNIEnv*, jobject, jlong hz) { E().setHwFrequency(hz); }
 JNIEXPORT jlong JNICALL FN(centerFrequency)(JNIEnv*, jobject) { return E().centerFrequency(); }
 JNIEXPORT jint JNICALL FN(sampleRate)(JNIEnv*, jobject) { return (jint)E().sampleRate(); }
@@ -931,9 +1124,9 @@ JNIEXPORT jint JNICALL FN(readAudioTap)(JNIEnv* env, jobject, jfloatArray out) {
     return (jint)n;
 }
 
-// ---- FT8 / FT4 on the audio tap
+// ---- FT8 / FT4 / WSPR / JS8 / Q65 / MSK144 / FST4 / FST4W on the audio tap
 static Ft8Rx g_ft8;  // fed from the audio tap of the analog receiver; the engine does not know it
-JNIEXPORT void JNICALL FN(ft8Start)(JNIEnv*, jobject, jboolean ft4) { g_ft8.start(ft4); }
+JNIEXPORT void JNICALL FN(ft8Start)(JNIEnv*, jobject, jint mode, jint periodS) { g_ft8.start(mode, periodS); }
 /** Moves what the audio tap holds into the time slot of [utcMs] (the clock now); true: a slot waits for ft8Decode. */
 JNIEXPORT jboolean JNICALL FN(ft8Pump)(JNIEnv*, jobject, jlong utcMs) {
     // Usually one caller, the pump loop; but a restarted pump may overlap the old one for a moment
@@ -949,7 +1142,7 @@ JNIEXPORT jboolean JNICALL FN(ft8Pump)(JNIEnv*, jobject, jlong utcMs) {
     }
     return n > 0 && g_ft8.feed(buf.data(), n, utcMs);
 }
-/** Decodes the finished slot (takes a while: worker thread). "slotStartMs" or "" when none waits, then one line per message: snr|dt|freq|text */
+/** Decodes the finished slot (takes a while: worker thread). "slotStartMs" or "" when none waits, then one line per message: snr|dt|freq|text (JS8: snr|dt|freq|speed|slotStartMs|bits|frame) (Q65: snr|dt|freq|slots averaged|text) */
 JNIEXPORT jstring JNICALL FN(ft8Decode)(JNIEnv* env, jobject) {
     std::vector<Ft8Rx::Message> msgs;
     const int64_t start = g_ft8.decode(msgs);

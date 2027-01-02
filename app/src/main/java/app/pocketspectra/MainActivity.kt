@@ -38,6 +38,10 @@ class MainActivity : ComponentActivity() {
             else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
         app.pocketspectra.ui.ScreenRotation.apply = rotate
+        app.pocketspectra.ui.ScreenAwake.apply = { on ->
+            if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
         rotate(Radio.prefs.rotate180)
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -70,6 +74,7 @@ class MainActivity : ComponentActivity() {
         when (i?.action) {
             Widgets.OPEN_SATELLITES -> AppNav.open.value = AppNav.SATELLITES
             Widgets.OPEN_EXTRAS -> AppNav.open.value = AppNav.EXTRAS
+            else -> i?.action?.takeIf { it.startsWith(Widgets.OPEN_DECODER) }?.let { AppNav.open.value = AppNav.DECODER + it.removePrefix(Widgets.OPEN_DECODER) }
         }
     }
 

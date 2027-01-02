@@ -246,30 +246,108 @@ es Subir volumen
 fr Plus fort
 pt Mais alto
 zh 增大音量
-@ Zugriff auf den Stick in der App erlauben
-en Allow access to the stick in the app
-es Permite el acceso al stick en la app
-fr Autorise l’accès à la clé dans l’app
-pt Permita o acesso ao stick no app
-zh 请在应用中允许访问接收器
+@ Favoriten
+en Favourites
+es Favoritos
+fr Favoris
+pt Favoritos
+zh 收藏
+@ Noch keine Favoriten: Kanal mit dem Lesezeichen oder DAB+-Sender mit dem Stern merken
+en No favourites yet: keep a channel with the bookmark or a DAB+ station with the star
+es Aún no hay favoritos: guarda un canal con el marcador o una emisora DAB+ con la estrella
+fr Pas encore de favoris : garde un canal avec le marque-page ou une station DAB+ avec l’étoile
+pt Ainda sem favoritos: salve um canal com o marcador ou uma estação DAB+ com a estrela
+zh 暂无收藏：用书签保存频道，或用星标收藏 DAB+ 电台
+@ Flugzeuge
+en Aircraft
+es Aviones
+fr Avions
+pt Aviões
+zh 飞机
+@ Boden
+en Ground
+es Tierra
+fr Sol
+pt Solo
+zh 地面
+@ Warte auf Flugzeuge …
+en Waiting for aircraft …
+es Esperando aviones …
+fr En attente d’avions …
+pt Aguardando aviões …
+zh 等待飞机 …
 @ Gestoppt
 en Stopped
 es Detenido
 fr Arrêté
 pt Parado
 zh 已停止
+@ Batterie
+en Battery
+es Batería
+fr Batterie
+pt Bateria
+zh 电池
+@ Pegel
+en Level
+es Nivel
+fr Niveau
+pt Nível
+zh 电平
+@ Kanal {0}
+en Channel {0}
+es Canal {0}
+fr Canal {0}
+pt Canal {0}
+zh 频道 {0}
+@ Sensoren
+en Sensors
+es Sensores
+fr Capteurs
+pt Sensores
+zh 传感器
+@ Warte auf Sensoren …
+en Waiting for sensors …
+es Esperando sensores …
+fr En attente de capteurs …
+pt Aguardando sensores …
+zh 正在等待传感器…
+@ Noch keine Werte: mit ▶ den Empfang starten
+en No values yet: start receiving with ▶
+es Aún no hay valores: inicia la recepción con ▶
+fr Pas encore de valeurs : démarre la réception avec ▶
+pt Ainda sem valores: inicie a recepção com ▶
+zh 暂无数值：点击 ▶ 开始接收
 @ Empfang läuft
 en Receiving
 es Recibiendo
 fr Réception en cours
 pt Recebendo
 zh 正在接收
+@ Noch keine Programme.
+en No programs yet.
+es Todavía no hay programas.
+fr Aucun programme pour l’instant.
+pt Ainda não há programas.
+zh 暂无程序。
 @ Start
 en Start
 es Iniciar
 fr Démarrer
 pt Iniciar
 zh 开始
+@ Jetzt starten
+en Start now
+es Empezar ahora
+fr Démarrer maintenant
+pt Iniciar agora
+zh 立即开始
+@ Zugriff auf den Stick in der App erlauben
+en Allow access to the stick in the app
+es Permite el acceso al stick en la app
+fr Autorise l’accès à la clé dans l’app
+pt Permita o acesso ao stick no app
+zh 请在应用中允许访问接收器
 @ Auto-Recorder läuft: {0}
 en Auto recorder running: {0}
 es Grabadora automática en marcha: {0}
@@ -2060,6 +2138,12 @@ fr Satellite météo
 pt Satélite meteorológico
 zh 气象卫星
 @ Meteor
+@ Sat-Telemetrie
+en Sat telemetry
+es Telemetría sat.
+fr Télémétrie sat.
+pt Telemetria sat.
+zh 卫星遥测
 @ Radiosonde
 en Radiosonde
 es Radiosonda
@@ -2276,6 +2360,24 @@ es Voz (FM)
 fr Phonie (FM)
 pt Voz (FM)
 zh 语音（FM）
+@ Telegrafie-Bake (Morsezeichen)
+en CW beacon (Morse code)
+es Baliza CW (código Morse)
+fr Balise CW (code Morse)
+pt Baliza CW (código Morse)
+zh CW 信标（莫尔斯电码）
+@ Telemetrie (BPSK, 1200 Bd: FUNcube und AX.25)
+en Telemetry (BPSK, 1200 Bd: FUNcube and AX.25)
+es Telemetría (BPSK, 1200 Bd: FUNcube y AX.25)
+fr Télémétrie (BPSK, 1200 Bd : FUNcube et AX.25)
+pt Telemetria (BPSK, 1200 Bd: FUNcube e AX.25)
+zh 遥测（BPSK，1200 Bd：FUNcube 和 AX.25）
+@ Telemetrie (BPSK, 9600 Bd: AX.25)
+en Telemetry (BPSK, 9600 Bd: AX.25)
+es Telemetría (BPSK, 9600 Bd: AX.25)
+fr Télémétrie (BPSK, 9600 Bd : AX.25)
+pt Telemetria (BPSK, 9600 Bd: AX.25)
+zh 遥测（BPSK，9600 Bd：AX.25）
 @ seit 13.08.2025 abgeschaltet
 en switched off since 13 Aug 2025
 es apagado desde el 13/08/2025
@@ -3020,12 +3122,6 @@ es Radio analógica
 fr Radio analogique
 pt Rádio analógico
 zh 模拟收音
-@ Sensoren
-en Sensors
-es Sensores
-fr Capteurs
-pt Sensores
-zh 传感器
 @ Fax
 en Fax
 es Fax
@@ -3038,6 +3134,12 @@ es Sondas
 fr Sondes
 pt Sondas
 zh 探空仪
+@ Analog-TV
+en Analogue TV
+es TV analógica
+fr TV analogique
+pt TV analógica
+zh 模拟电视
 @ Der Überflug hat schon begonnen: „Jetzt empfangen“ startet ihn.
 en The pass has already begun: “Receive now” starts it.
 es El paso ya ha comenzado: «Recibir ahora» lo inicia.
@@ -3765,12 +3867,6 @@ es Sensores ·
 fr Capteurs · 
 pt Sensores · 
 zh 传感器 · 
-@ Flugzeuge
-en Aircraft
-es Aviones
-fr Avions
-pt Aviões
-zh 飞机
 @ Pager · {0}
 en Pager · {0}
 es Pager · {0}
@@ -3953,6 +4049,114 @@ es Desconocido
 fr Inconnu
 pt Desconhecido
 zh 未知
+@ FUNcube-Satellit {0}
+en FUNcube satellite {0}
+es Satélite FUNcube {0}
+fr Satellite FUNcube {0}
+pt Satélite FUNcube {0}
+zh FUNcube 卫星 {0}
+@ Umlaufdaten {0}/12
+en Orbit data {0}/12
+es Datos de órbita {0}/12
+fr Données d’orbite {0}/12
+pt Dados de órbita {0}/12
+zh 轨道数据 {0}/12
+@ Messreihe
+en Measurement series
+es Serie de medidas
+fr Série de mesures
+pt Série de medições
+zh 测量序列
+@ Rahmen {0}
+en Frame {0}
+es Trama {0}
+fr Trame {0}
+pt Quadro {0}
+zh 帧 {0}
+@ Zähler
+en Counter
+es Contador
+fr Compteur
+pt Contador
+zh 计数
+@ Akku
+en Battery
+es Batería
+fr Batterie
+pt Bateria
+zh 电池
+@ Solarspannung
+en Solar voltage
+es Tensión solar
+fr Tension solaire
+pt Tensão solar
+zh 太阳能电压
+@ Solarstrom
+en Solar current
+es Corriente solar
+fr Courant solaire
+pt Corrente solar
+zh 太阳能电流
+@ Verbrauch
+en Consumption
+es Consumo
+fr Consommation
+pt Consumo
+zh 耗电
+@ Neustarts
+en Restarts
+es Reinicios
+fr Redémarrages
+pt Reinícios
+zh 重启次数
+@ Außenflächen
+en Outer panels
+es Paneles exteriores
+fr Panneaux extérieurs
+pt Painéis externos
+zh 外侧面板
+@ Sendertemperatur
+en Transmitter temperature
+es Temperatura del emisor
+fr Température de l’émetteur
+pt Temperatura do emissor
+zh 发射机温度
+@ Sendeleistung
+en Transmit power
+es Potencia de emisión
+fr Puissance d’émission
+pt Potência de emissão
+zh 发射功率
+@ Rücklauf {0}
+en reflected {0}
+es reflejada {0}
+fr réfléchie {0}
+pt refletida {0}
+zh 反射 {0}
+@ Zustand
+en State
+es Estado
+fr État
+pt Estado
+zh 状态
+@ im Erdschatten
+en in the Earth’s shadow
+es en la sombra de la Tierra
+fr dans l’ombre de la Terre
+pt na sombra da Terra
+zh 在地影中
+@ in der Sonne
+en in sunlight
+es al sol
+fr au soleil
+pt ao sol
+zh 在阳光下
+@ Sicherheitsmodus
+en safe mode
+es modo seguro
+fr mode sécurité
+pt modo de segurança
+zh 安全模式
 @ Starte …
 en Starting …
 es Iniciando …
@@ -4096,6 +4300,12 @@ es Decodificación de voz DMR/dPMR (AMBE+2)
 fr Décodage de la voix DMR/dPMR (AMBE+2)
 pt Decodificação de voz DMR/dPMR (AMBE+2)
 zh DMR/dPMR 语音解码（AMBE+2）
+@ Q65-Code (WSJT-X)
+en Q65 code (WSJT-X)
+es Código de Q65 (WSJT-X)
+fr Code de Q65 (WSJT-X)
+pt Código do Q65 (WSJT-X)
+zh Q65 编码（WSJT-X）
 @ Sprachdekodierung M17 (Codec 2)
 en Voice decoding M17 (Codec 2)
 es Decodificación de voz M17 (Codec 2)
@@ -4511,24 +4721,6 @@ es Mapa base sin conexión (carga mapas de calles en «Mapas»)
 fr Fond de carte hors ligne (charger des cartes routières dans « Cartes »)
 pt Mapa base offline (baixe mapas de ruas em “Mapas”)
 zh 离线底图（在“地图”中下载街道地图）
-@ Boden
-en Ground
-es Tierra
-fr Sol
-pt Solo
-zh 地面
-@ Karte
-en Map
-es Mapa
-fr Carte
-pt Mapa
-zh 地图
-@ Radar
-en Radar
-es Radar
-fr Radar
-pt Radar
-zh 雷达
 @ Gain auto (Stick)
 en Gain auto (stick)
 es Ganancia auto (stick)
@@ -4547,6 +4739,18 @@ es 1090 MHz · ADS-B · antena de unos 7 cm, despejada junto a la ventana
 fr 1090 MHz · ADS-B · antenne d’env. 7 cm, dégagée près de la fenêtre
 pt 1090 MHz · ADS-B · antena de cerca de 7 cm, livre junto à janela
 zh 1090 MHz · ADS-B · 天线约 7 cm，放在窗边无遮挡处
+@ Karte
+en Map
+es Mapa
+fr Carte
+pt Mapa
+zh 地图
+@ Radar
+en Radar
+es Radar
+fr Radar
+pt Radar
+zh 雷达
 @ Ohne Standort: Ansicht um die Flugzeuge zentriert
 en Without location: view centred on the aircraft
 es Sin ubicación: vista centrada en los aviones
@@ -4571,12 +4775,6 @@ es Aviones ({0})
 fr Avions ({0})
 pt Aviões ({0})
 zh 飞机（{0}）
-@ Warte auf Flugzeuge …
-en Waiting for aircraft …
-es Esperando aviones …
-fr En attente d’avions …
-pt Aguardando aviões …
-zh 等待飞机 …
 @ Empfang starten, um Flugzeuge zu sehen
 en Start receiving to see aircraft
 es Inicia la recepción para ver aviones
@@ -4961,18 +5159,30 @@ es Inicia la recepción para ver paquetes
 fr Démarrez la réception pour voir les paquets
 pt Inicie a recepção para ver pacotes
 zh 开始接收以查看数据包
-@ 1200 Bd zeigt nur APRS-Pakete (UI); 9600 Bd alle Rahmenarten.
-en 1200 Bd shows APRS packets (UI) only; 9600 Bd all frame types.
-es 1200 Bd solo muestra paquetes APRS (UI); 9600 Bd todos los tipos de trama.
-fr 1200 Bd n’affiche que les paquets APRS (UI) ; 9600 Bd tous les types de trames.
-pt 1200 Bd mostra apenas pacotes APRS (UI); 9600 Bd todos os tipos de quadro.
-zh 1200 Bd 仅显示 APRS 数据包（UI）；9600 Bd 显示所有帧类型。
+@ 1200 Bd zeigt nur APRS-Pakete (UI) und alles mit FX.25 oder IL2P; 9600 Bd alle Rahmenarten.
+en 1200 Bd shows APRS packets (UI) and everything with FX.25 or IL2P only; 9600 Bd all frame types.
+es 1200 Bd solo muestra paquetes APRS (UI) y todo lo que lleva FX.25 o IL2P; 9600 Bd todos los tipos de trama.
+fr 1200 Bd n’affiche que les paquets APRS (UI) et tout ce qui utilise FX.25 ou IL2P ; 9600 Bd tous les types de trames.
+pt 1200 Bd mostra apenas pacotes APRS (UI) e tudo com FX.25 ou IL2P; 9600 Bd todos os tipos de quadro.
+zh 1200 Bd 仅显示 APRS 数据包（UI）以及带 FX.25 或 IL2P 的帧；9600 Bd 显示所有帧类型。
 @ über {0}
 en via {0}
 es vía {0}
 fr via {0}
 pt via {0}
 zh 经由 {0}
+@ {0} Byte korrigiert
+en {0} byte corrected
+es {0} byte corregido
+fr {0} octet corrigé
+pt {0} byte corrigido
+zh 已纠正 {0} 字节
+@ {0} Bytes korrigiert
+en {0} bytes corrected
+es {0} bytes corregidos
+fr {0} octets corrigés
+pt {0} bytes corrigidos
+zh 已纠正 {0} 字节
 @ {0} Byte
 en {0} byte
 es {0} byte
@@ -5130,24 +5340,12 @@ es Nuevo programa
 fr Nouveau programme
 pt Novo programa
 zh 新建程序
-@ Noch keine Programme.
-en No programs yet.
-es Todavía no hay programas.
-fr Aucun programme pour l’instant.
-pt Ainda não há programas.
-zh 暂无程序。
 @ geplant
 en planned
 es planificado
 fr planifié
 pt agendado
 zh 已计划
-@ Jetzt starten
-en Start now
-es Empezar ahora
-fr Démarrer maintenant
-pt Iniciar agora
-zh 立即开始
 @ Bearbeiten
 en Edit
 es Editar
@@ -5527,12 +5725,6 @@ es Buscar emisoras
 fr Rechercher des stations
 pt Procurar estações
 zh 搜索电台
-@ Favoriten
-en Favourites
-es Favoritos
-fr Favoris
-pt Favoritos
-zh 收藏
 @ Alle Sender
 en All stations
 es Todas las emisoras
@@ -5545,12 +5737,6 @@ es Ninguna emisora encontrada para «{0}»
 fr Aucune station trouvée pour « {0} »
 pt Nenhuma estação encontrada para “{0}”
 zh 未找到“{0}”相关电台
-@ Kanal {0}
-en Channel {0}
-es Canal {0}
-fr Canal {0}
-pt Canal {0}
-zh 频道 {0}
 @ Aus Favoriten entfernen
 en Remove from favourites
 es Quitar de favoritos
@@ -5887,12 +6073,6 @@ es Ancho de banda
 fr Bande passante
 pt Largura de banda
 zh 带宽
-@ Pegel
-en Level
-es Nivel
-fr Niveau
-pt Nível
-zh 电平
 @ Überläufe
 en Overruns
 es Desbordamientos
@@ -5911,12 +6091,6 @@ es Red
 fr Réseau
 pt Rede
 zh 网络
-@ Akku
-en Battery
-es Batería
-fr Batterie
-pt Bateria
-zh 电池
 @ Decoder nach Frequenz
 en Decoders by frequency
 es Decodificadores por frecuencia
@@ -6001,12 +6175,12 @@ es M17: indicativo, texto, posición y voz.
 fr M17 : indicatif, texte, position et voix.
 pt M17: indicativo, texto, posição e voz.
 zh M17：呼号、文本、位置和语音。
-@ P25 (Phase 1): Sprechgruppe, Kennungen und Sprache.
-en P25 (phase 1): talk group, IDs and voice.
-es P25 (fase 1): grupo de conversación, identificadores y voz.
-fr P25 (phase 1) : groupe de conversation, identifiants et voix.
-pt P25 (fase 1): grupo de conversação, identificadores e voz.
-zh P25（第 1 阶段）：通话组、标识和语音。
+@ P25 (Phase 1 und 2): Sprechgruppe, Kennungen und Sprache.
+en P25 (phase 1 and 2): talk group, IDs and voice.
+es P25 (fase 1 y 2): grupo de conversación, identificadores y voz.
+fr P25 (phase 1 et 2) : groupe de conversation, identifiants et voix.
+pt P25 (fase 1 e 2): grupo de conversação, identificadores e voz.
+zh P25（第 1 和第 2 阶段）：通话组、标识和语音。
 @ TETRA: Sprache im Direktmodus (mit Kennungen) und von Basisstationen.
 en TETRA: voice in direct mode (with IDs) and from base stations.
 es TETRA: voz en modo directo (con identificadores) y de estaciones base.
@@ -6373,6 +6547,24 @@ es Trunking NXDN: sitio según las difusiones. La app no sigue los canales de tr
 fr Réseau à ressources partagées NXDN : site d’après les diffusions. L’appli ne suit pas les canaux de trafic.
 pt Trunking NXDN: local a partir das difusões. O app não segue os canais de tráfego.
 zh NXDN 集群：站点来自广播信息。应用不会跟随业务信道。
+@ Kennungen des Netzes, aus dem Signal selbst errechnet; mit ihnen ist es verwürfelt.
+en The network's identifiers, worked out from the signal itself; they are what it is scrambled with.
+es Identificadores de la red, calculados a partir de la propia señal; con ellos está aleatorizada.
+fr Identifiants du réseau, calculés à partir du signal lui-même ; c’est avec eux qu’il est embrouillé.
+pt Identificadores da rede, calculados a partir do próprio sinal; é com eles que está embaralhado.
+zh 网络标识，由信号本身推算得出；信号就是用它们加扰的。
+@ Signal erkannt, noch nicht lesbar
+en Signal detected, not readable yet
+es Señal detectada, aún no legible
+fr Signal détecté, pas encore lisible
+pt Sinal detetado, ainda não legível
+zh 已检测到信号，尚无法读取
+@ Phase 2 ist mit WACN, System und NAC des Netzes verwürfelt. Die App errechnet sie aus dem Signal, sobald genug davon sauber ankommt; bei schwachem Empfang gelingt das nicht.
+en Phase 2 is scrambled with the network's WACN, system and NAC. The app works them out from the signal as soon as enough of it arrives cleanly; with weak reception this does not succeed.
+es La fase 2 está aleatorizada con el WACN, el sistema y el NAC de la red. La app los calcula a partir de la señal en cuanto llega limpia una parte suficiente; con recepción débil no lo consigue.
+fr La phase 2 est embrouillée avec le WACN, le système et le NAC du réseau. L’app les calcule à partir du signal dès qu’une part suffisante arrive proprement ; en cas de réception faible, elle n’y parvient pas.
+pt A fase 2 está embaralhada com o WACN, o sistema e o NAC da rede. A app calcula-os a partir do sinal assim que uma parte suficiente chega limpa; com receção fraca não consegue.
+zh 第 2 阶段用网络的 WACN、系统和 NAC 加扰。只要收到足够多的干净信号，应用就会从中推算出这些值；信号弱时则无法做到。
 @ Ruhekanal LSN {0}: Relais {1}, Zeitschlitz {2}
 en Rest channel LSN {0}: repeater {1}, time slot {2}
 es Canal de reposo LSN {0}: repetidor {1}, intervalo {2}
@@ -6433,6 +6625,342 @@ es firmado
 fr signé
 pt assinado
 zh 已签名
+@ Geschriebene Funkgespräche der Funkamateure mit 18 Tönen, unempfindlich gegen Echos und ungenaues Abstimmen. Thor ist dasselbe mit Fehlerkorrektur.
+en Typed conversations of radio amateurs with 18 tones, not bothered by echoes and rough tuning. Thor is the same with error correction.
+es Conversaciones escritas de radioaficionados con 18 tonos, insensibles a los ecos y a una sintonía imprecisa. Thor es lo mismo con corrección de errores.
+fr Conversations écrites des radioamateurs sur 18 tons, peu sensibles aux échos et à un accord imprécis. Thor est la même chose avec correction d’erreurs.
+pt Conversas escritas de radioamadores com 18 tons, pouco sensíveis a ecos e a uma sintonia imprecisa. Thor é o mesmo com correção de erros.
+zh 业余无线电爱好者用 18 个音调进行的文字通信，不怕回波，对调谐精度要求不高。Thor 与之相同，但带纠错。
+@ Mitte des Signals. Empfang in USB auf {0} (1 kHz darunter).
+en Middle of the signal. Received in USB on {0} (1 kHz below).
+es Centro de la señal. Recepción en USB en {0} (1 kHz por debajo).
+fr Milieu du signal. Réception en USB sur {0} (1 kHz en dessous).
+pt Centro do sinal. Recepção em USB em {0} (1 kHz abaixo).
+zh 信号中心。以上边带（USB）接收 {0}（低 1 kHz）。
+@ Unter 24 MHz nur mit V4 oder V3 mit Direct Sampling.
+en Below 24 MHz only with a V4, or a V3 with direct sampling.
+es Bajo 24 MHz solo con V4 o V3 con muestreo directo.
+fr Sous 24 MHz seulement avec un V4 ou un V3 en échantillonnage direct.
+pt Abaixo de 24 MHz só com V4 ou V3 com amostragem direta.
+zh 24 MHz 以下只能用 V4 或开启直接采样的 V3。
+@ Nebentext der Station: {0}
+en Second text of the station: {0}
+es Texto secundario de la estación: {0}
+fr Texte secondaire de la station : {0}
+pt Texto secundário da estação: {0}
+zh 电台的附加文本：{0}
+@ Bänder
+en Bands
+es Bandas
+fr Bandes
+pt Bandas
+zh 波段
+@ Art
+en Type
+es Tipo
+fr Type
+pt Tipo
+zh 类型
+@ Art und Tempo müssen stimmen, sonst kommt kein Text. Üblich sind DominoEX 8, 11 und 16 sowie Thor 11, 16 und 22. „DominoEX FEC“ ist die Fehlerkorrektur aus MultiPSK. Bei langsamem Thor kommt der Text bis zu einer halben Minute verspätet.
+en Kind and speed must match, otherwise no text appears. Common are DominoEX 8, 11 and 16 and Thor 11, 16 and 22. “DominoEX FEC” is the error correction of MultiPSK. With slow Thor the text comes up to half a minute late.
+es El tipo y la velocidad deben coincidir; si no, no aparece texto. Lo habitual es DominoEX 8, 11 y 16, y Thor 11, 16 y 22. «DominoEX FEC» es la corrección de errores de MultiPSK. Con Thor lento, el texto llega hasta medio minuto más tarde.
+fr Le type et la vitesse doivent correspondre, sinon aucun texte n’apparaît. Les plus courants sont DominoEX 8, 11 et 16 ainsi que Thor 11, 16 et 22. « DominoEX FEC » est la correction d’erreurs de MultiPSK. Avec Thor lent, le texte arrive jusqu’à une demi-minute plus tard.
+pt O tipo e a velocidade precisam coincidir, senão não aparece texto. Os mais comuns são DominoEX 8, 11 e 16 e Thor 11, 16 e 22. “DominoEX FEC” é a correção de erros do MultiPSK. Com Thor lento, o texto chega até meio minuto depois.
+zh 类型和速度必须匹配，否则不会出现文字。常用 DominoEX 8、11、16 和 Thor 11、16、22。“DominoEX FEC”是 MultiPSK 的纠错方式。慢速 Thor 的文字最多会延迟半分钟。
+@ Signal {0} Hz neben der Mitte, Güte {1} %
+en Signal {0} Hz off the middle, quality {1} %
+es Señal a {0} Hz del centro, calidad {1} %
+fr Signal à {0} Hz du milieu, qualité {1} %
+pt Sinal a {0} Hz do centro, qualidade {1} %
+zh 信号偏离中心 {0} Hz，质量 {1} %
+@ Tippe auf die Mitte des Signals; die Linien zeigen, wie breit es sein soll.
+en Tap the middle of the signal; the lines show how wide it should be.
+es Toca el centro de la señal; las líneas muestran el ancho que debería tener.
+fr Touche le milieu du signal ; les lignes montrent la largeur qu’il devrait avoir.
+pt Toca no meio do sinal; as linhas mostram a largura que deve ter.
+zh 点击信号的中间；线条显示信号应有的宽度。
+@ Text kommt
+en Text coming in
+es Llega texto
+fr Texte en réception
+pt Recebendo texto
+zh 正在接收文本
+@ Suche Signal …
+en Looking for a signal …
+es Buscando señal …
+fr Recherche d’un signal …
+pt Procurando sinal …
+zh 正在寻找信号 …
+@ Digitales Amateurfunk-Fernsehen über DVB-S und DVB-S2: der Breitbandtransponder von QO-100 und Relais auf 23 und 13 cm. Norm, Modulation und Coderate erkennt die App selbst.
+en Digital amateur television over DVB-S and DVB-S2: the wideband transponder of QO-100 and repeaters on 23 and 13 cm. The app finds the standard, modulation and code rate by itself.
+es Televisión digital de radioaficionados por DVB-S y DVB-S2: el transpondedor de banda ancha de QO-100 y repetidores en 23 y 13 cm. La app detecta por sí misma la norma, la modulación y la tasa de código.
+fr Télévision numérique d’amateur en DVB-S et DVB-S2 : le transpondeur large bande de QO-100 et les relais sur 23 et 13 cm. L’app trouve elle-même la norme, la modulation et le taux de codage.
+pt Televisão digital de radioamadores em DVB-S e DVB-S2: o transponder de banda larga do QO-100 e repetidores em 23 e 13 cm. A app deteta sozinha a norma, a modulação e a taxa de código.
+zh 通过 DVB-S 和 DVB-S2 传输的数字业余电视：QO-100 宽带转发器以及 23 cm 和 13 cm 中继台。应用会自动识别标准、调制方式和码率。
+@ Symbolrate
+en Symbol rate
+es Tasa de símbolos
+fr Débit de symboles
+pt Taxa de símbolos
+zh 符号率
+@ andere …
+en other …
+es otra …
+fr autre …
+pt outra …
+zh 其他…
+@ Automatisch
+en Automatic
+es Automática
+fr Automatique
+pt Automático
+zh 自动
+@ LNB-Oszillator
+en LNB oscillator
+es Oscilador del LNB
+fr Oscillateur du LNB
+pt Oscilador do LNB
+zh LNB 本振
+@ Suchbereich
+en Search range
+es Margen de búsqueda
+fr Plage de recherche
+pt Faixa de procura
+zh 搜索范围
+@ Der Stick müsste auf {0} empfangen, das kann er nicht. Stimmt der LNB-Oszillator?
+en The stick would have to receive on {0}, which it cannot do. Is the LNB oscillator right?
+es El receptor tendría que recibir en {0} y no puede. ¿Es correcto el oscilador del LNB?
+fr La clé devrait recevoir sur {0}, ce qu’elle ne peut pas. L’oscillateur du LNB est-il correct ?
+pt O recetor teria de receber em {0}, o que não consegue. O oscilador do LNB está certo?
+zh 接收棒需要在 {0} 接收，但它做不到。LNB 本振设置正确吗？
+@ Der Stick empfängt auf {0}.
+en The stick receives on {0}.
+es El receptor recibe en {0}.
+fr La clé reçoit sur {0}.
+pt O recetor recebe em {0}.
+zh 接收棒在 {0} 接收。
+@ Ohne LNB: Der Stick empfängt genau diese Frequenz.
+en Without LNB: the stick receives exactly this frequency.
+es Sin LNB: el receptor recibe exactamente esta frecuencia.
+fr Sans LNB : la clé reçoit exactement cette fréquence.
+pt Sem LNB: o recetor recebe exatamente esta frequência.
+zh 无 LNB：接收棒直接接收此频率。
+@ Das Bild erscheint hier.
+en The picture appears here.
+es La imagen aparece aquí.
+fr L’image apparaît ici.
+pt A imagem aparece aqui.
+zh 图像显示在此处。
+@ Das Signal trägt andere Daten, kein Fernsehen.
+en The signal carries other data, not television.
+es La señal lleva otros datos, no televisión.
+fr Le signal transporte d’autres données, pas de télévision.
+pt O sinal transporta outros dados, não televisão.
+zh 该信号承载的是其他数据，不是电视。
+@ Warten auf ein Bild …
+en Waiting for a picture …
+es Esperando una imagen …
+fr En attente d’une image …
+pt À espera de uma imagem …
+zh 正在等待图像…
+@ ohne
+en none
+es sin
+fr sans
+pt sem
+zh 无
+@ Suche ein Signal …
+en Looking for a signal …
+es Buscando una señal …
+fr Recherche d’un signal …
+pt À procura de um sinal …
+zh 正在搜索信号…
+@ Signal mit {0}, noch nicht erkannt
+en Signal with {0}, not recognised yet
+es Señal con {0}, aún sin reconocer
+fr Signal à {0}, pas encore reconnu
+pt Sinal com {0}, ainda não reconhecido
+zh 有 {0} 的信号，尚未识别
+@ Reserve
+en Margin
+es Margen
+fr Marge
+pt Margem
+zh 余量
+@ kurz
+en short
+es corta
+fr courte
+pt curta
+zh 短帧
+@ normal
+en normal
+es normal
+fr normale
+pt normal
+zh 正常
+@ mit Piloten
+en with pilots
+es con pilotos
+fr avec pilotes
+pt com pilotos
+zh 带导频
+@ Bitfehler vor der Korrektur
+en Bit errors before correction
+es Errores de bit antes de la corrección
+fr Erreurs binaires avant correction
+pt Erros de bit antes da correção
+zh 纠错前误码率
+@ Fehlerhafte Blöcke
+en Faulty blocks
+es Bloques con errores
+fr Blocs erronés
+pt Blocos com erros
+zh 错误块
+@ Datenrate
+en Data rate
+es Velocidad de datos
+fr Débit de données
+pt Débito de dados
+zh 数据速率
+@ Ablage
+en Offset
+es Desvío
+fr Décalage
+pt Desvio
+zh 偏差
+@ Das Handy ist für diese Symbolrate zu langsam: Teile des Signals gehen verloren.
+en The phone is too slow for this symbol rate: parts of the signal are lost.
+es El móvil es demasiado lento para esta tasa de símbolos: se pierden partes de la señal.
+fr Le téléphone est trop lent pour ce débit de symboles : des parties du signal sont perdues.
+pt O telemóvel é demasiado lento para esta taxa de símbolos: perdem-se partes do sinal.
+zh 手机处理不了这个符号率：部分信号丢失。
+@ Konstellation
+en Constellation
+es Constelación
+fr Constellation
+pt Constelação
+zh 星座图
+@ Digitales Antennenfernsehen über DVB-T2, wie es die Fernsehsender heute meist nutzen, und T2-Lite. Die App erkennt alles außer der Kanalbreite selbst. Breite Kanäle fordern das Handy stark.
+en Digital terrestrial television over DVB-T2, as most TV stations use it today, and T2-Lite. The app finds everything but the channel width by itself. Wide channels demand a lot from the phone.
+es Televisión digital terrestre por DVB-T2, la que usan hoy la mayoría de las emisoras, y T2-Lite. La app detecta todo por sí misma salvo el ancho de canal. Los canales anchos exigen mucho al teléfono.
+fr Télévision numérique terrestre en DVB-T2, utilisée aujourd’hui par la plupart des émetteurs, et T2-Lite. L’app trouve tout elle-même sauf la largeur du canal. Les canaux larges sollicitent fortement le téléphone.
+pt Televisão digital terrestre em DVB-T2, usada hoje pela maioria das emissoras, e T2-Lite. A app deteta tudo sozinha exceto a largura do canal. Os canais largos exigem muito do telemóvel.
+zh DVB-T2 地面数字电视（如今多数电视台使用的制式）以及 T2-Lite。除频道带宽外，应用会自动识别所有参数。宽频道对手机性能要求很高。
+@ Kanalbreite
+en Channel width
+es Ancho de canal
+fr Largeur du canal
+pt Largura do canal
+zh 频道带宽
+@ UHF-Kanal
+en UHF channel
+es Canal UHF
+fr Canal UHF
+pt Canal UHF
+zh UHF 频道
+@ Datenstrom (PLP)
+en Data stream (PLP)
+es Flujo de datos (PLP)
+fr Flux de données (PLP)
+pt Fluxo de dados (PLP)
+zh 数据流 (PLP)
+@ Frequenz: Mitte des Kanals.
+en Frequency: middle of the channel.
+es Frecuencia: centro del canal.
+fr Fréquence : milieu du canal.
+pt Frequência: meio do canal.
+zh 频率：频道中心。
+@ Kanäle über 2 MHz Breite und Frequenzen über 1766 MHz brauchen einen HackRF One oder rad1o.
+en Channels wider than 2 MHz and frequencies above 1766 MHz need a HackRF One or rad1o.
+es Los canales de más de 2 MHz y las frecuencias por encima de 1766 MHz necesitan un HackRF One o rad1o.
+fr Les canaux de plus de 2 MHz et les fréquences au-dessus de 1766 MHz demandent un HackRF One ou un rad1o.
+pt Canais com mais de 2 MHz e frequências acima de 1766 MHz precisam de um HackRF One ou rad1o.
+zh 带宽超过 2 MHz 的频道和高于 1766 MHz 的频率需要 HackRF One 或 rad1o。
+@ DVB-T2-Signal mit zwei Sendeantennen (MISO): das empfängt die App nicht.
+en DVB-T2 signal from two transmit antennas (MISO): the app cannot receive this.
+es Señal DVB-T2 con dos antenas emisoras (MISO): la app no puede recibirla.
+fr Signal DVB-T2 à deux antennes d’émission (MISO) : l’app ne peut pas le recevoir.
+pt Sinal DVB-T2 com duas antenas emissoras (MISO): a app não consegue recebê-lo.
+zh 使用两副发射天线 (MISO) 的 DVB-T2 信号：应用无法接收。
+@ DVB-T2-Signal gefunden, Kennung noch nicht gelesen
+en DVB-T2 signal found, its parameters not read yet
+es Señal DVB-T2 encontrada, parámetros aún no leídos
+fr Signal DVB-T2 trouvé, paramètres pas encore lus
+pt Sinal DVB-T2 encontrado, parâmetros ainda não lidos
+zh 已找到 DVB-T2 信号，尚未读出参数
+@ zu schwach oder gestört
+en too weak or disturbed
+es demasiado débil o con interferencias
+fr trop faible ou perturbé
+pt demasiado fraco ou com interferência
+zh 信号太弱或受干扰
+@ Schutzabstand
+en Guard interval
+es Intervalo de guarda
+fr Intervalle de garde
+pt Intervalo de guarda
+zh 保护间隔
+@ Pilotmuster
+en Pilot pattern
+es Patrón de pilotos
+fr Motif de pilotes
+pt Padrão de pilotos
+zh 导频图案
+@ Echos bis
+en Echoes up to
+es Ecos hasta
+fr Échos jusqu’à
+pt Ecos até
+zh 回波最长
+@ Sender-Kennung
+en Transmitter ID
+es Identificador del emisor
+fr Identifiant de l’émetteur
+pt Identificação do emissor
+zh 发射台标识
+@ Das Handy ist für diesen Kanal zu langsam: Teile des Signals gehen verloren.
+en The phone is too slow for this channel: parts of the signal are lost.
+es El teléfono es demasiado lento para este canal: se pierden partes de la señal.
+fr Le téléphone est trop lent pour ce canal : des parties du signal sont perdues.
+pt O telemóvel é demasiado lento para este canal: perdem-se partes do sinal.
+zh 手机处理不了此频道：部分信号会丢失。
+@ Digitales Antennenfernsehen über DVB-T: Fernsehsender, wo es sie noch gibt, und schmale Aussendungen von Funkamateuren. Modulation, Coderate und Schutzabstand erkennt die App selbst.
+en Digital terrestrial television over DVB-T: TV stations where they still use it, and narrow transmissions of radio amateurs. The app finds the modulation, code rate and guard interval by itself.
+es Televisión digital terrestre por DVB-T: emisoras donde aún la usan y transmisiones estrechas de radioaficionados. La app detecta por sí misma la modulación, la tasa de código y el intervalo de guarda.
+fr Télévision numérique terrestre en DVB-T : les émetteurs qui l’utilisent encore et les émissions étroites de radioamateurs. L’app trouve elle-même la modulation, le taux de codage et l’intervalle de garde.
+pt Televisão digital terrestre em DVB-T: emissoras onde ainda é usada e transmissões estreitas de radioamadores. A app deteta sozinha a modulação, a taxa de código e o intervalo de guarda.
+zh DVB-T 地面数字电视：仍在使用它的电视台，以及业余无线电的窄带发射。应用会自动识别调制方式、码率和保护间隔。
+@ Programmstrom
+en Programme stream
+es Flujo de programas
+fr Flux de programmes
+pt Fluxo de programas
+zh 节目流
+@ zweiter, empfindlicher
+en second, more sensitive
+es segundo, más sensible
+fr second, plus fragile
+pt segundo, mais sensível
+zh 第二路，较易受干扰
+@ erster, robuster
+en first, more robust
+es primero, más robusto
+fr premier, plus robuste
+pt primeiro, mais robusto
+zh 第一路，较稳健
+@ DVB-T-Signal gefunden, Kennung noch nicht gelesen
+en DVB-T signal found, its parameters not read yet
+es Señal DVB-T encontrada, parámetros aún no leídos
+fr Signal DVB-T trouvé, paramètres pas encore lus
+pt Sinal DVB-T encontrado, parâmetros ainda não lidos
+zh 已找到 DVB-T 信号，尚未读出参数
+@ Fehlerhafte Pakete
+en Faulty packets
+es Paquetes erróneos
+fr Paquets erronés
+pt Pacotes com erros
+zh 错误数据包
 @ Spots aus dem DX-Cluster: wer gerade auf welcher Frequenz gehört wird, gemeldet von Funkamateuren weltweit. Nur lesen: die App meldet sich nirgends an und sendet nichts außer dem Abruf selbst (dabei sieht der Server deine IP-Adresse).
 en Spots from the DX cluster: who is being heard on which frequency right now, reported by radio amateurs worldwide. Read only: the app logs in nowhere and sends nothing but the request itself (the server sees your IP address).
 es Spots del DX cluster: quién se escucha ahora en qué frecuencia, reportado por radioaficionados de todo el mundo. Solo lectura: la app no inicia sesión en ningún sitio y no envía nada salvo la propia petición (el servidor ve tu dirección IP).
@@ -6710,12 +7238,6 @@ es Recepción en USB en {0} (1,9 kHz por debajo de la frecuencia de emisión)
 fr Réception en USB sur {0} (1,9 kHz sous la fréquence d’émission)
 pt Recepção em USB em {0} (1,9 kHz abaixo da frequência de emissão)
 zh 以上边带（USB）接收 {0}（比发射频率低 1.9 kHz）
-@ Unter 24 MHz nur mit V4 oder V3 mit Direct Sampling.
-en Below 24 MHz only with a V4, or a V3 with direct sampling.
-es Bajo 24 MHz solo con V4 o V3 con muestreo directo.
-fr Sous 24 MHz seulement avec un V4 ou un V3 en échantillonnage direct.
-pt Abaixo de 24 MHz só com V4 ou V3 com amostragem direta.
-zh 24 MHz 以下只能用 V4 或开启直接采样的 V3。
 @ Bild beenden
 en End picture
 es Terminar imagen
@@ -6818,6 +7340,18 @@ es Todo el espectro. Toca para enfocar la señal y filtrar en el sintonizador.
 fr Tout le spectre. Touchez pour faire le focus sur le signal et filtrer dans le tuner.
 pt Todo o espectro. Toque para focar o sinal e filtrar no sintonizador.
 zh 整个频谱。点按聚焦到信号并在调谐器中滤波。
+@ Sucht FreeDV: RADE V1 und V2, 700C, 700D, 700E und 1600. Bis dahin ist der Kanal als SSB zu hören.
+en Searching for FreeDV: RADE V1 and V2, 700C, 700D, 700E and 1600. Until then the channel plays as SSB.
+es Busca FreeDV: RADE V1 y V2, 700C, 700D, 700E y 1600. Hasta entonces el canal se oye como SSB.
+fr Recherche de FreeDV : RADE V1 et V2, 700C, 700D, 700E et 1600. En attendant, le canal s'entend en SSB.
+pt Procura FreeDV: RADE V1 e V2, 700C, 700D, 700E e 1600. Até lá, o canal ouve-se como SSB.
+zh 正在搜索 FreeDV：RADE V1 和 V2、700C、700D、700E 和 1600。在此之前，该信道按 SSB 播放。
+@ Digitale Sprache wird gespielt.
+en Digital voice is playing.
+es Se reproduce voz digital.
+fr La voix numérique est restituée.
+pt A voz digital está a ser reproduzida.
+zh 正在播放数字语音。
 @ Sprechfunk digital
 en Digital voice radio
 es Radio de voz digital
@@ -6926,12 +7460,24 @@ es Sintonizar
 fr Accorder
 pt Sintonizar
 zh 调谐
-@ Amateurfunk-Digimode: Rufzeichen, Locator, Rapport in 15-s- (FT8) oder 7,5-s-Schlitzen (FT4). Geräteuhr auf ±1 s genau.
-en Amateur digital mode: callsign, locator, report in 15 s (FT8) or 7.5 s slots (FT4). Device clock within ±1 s.
-es Modo digital de radioaficionados: indicativo, locator, reporte en ranuras de 15 s (FT8) o 7,5 s (FT4). Reloj del dispositivo con ±1 s.
-fr Mode numérique radioamateur : indicatif, locator, report en créneaux de 15 s (FT8) ou 7,5 s (FT4). Horloge de l’appareil à ±1 s.
-pt Modo digital de radioamador: indicativo, locator, relatório em janelas de 15 s (FT8) ou 7,5 s (FT4). Relógio do aparelho com ±1 s.
-zh 业余无线电数字模式：呼号、网格、信号报告，时隙 15 秒（FT8）或 7.5 秒（FT4）。设备时钟误差需在 ±1 秒内。
+@ Amateurfunk-Digimode: Rufzeichen, Locator, Rapport in 15-s- (FT8) oder 7,5-s-Schlitzen (FT4). WSPR: Baken kleiner Leistung, alle 2 min. JS8: Unterhaltungen im Klartext. Q65: schwache Signale ab 6 m, Streuausbreitung und Mondecho. MSK144: Meteorscatter ab 6 m. FST4 und FST4W (Baken): Lang- und Mittelwelle. Geräteuhr auf ±1 s genau.
+en Amateur digital mode: callsign, locator, report in 15 s (FT8) or 7.5 s slots (FT4). WSPR: low-power beacons, every 2 min. JS8: conversations in plain text. Q65: weak signals from 6 m up, scatter and moon bounce. MSK144: meteor scatter from 6 m up. FST4 and FST4W (beacons): long and medium wave. Device clock within ±1 s.
+es Modo digital de radioaficionados: indicativo, locator, reporte en ranuras de 15 s (FT8) o 7,5 s (FT4). WSPR: balizas de baja potencia, cada 2 min. JS8: conversaciones en texto claro. Q65: señales débiles desde 6 m, dispersión y rebote lunar. MSK144: dispersión meteórica desde 6 m. FST4 y FST4W (balizas): onda larga y media. Reloj del dispositivo con ±1 s.
+fr Mode numérique radioamateur : indicatif, locator, report en créneaux de 15 s (FT8) ou 7,5 s (FT4). WSPR : balises de faible puissance, toutes les 2 min. JS8 : conversations en texte clair. Q65 : signaux faibles dès 6 m, diffusion et réflexion lunaire. MSK144 : diffusion météorique à partir de 6 m. FST4 et FST4W (balises) : ondes longues et moyennes. Horloge de l’appareil à ±1 s.
+pt Modo digital de radioamador: indicativo, locator, relatório em janelas de 15 s (FT8) ou 7,5 s (FT4). WSPR: balizas de baixa potência, a cada 2 min. JS8: conversas em texto simples. Q65: sinais fracos a partir de 6 m, dispersão e reflexão lunar. MSK144: dispersão meteórica a partir de 6 m. FST4 e FST4W (balizas): ondas longas e médias. Relógio do aparelho com ±1 s.
+zh 业余无线电数字模式：呼号、网格、信号报告，时隙 15 秒（FT8）或 7.5 秒（FT4）。WSPR：小功率信标，每 2 分钟一次。JS8：明文对话。Q65：6 米及更高波段的微弱信号，散射与月面反射。MSK144：6 米及更高频段的流星散射。FST4 和 FST4W（信标）：长波和中波。设备时钟误差需在 ±1 秒内。
+@ Zeitschlitz
+en Time slot
+es Intervalo de tiempo
+fr Intervalle de temps
+pt Slot de tempo
+zh 时隙
+@ Tonabstand (Submodus)
+en Tone spacing (submode)
+es Separación de tonos (submodo)
+fr Écart des tons (sous-mode)
+pt Espaçamento dos tons (submodo)
+zh 音调间隔（子模式）
 @ Nachrichten ({0})
 en Messages ({0})
 es Mensajes ({0})
@@ -6944,6 +7490,12 @@ es Estaciones ({0})
 fr Stations ({0})
 pt Estações ({0})
 zh 电台（{0}）
+@ Noch nichts dekodiert. Eine Meldung erscheint, sobald eine Meteorspur sie herüberträgt; das kann Minuten dauern.
+en Nothing decoded yet. A message appears as soon as a meteor trail carries it over; that can take minutes.
+es Aún no se ha decodificado nada. Un mensaje aparece en cuanto una estela de meteoro lo transporta; puede tardar minutos.
+fr Rien de décodé pour l’instant. Un message apparaît dès qu’une traînée de météore le transporte ; cela peut prendre des minutes.
+pt Nada decodificado ainda. Uma mensagem aparece assim que um rastro de meteoro a transporta; isso pode levar minutos.
+zh 尚未解码任何内容。流星余迹把信号反射过来时才会出现消息，可能需要几分钟。
 @ Noch nichts dekodiert. Die Meldungen erscheinen am Ende jedes Zeitschlitzes.
 en Nothing decoded yet. Messages appear at the end of each time slot.
 es Aún no se ha decodificado nada. Los mensajes aparecen al final de cada intervalo.
@@ -6956,6 +7508,42 @@ es en pausa
 fr en pause
 pt em pausa
 zh 已暂停
+@ Langsam
+en Slow
+es Lento
+fr Lent
+pt Lento
+zh 慢速
+@ Normal
+en Normal
+es Normal
+fr Normale
+pt Normal
+zh 正常
+@ Schnell
+en Fast
+es Rápido
+fr Rapide
+pt Rápido
+zh 快速
+@ läuft noch
+en in progress
+es en curso
+fr en cours
+pt em andamento
+zh 接收中
+@ {0}× gemittelt
+en averaged {0}×
+es promediado {0}×
+fr moyenné {0}×
+pt média de {0}×
+zh {0} 次平均
+@ Ping bei {0} s
+en Ping at {0} s
+es Ping en {0} s
+fr Ping à {0} s
+pt Ping em {0} s
+zh 回波在第 {0} 秒
 @ Erste Schritte
 en Getting started
 es Primeros pasos
@@ -7556,6 +8144,90 @@ es sin retícula fija
 fr pas de grille fixe
 pt sem grade fixa
 zh 无固定栅格
+@ Fernschreiben als Bild: Die Buchstaben kommen als Punkte an und werden gedruckt, lesen tust du sie selbst. Funkamateure auf Kurzwelle.
+en Teletype as a picture: the letters arrive as dots and are printed, you do the reading. Radio amateurs on shortwave.
+es Teletipo como imagen: las letras llegan como puntos y se imprimen; leerlas te toca a ti. Radioaficionados en onda corta.
+fr Le téléscripteur en images : les lettres arrivent point par point et s’impriment, c’est toi qui lis. Radioamateurs en ondes courtes.
+pt Teletipo como imagem: as letras chegam em pontos e são impressas; quem lê és tu. Radioamadores em onda curta.
+zh 以图像方式传送的电传：字母以点的形式到达并打印出来，由你自己阅读。短波业余无线电。
+@ Umkehren
+en Invert
+es Invertir
+fr Inverser
+pt Inverter
+zh 反转
+@ Schwarz und Weiß tauschen
+en Swap black and white
+es Intercambiar blanco y negro
+fr Échanger le noir et le blanc
+pt Trocar preto e branco
+zh 交换黑白
+@ Rauschsperre
+en Squelch
+es Silenciador
+fr Silencieux
+pt Silenciador
+zh 静噪
+@ Nur drucken, wenn ein Signal da ist
+en Print only while there is a signal
+es Imprimir solo cuando hay señal
+fr N’imprimer que lorsqu’il y a un signal
+pt Imprimir só quando há sinal
+zh 仅在有信号时打印
+@ Jede Zeile wird zweimal übereinander gedruckt, eine davon ist immer ganz. Üblich ist Feld-Hell. Läuft die Schrift bei FSK-Hell weiß auf schwarz, schalte „Umkehren“ um. Der Streifen bleibt bis zum Schließen der App.
+en Each line is printed twice, one above the other; one of the two is always whole. Feld-Hell is the usual kind. If FSK-Hell comes out white on black, switch “Invert”. The strip stays until the app is closed.
+es Cada línea se imprime dos veces, una encima de otra; una de las dos siempre está entera. Lo habitual es Feld-Hell. Si FSK-Hell sale en blanco sobre negro, cambia «Invertir». La tira se conserva hasta cerrar la app.
+fr Chaque ligne est imprimée deux fois, l’une au-dessus de l’autre ; l’une des deux est toujours entière. Le plus courant est Feld-Hell. Si FSK-Hell apparaît en blanc sur noir, bascule « Inverser ». La bande reste jusqu’à la fermeture de l’app.
+pt Cada linha é impressa duas vezes, uma por cima da outra; uma das duas está sempre inteira. O habitual é Feld-Hell. Se FSK-Hell sair branco sobre preto, muda «Inverter». A tira fica até fechares a app.
+zh 每行上下打印两次，其中总有一行是完整的。最常见的是 Feld-Hell。如果 FSK-Hell 显示为黑底白字，请切换“反转”。纸带会保留到应用关闭为止。
+@ Signal {0} Hz neben der Mitte
+en Signal {0} Hz off the middle
+es Señal a {0} Hz del centro
+fr Signal à {0} Hz du milieu
+pt Sinal a {0} Hz do centro
+zh 信号偏离中心 {0} Hz
+@ Tippe auf die Mitte des Signals, bei Feld-Hell auf die Spitze.
+en Tap the middle of the signal, for Feld-Hell the peak.
+es Toca el centro de la señal; con Feld-Hell, el pico.
+fr Touche le milieu du signal ; pour Feld-Hell, le pic.
+pt Toca no meio do sinal; em Feld-Hell, no pico.
+zh 点击信号的中间；对于 Feld-Hell，点击峰值。
+@ Es wird gedruckt
+en Printing
+es Imprimiendo
+fr Impression en cours
+pt A imprimir
+zh 正在打印
+@ Papierstreifen
+en Paper strip
+es Tira de papel
+fr Bande de papier
+pt Tira de papel
+zh 纸带
+@ Warte auf ein Signal …
+en Waiting for a signal …
+es Esperando una señal …
+fr En attente d’un signal …
+pt À espera de um sinal …
+zh 正在等待信号…
+@ Starte den Empfang, um den Streifen zu sehen.
+en Start reception to see the strip.
+es Inicia la recepción para ver la tira.
+fr Démarre la réception pour voir la bande.
+pt Inicia a receção para ver a tira.
+zh 开始接收以查看纸带。
+@ Angehalten: Es wird weiter empfangen, der Rest erscheint, sobald du ▶ antippst.
+en Paused: reception goes on, the rest appears as soon as you tap ▶.
+es En pausa: se sigue recibiendo; el resto aparece en cuanto tocas ▶.
+fr En pause : la réception continue, la suite apparaît dès que tu touches ▶.
+pt Em pausa: a receção continua; o resto aparece assim que tocares em ▶.
+zh 已暂停：接收仍在继续，点击 ▶ 后显示其余内容。
+@ Papierstreifen teilen
+en Share the paper strip
+es Compartir la tira de papel
+fr Partager la bande de papier
+pt Partilhar a tira de papel
+zh 分享纸带
 @ Erkennt die Bursts der Iridium-Satelliten bei 1624,5–1626,5 MHz an Länge, Breite und dem 90-ms-Rahmen und zählt sie. Liest keine Nachrichten und keine Positionen.
 en Recognises the bursts of the Iridium satellites at 1624.5–1626.5 MHz by length, width and the 90 ms frame and counts them. Reads no messages and no positions.
 es Reconoce las ráfagas de los satélites Iridium en 1624,5–1626,5 MHz por su duración, su anchura y la trama de 90 ms, y las cuenta. No lee mensajes ni posiciones.
@@ -7784,12 +8456,6 @@ es Humedad del suelo
 fr Humidité du sol
 pt Umidade do solo
 zh 土壤湿度
-@ Zustand
-en State
-es Estado
-fr État
-pt Estado
-zh 状态
 @ Befehl
 en Command
 es Comando
@@ -7808,12 +8474,6 @@ es Evento
 fr Événement
 pt Evento
 zh 事件
-@ Batterie
-en Battery
-es Batería
-fr Batterie
-pt Bateria
-zh 电池
 @ Schwach
 en Low
 es Baja
@@ -8366,6 +9026,54 @@ es Exportar canales
 fr Exporter les canaux
 pt Exportar canais
 zh 导出信道
+@ Texte und Bilder auf Kurzwelle: die Sendung „Shortwave Radiogram“ der Rundfunksender WINB und WRMI, dazu geschriebene Gespräche der Funkamateure (MFSK8 bis MFSK64).
+en Text and pictures on shortwave: the programme “Shortwave Radiogram” of the broadcasters WINB and WRMI, and typed conversations of radio amateurs (MFSK8 to MFSK64).
+es Textos e imágenes en onda corta: el programa «Shortwave Radiogram» de las emisoras WINB y WRMI, y conversaciones escritas de radioaficionados (MFSK8 a MFSK64).
+fr Textes et images sur ondes courtes : l’émission « Shortwave Radiogram » des stations WINB et WRMI, et conversations écrites des radioamateurs (MFSK8 à MFSK64).
+pt Textos e imagens em ondas curtas: o programa “Shortwave Radiogram” das emissoras WINB e WRMI, e conversas escritas de radioamadores (MFSK8 a MFSK64).
+zh 短波上的文字和图片：WINB 和 WRMI 广播电台的节目“Shortwave Radiogram”，以及业余无线电爱好者的文字通信（MFSK8 至 MFSK64）。
+@ Bild
+en Picture
+es Imagen
+fr Image
+pt Imagem
+zh 图片
+@ Sender
+en Stations
+es Emisoras
+fr Stations
+pt Estações
+zh 电台
+@ Der Knopf stellt die Mitte der Töne ein, 1,5 kHz über der Sendefrequenz. Sendezeiten: swradiogram.net.
+en The button tunes to the middle of the tones, 1.5 kHz above the station’s frequency. Schedule: swradiogram.net.
+es El botón sintoniza el centro de los tonos, 1,5 kHz por encima de la frecuencia de la emisora. Horarios: swradiogram.net.
+fr Le bouton règle le milieu des tons, 1,5 kHz au-dessus de la fréquence de la station. Horaires : swradiogram.net.
+pt O botão sintoniza o meio dos tons, 1,5 kHz acima da frequência da emissora. Horários: swradiogram.net.
+zh 该按钮调谐到音调的中间，比电台频率高 1.5 kHz。播出时间：swradiogram.net。
+@ „Auto“ erkennt MFSK16, MFSK32 und MFSK64, auch wenn sie sich in einer Sendung abwechseln. MFSK8 stellst du von Hand ein.
+en “Auto” recognises MFSK16, MFSK32 and MFSK64, even when they alternate within one broadcast. MFSK8 has to be selected by hand.
+es «Auto» reconoce MFSK16, MFSK32 y MFSK64, incluso cuando se alternan en una emisión. MFSK8 se elige a mano.
+fr « Auto » reconnaît MFSK16, MFSK32 et MFSK64, même s’ils alternent dans une émission. MFSK8 se choisit à la main.
+pt “Auto” reconhece MFSK16, MFSK32 e MFSK64, mesmo quando se alternam numa emissão. MFSK8 escolhe-se à mão.
+zh “自动”可识别 MFSK16、MFSK32 和 MFSK64，即使它们在同一节目中交替出现。MFSK8 需手动选择。
+@ Bild teilen
+en Share picture
+es Compartir imagen
+fr Partager l’image
+pt Partilhar imagem
+zh 分享图片
+@ Tippe auf die Mitte des Signals; bis etwa 60 Hz daneben findet die App es selbst.
+en Tap the middle of the signal; up to about 60 Hz off, the app finds it by itself.
+es Toca el centro de la señal; hasta unos 60 Hz de desvío, la app la encuentra sola.
+fr Touche le milieu du signal ; jusqu’à environ 60 Hz d’écart, l’application le trouve toute seule.
+pt Toca no meio do sinal; até cerca de 60 Hz ao lado, a app encontra-o sozinha.
+zh 点击信号的中间；偏差在约 60 Hz 以内时，应用会自动找到。
+@ Bild: Zeile {0} von {1}
+en Picture: line {0} of {1}
+es Imagen: línea {0} de {1}
+fr Image : ligne {0} sur {1}
+pt Imagem: linha {0} de {1}
+zh 图片：第 {0} 行，共 {1} 行
 @ MPT1327-Kanalanzeige: Steuerkanal, Systemkennung und Nachrichtenarten. Ohne Teilnehmer, Gruppen und Gespräche.
 en MPT1327 channel display: control channel, system identity and message types. Without subscribers, groups and calls.
 es Vista de canal MPT1327: canal de control, identidad del sistema y tipos de mensaje. Sin abonados, grupos ni llamadas.
@@ -8456,6 +9164,42 @@ es Palabras de código de datos (no leídas)
 fr Mots de code de données (non lus)
 pt Palavras de código de dados (não lidas)
 zh 数据码字（未读取）
+@ Geschriebene Funkgespräche der Funkamateure auf 64 Trägern zugleich: Knackser und Störungen auf einzelnen Frequenzen schaden dem Text kaum.
+en Typed conversations of radio amateurs on 64 carriers at once: clicks and interference on single frequencies hardly harm the text.
+es Conversaciones escritas de radioaficionados en 64 portadoras a la vez: los chasquidos y las interferencias en frecuencias sueltas apenas dañan el texto.
+fr Conversations écrites des radioamateurs sur 64 porteuses à la fois : les craquements et les brouillages sur quelques fréquences n’abîment guère le texte.
+pt Conversas escritas de radioamadores em 64 portadoras ao mesmo tempo: estalidos e interferências em frequências isoladas quase não prejudicam o texto.
+zh 业余无线电爱好者的文字通信，同时使用 64 个载波：爆音和个别频率上的干扰几乎不影响文字。
+@ Mitte des Signals. Empfang in USB auf {0} (1,5 kHz darunter).
+en Middle of the signal. Received in USB on {0} (1.5 kHz below).
+es Centro de la señal. Recepción en USB en {0} (1,5 kHz por debajo).
+fr Milieu du signal. Réception en USB sur {0} (1,5 kHz en dessous).
+pt Centro do sinal. Recepção em USB em {0} (1,5 kHz abaixo).
+zh 信号中心。以上边带（USB）接收 {0}（低 1.5 kHz）。
+@ Verschachtelung
+en Interleave
+es Entrelazado
+fr Entrelacement
+pt Entrelaçamento
+zh 交织
+@ Lang
+en Long
+es Largo
+fr Long
+pt Longo
+zh 长
+@ Kurz
+en Short
+es Corto
+fr Court
+pt Curto
+zh 短
+@ Bandbreite und Verschachtelung müssen stimmen, sonst kommt kein Text. Die Breite zeigt das Spektrum; üblich sind 1000 Hz und „Lang“. Der erste Text braucht je nach Bandbreite 2 bis 15 Sekunden.
+en Bandwidth and interleave must match, otherwise no text appears. The spectrum shows the width; 1000 Hz and “Long” are common. The first text takes 2 to 15 seconds, depending on the bandwidth.
+es El ancho de banda y el entrelazado deben coincidir; si no, no aparece texto. El espectro muestra el ancho; lo habitual es 1000 Hz y «Largo». El primer texto tarda de 2 a 15 segundos según el ancho de banda.
+fr La bande passante et l’entrelacement doivent correspondre, sinon aucun texte n’apparaît. Le spectre montre la largeur ; 1000 Hz et « Long » sont courants. Le premier texte demande 2 à 15 secondes selon la bande passante.
+pt A largura de banda e o entrelaçamento têm de coincidir, senão não aparece texto. O espectro mostra a largura; o habitual é 1000 Hz e “Longo”. O primeiro texto demora 2 a 15 segundos, conforme a largura de banda.
+zh 带宽和交织必须匹配，否则不会出现文字。频谱显示信号宽度；常用 1000 Hz 和“长”。根据带宽，首段文字需要 2 到 15 秒。
 @ Warnungen und Wetterberichte der Küstenstationen für die Schifffahrt, als Text auf Mittelwelle.
 en Warnings and weather reports from coast stations for shipping, as text on medium wave.
 es Avisos y partes meteorológicos de las estaciones costeras para la navegación, como texto en onda media.
@@ -8528,12 +9272,6 @@ es No se oye ninguna estación. Las estaciones se turnan; entre una y otra hay s
 fr Aucune station audible. Les stations émettent à tour de rôle ; entre-temps, c’est le silence.
 pt Nenhuma estação audível. As estações se revezam; nos intervalos há silêncio.
 zh 听不到电台。各电台轮流发送，其间没有信号。
-@ Text kommt
-en Text coming in
-es Llega texto
-fr Texte en réception
-pt Recebendo texto
-zh 正在接收文本
 @ Warte auf Sender …
 en Waiting for a station …
 es Esperando una estación …
@@ -8600,6 +9338,24 @@ es Descargar
 fr Télécharger
 pt Baixar
 zh 下载
+@ Geschriebene Funkgespräche der Funkamateure, langsam, aber noch lesbar, wenn das Signal im Rauschen kaum zu hören ist. Auch Contestia.
+en Typed conversations of radio amateurs, slow, but still readable when the signal can hardly be heard in the noise. Contestia as well.
+es Conversaciones escritas de radioaficionados, lentas, pero legibles aun cuando la señal apenas se oye entre el ruido. También Contestia.
+fr Conversations écrites des radioamateurs, lentes, mais encore lisibles quand le signal s’entend à peine dans le bruit. Contestia aussi.
+pt Conversas escritas de radioamadores, lentas, mas ainda legíveis quando mal se ouve o sinal no ruído. Também Contestia.
+zh 业余无线电爱好者的文字通信，速度慢，但信号几乎淹没在噪声中时仍可读。也支持 Contestia。
+@ Töne/Hz
+en Tones/Hz
+es Tonos/Hz
+fr Tons/Hz
+pt Tons/Hz
+zh 音调数/Hz
+@ Zahl der Töne und Breite müssen stimmen, sonst kommt kein Text. Üblich sind 8/250, 16/500 und 32/1000: Schau im Spektrum, wie breit das Signal ist. Der erste Text braucht je nach Art 2 bis 30 Sekunden.
+en Number of tones and bandwidth must match, otherwise no text appears. Common are 8/250, 16/500 and 32/1000: look in the spectrum how wide the signal is. The first text takes 2 to 30 seconds, depending on the kind.
+es El número de tonos y el ancho deben coincidir; si no, no aparece texto. Lo habitual es 8/250, 16/500 y 32/1000: mira en el espectro cuánto ocupa la señal. El primer texto tarda de 2 a 30 segundos según el tipo.
+fr Le nombre de tons et la largeur doivent correspondre, sinon aucun texte n’apparaît. Les plus courants sont 8/250, 16/500 et 32/1000 : regarde dans le spectre la largeur du signal. Le premier texte demande 2 à 30 secondes selon le type.
+pt O número de tons e a largura têm de coincidir, senão não aparece texto. Os mais comuns são 8/250, 16/500 e 32/1000: vê no espectro a largura do sinal. O primeiro texto demora 2 a 30 segundos, conforme o tipo.
+zh 音调数和带宽必须匹配，否则不会出现文字。常用 8/250、16/500 和 32/1000：在频谱中查看信号有多宽。根据类型，首段文字需要 2 到 30 秒。
 @ UKW-Radio (88–108 MHz)
 en FM radio (88–108 MHz)
 es Radio FM (88–108 MHz)
@@ -9239,36 +9995,12 @@ es Conversaciones escritas de radioaficionados en onda corta, muy estrechas y le
 fr Conversations écrites de radioamateurs en ondes courtes, très étroites et lisibles même avec un signal faible.
 pt Conversas digitadas de radioamadores em ondas curtas, muito estreitas e legíveis mesmo com sinal fraco.
 zh 业余无线电爱好者在短波上的键盘通信，带宽极窄，信号很弱也能读出。
-@ Mitte des Signals. Empfang in USB auf {0} (1 kHz darunter).
-en Middle of the signal. Received in USB on {0} (1 kHz below).
-es Centro de la señal. Recepción en USB en {0} (1 kHz por debajo).
-fr Milieu du signal. Réception en USB sur {0} (1 kHz en dessous).
-pt Centro do sinal. Recepção em USB em {0} (1 kHz abaixo).
-zh 信号中心。以上边带（USB）接收 {0}（低 1 kHz）。
-@ Bänder
-en Bands
-es Bandas
-fr Bandes
-pt Bandas
-zh 波段
-@ Art
-en Type
-es Tipo
-fr Type
-pt Tipo
-zh 类型
 @ Üblich ist PSK31, in Wettbewerben auch PSK63. Am meisten los ist tagsüber auf 20 m. Der Text bleibt bis zum Schließen der App.
 en PSK31 is usual, in contests also PSK63. It is busiest on 20 m during the day. The text stays until the app is closed.
 es Lo habitual es PSK31, en concursos también PSK63. De día, la mayor actividad está en 20 m. El texto se conserva hasta cerrar la app.
 fr PSK31 est le plus courant, PSK63 aussi lors des concours. En journée, c’est sur 20 m qu’il y a le plus d’activité. Le texte reste jusqu’à la fermeture de l’appli.
 pt O comum é PSK31, em concursos também PSK63. Durante o dia, a maior atividade é em 20 m. O texto fica até o app ser fechado.
 zh 常用的是 PSK31，比赛中也用 PSK63。白天 20 米波段最活跃。文本保留到应用关闭为止。
-@ Signal {0} Hz neben der Mitte, Güte {1} %
-en Signal {0} Hz off the middle, quality {1} %
-es Señal a {0} Hz del centro, calidad {1} %
-fr Signal à {0} Hz du milieu, qualité {1} %
-pt Sinal a {0} Hz do centro, qualidade {1} %
-zh 信号偏离中心 {0} Hz，质量 {1} %
 @ Jede schmale Spitze kann ein Gespräch sein. Tippe darauf, um sie zu lesen.
 en Any narrow peak may be a conversation. Tap it to read it.
 es Cualquier pico estrecho puede ser una conversación. Tócalo para leerla.
@@ -9281,12 +10013,6 @@ es Señal encontrada, esperando texto …
 fr Signal trouvé, en attente de texte …
 pt Sinal encontrado, aguardando texto …
 zh 已找到信号，正在等待文本 …
-@ Suche Signal …
-en Looking for a signal …
-es Buscando señal …
-fr Recherche d’un signal …
-pt Procurando sinal …
-zh 正在寻找信号 …
 @ Verkleinern
 en Zoom out
 es Alejar
@@ -9454,12 +10180,6 @@ en Station
 es Emisora
 fr Station
 pt Estação
-zh 电台
-@ Sender
-en Stations
-es Emisoras
-fr Stations
-pt Estações
 zh 电台
 @ Leicht
 en Light
@@ -9858,12 +10578,6 @@ es Polaridad
 fr Polarité
 pt Polaridade
 zh 极性
-@ Normal
-en Normal
-es Normal
-fr Normale
-pt Normal
-zh 正常
 @ Umgekehrt
 en Reverse
 es Invertida
@@ -9906,18 +10620,48 @@ es invertida
 fr inversée
 pt invertida
 zh 反向
-@ normal
-en normal
-es normal
-fr normale
-pt normal
-zh 正常
 @ Töne gefunden, warte auf Text …
 en Tones found, waiting for text …
 es Tonos encontrados, esperando texto …
 fr Tonalités trouvées, en attente de texte …
 pt Tons encontrados, aguardando texto …
 zh 已找到音调，等待文本 …
+@ Messwerte und Nachrichten von Amateurfunk-Satelliten in BPSK, nur während eines Überflugs. Unter Satelliten gestartet, folgt die Frequenz dem Doppler.
+en Measurements and messages from amateur radio satellites in BPSK, only during a pass. Started under Satellites, the frequency follows the Doppler shift.
+es Medidas y mensajes de satélites de radioaficionados en BPSK, solo durante un paso. Si se inicia en Satélites, la frecuencia sigue el Doppler.
+fr Mesures et messages de satellites radioamateurs en BPSK, seulement pendant un passage. Lancée depuis Satellites, la fréquence suit l’effet Doppler.
+pt Medições e mensagens de satélites de radioamadores em BPSK, só durante uma passagem. Iniciada em Satélites, a frequência segue o Doppler.
+zh 业余无线电卫星以 BPSK 发送的测量值和消息，仅在过境期间可收。从“卫星”启动时，频率会跟随多普勒频移。
+@ Signal · {0} % · {1} Hz
+en Signal · {0}% · {1} Hz
+es Señal · {0} % · {1} Hz
+fr Signal · {0} % · {1} Hz
+pt Sinal · {0}% · {1} Hz
+zh 信号 · {0}% · {1} Hz
+@ Kein BPSK-Signal
+en No BPSK signal
+es Sin señal BPSK
+fr Aucun signal BPSK
+pt Sem sinal BPSK
+zh 无 BPSK 信号
+@ Warte auf Pakete … FUNcube-Satelliten senden alle fünf Sekunden eines.
+en Waiting for packets … FUNcube satellites send one every five seconds.
+es Esperando paquetes… Los satélites FUNcube envían uno cada cinco segundos.
+fr En attente de paquets… Les satellites FUNcube en envoient un toutes les cinq secondes.
+pt Aguardando pacotes… Os satélites FUNcube enviam um a cada cinco segundos.
+zh 正在等待数据包… FUNcube 卫星每五秒发送一个。
+@ Die Messwerte dieses Satelliten sind nicht veröffentlicht; Nachrichten und Pakete stehen unten.
+en This satellite’s measurements are not published; messages and packets are below.
+es Las medidas de este satélite no están publicadas; los mensajes y paquetes están abajo.
+fr Les mesures de ce satellite ne sont pas publiées ; messages et paquets figurent ci-dessous.
+pt As medições deste satélite não foram publicadas; mensagens e pacotes estão abaixo.
+zh 该卫星的测量格式未公开；消息和数据包见下方。
+@ {0} berichtigt
+en {0} corrected
+es {0} corregidos
+fr {0} corrigés
+pt {0} corrigidos
+zh 已纠正 {0} 个
 @ Wann welcher Satellit über dir ist. Wetterbilder auf 137 MHz, Amateurfunk auf 145 und 435 MHz; am besten eine Antenne für den Himmel (V-Dipol, QFH, Turnstile) im Freien.
 en When which satellite is above you. Weather pictures on 137 MHz, amateur radio on 145 and 435 MHz; best with an antenna for the sky (V dipole, QFH, turnstile) outdoors.
 es Cuándo pasa cada satélite sobre ti. Imágenes meteorológicas en 137 MHz, radioaficionados en 145 y 435 MHz; mejor con una antena para el cielo (dipolo en V, QFH, turnstile) al aire libre.
@@ -10581,12 +11325,6 @@ es Ganancia
 fr Gain
 pt Ganho
 zh 增益
-@ Automatisch
-en Automatic
-es Automática
-fr Automatique
-pt Automático
-zh 自动
 @ Empfohlen für den Anfang
 en Recommended to start with
 es Recomendada para empezar
@@ -11839,12 +12577,6 @@ es no anunciadas
 fr non annoncées
 pt não anunciadas
 zh 未通告
-@ Zeitschlitz
-en Time slot
-es Intervalo de tiempo
-fr Intervalle de temps
-pt Slot de tempo
-zh 时隙
 @ Rahmen {0} · Multirahmen {1}
 en frame {0} · multiframe {1}
 es trama {0} · multitrama {1}
@@ -11929,12 +12661,6 @@ es Errores CRC BNCH
 fr Erreurs CRC BNCH
 pt Erros CRC BNCH
 zh BNCH CRC 错误
-@ Ablage
-en Offset
-es Desvío
-fr Décalage
-pt Desvio
-zh 偏差
 @ Pegel (dBFS)
 en Level (dBFS)
 es Nivel (dBFS)
@@ -12352,6 +13078,198 @@ es Código DCS
 fr Code DCS
 pt Código DCS
 zh DCS 数字码
+@ Verschlüsselt: Dieses Programm lässt sich nicht zeigen.
+en Scrambled: this programme cannot be shown.
+es Cifrado: este programa no se puede mostrar.
+fr Crypté : ce programme ne peut pas être affiché.
+pt Codificado: este programa não pode ser mostrado.
+zh 已加扰：无法显示此节目。
+@ Nur Ton
+en Sound only
+es Solo sonido
+fr Son seul
+pt Só som
+zh 仅有声音
+@ Für {0} gibt es keinen Decoder.
+en There is no decoder for {0}.
+es No hay decodificador para {0}.
+fr Il n’y a pas de décodeur pour {0}.
+pt Não há descodificador para {0}.
+zh 没有 {0} 的解码器。
+@ {0}: Die Linux-Ausgabe zeigt hier kein Bild.
+en {0}: the Linux edition shows no picture here.
+es {0}: la edición para Linux no muestra imagen aquí.
+fr {0} : l’édition Linux n’affiche pas d’image ici.
+pt {0}: a edição Linux não mostra imagem aqui.
+zh {0}：Linux 版在此不显示图像。
+@ Das Handy kann dieses Bild nicht dekodieren ({0}).
+en The phone cannot decode this picture ({0}).
+es El móvil no puede decodificar esta imagen ({0}).
+fr Le téléphone ne peut pas décoder cette image ({0}).
+pt O telemóvel não consegue descodificar esta imagem ({0}).
+zh 手机无法解码此图像（{0}）。
+@ Fernsehbild
+en TV picture
+es Imagen de TV
+fr Image TV
+pt Imagem de TV
+zh 电视图像
+@ Kein Programm im Datenstrom
+en No programme in the data stream
+es Ningún programa en el flujo de datos
+fr Aucun programme dans le flux de données
+pt Nenhum programa no fluxo de dados
+zh 数据流中没有节目
+@ Programm
+en Programme
+es Programa
+fr Programme
+pt Programa
+zh 节目
+@ Anbieter
+en Provider
+es Proveedor
+fr Fournisseur
+pt Fornecedor
+zh 提供者
+@ keins
+en none
+es ninguna
+fr aucune
+pt nenhuma
+zh 无
+@ keiner
+en none
+es ninguna
+fr aucune
+pt nenhuma
+zh 无
+@ ohne Decoder
+en no decoder
+es sin decodificador
+fr sans décodeur
+pt sem descodificador
+zh 无解码器
+@ Lücken
+en Gaps
+es Huecos
+fr Lacunes
+pt Falhas
+zh 间断
+@ Programm {0}
+en Programme {0}
+es Programa {0}
+fr Programme {0}
+pt Programa {0}
+zh 节目 {0}
+@ Bild und Ton von analogem Fernsehen: Amateurfunk-Fernsehen (ATV) in FM und Fernsehsender in AM. Zeilenzahl, PAL oder NTSC, Polarität und Tonträger erkennt die App selbst.
+en Picture and sound of analogue television: amateur television (ATV) in FM and TV stations in AM. The app finds the number of lines, PAL or NTSC, the polarity and the sound carrier by itself.
+es Imagen y sonido de la televisión analógica: televisión de radioaficionados (ATV) en FM y emisoras de TV en AM. La app detecta por sí misma el número de líneas, PAL o NTSC, la polaridad y la portadora de sonido.
+fr Image et son de la télévision analogique : télévision d’amateur (ATV) en FM et émetteurs de télévision en AM. L’app trouve elle-même le nombre de lignes, PAL ou NTSC, la polarité et la porteuse son.
+pt Imagem e som da televisão analógica: televisão de radioamadores (ATV) em FM e emissoras de TV em AM. A app deteta sozinha o número de linhas, PAL ou NTSC, a polaridade e a portadora de som.
+zh 模拟电视的图像和声音：业余电视（ATV，FM）和电视台（AM）。应用会自动识别行数、PAL 或 NTSC、极性和伴音载波。
+@ Deemphase
+en De-emphasis
+es Deénfasis
+fr Désaccentuation
+pt Desênfase
+zh 去加重
+@ FM braucht 16 MHz Bandbreite und damit einen HackRF One oder rad1o. Dieser Stick empfängt nur AM, ohne Farbe und Ton.
+en FM needs 16 MHz of bandwidth and so a HackRF One or rad1o. This stick receives AM only, without colour or sound.
+es FM necesita 16 MHz de ancho de banda y, por tanto, un HackRF One o rad1o. Este stick solo recibe AM, sin color ni sonido.
+fr La FM demande 16 MHz de bande, donc un HackRF One ou un rad1o. Cette clé ne reçoit que l’AM, sans couleur ni son.
+pt FM precisa de 16 MHz de largura de banda e, portanto, de um HackRF One ou rad1o. Este stick só recebe AM, sem cor nem som.
+zh FM 需要 16 MHz 带宽，因此需要 HackRF One 或 rad1o。此接收棒只能接收 AM，没有彩色和声音。
+@ Diese Frequenz erreicht nur ein HackRF One oder rad1o.
+en Only a HackRF One or rad1o reaches this frequency.
+es Solo un HackRF One o rad1o alcanza esta frecuencia.
+fr Seul un HackRF One ou un rad1o atteint cette fréquence.
+pt Só um HackRF One ou rad1o chega a esta frequência.
+zh 只有 HackRF One 或 rad1o 能达到此频率。
+@ Frequenz: Mitte des Signals.
+en Frequency: middle of the signal.
+es Frecuencia: centro de la señal.
+fr Fréquence : milieu du signal.
+pt Frequência: centro do sinal.
+zh 频率：信号中心。
+@ Frequenz: Bildträger.
+en Frequency: vision carrier.
+es Frecuencia: portadora de imagen.
+fr Fréquence : porteuse image.
+pt Frequência: portadora de imagem.
+zh 频率：图像载波。
+@ Bild speichern
+en Save picture
+es Guardar imagen
+fr Enregistrer l’image
+pt Guardar imagem
+zh 保存图像
+@ Fernsehbild teilen
+en Share TV picture
+es Compartir imagen de TV
+fr Partager l’image TV
+pt Partilhar imagem de TV
+zh 分享电视图像
+@ Kein Fernsehsignal
+en No TV signal
+es Sin señal de TV
+fr Pas de signal TV
+pt Sem sinal de TV
+zh 无电视信号
+@ Zeilen erkannt, noch kein Bild
+en Lines found, no picture yet
+es Líneas detectadas, aún sin imagen
+fr Lignes trouvées, pas encore d’image
+pt Linhas detetadas, ainda sem imagem
+zh 已识别行，尚无图像
+@ {0} Zeilen
+en {0} lines
+es {0} líneas
+fr {0} lignes
+pt {0} linhas
+zh {0} 行
+@ ohne Farbe
+en no colour
+es sin color
+fr sans couleur
+pt sem cor
+zh 无彩色
+@ Norm
+en Standard
+es Norma
+fr Norme
+pt Norma
+zh 制式
+@ Zeilensprung
+en Interlaced
+es Entrelazado
+fr Entrelacement
+pt Entrelaçado
+zh 隔行扫描
+@ Bild-SNR
+en Picture SNR
+es SNR de imagen
+fr SNR image
+pt SNR da imagem
+zh 图像信噪比
+@ Tonträger
+en Sound carrier
+es Portadora de sonido
+fr Porteuse son
+pt Portadora de som
+zh 伴音载波
+@ Ablage des Bildträgers
+en Vision carrier offset
+es Desvío de la portadora de imagen
+fr Écart de la porteuse image
+pt Desvio da portadora de imagem
+zh 图像载波偏移
+@ Spektrum breiter oder schmaler ziehen, antippen stellt die Breite zurück
+en Drag to make the spectrum wider or narrower, tap to reset its width
+es Arrastra para ensanchar o estrechar el espectro, toca para restablecer el ancho
+fr Fais glisser pour élargir ou rétrécir le spectre, touche pour rétablir la largeur
+pt Arraste para alargar ou estreitar o espectro, toque para restaurar a largura
+zh 拖动可调整频谱宽度，点按可恢复默认宽度
 @ Eigene Einträge erscheinen in Analog und Pro unter „Schnellwahl“. Mit dem Stern kommen sie unten in die Navigation.
 en Your own entries appear in Analog and Pro under “Quick select”. With the star they go into the navigation at the bottom.
 es Tus propias entradas aparecen en Analógico y Pro bajo «Selección rápida». Con la estrella pasan a la navegación inferior.

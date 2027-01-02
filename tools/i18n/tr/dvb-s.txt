@@ -1,0 +1,192 @@
+#2474
+en Digital amateur television over DVB-S and DVB-S2: the wideband transponder of QO-100 and repeaters on 23 and 13 cm. The app finds the standard, modulation and code rate by itself.
+es Televisión digital de radioaficionados por DVB-S y DVB-S2: el transpondedor de banda ancha de QO-100 y repetidores en 23 y 13 cm. La app detecta por sí misma la norma, la modulación y la tasa de código.
+fr Télévision numérique d’amateur en DVB-S et DVB-S2 : le transpondeur large bande de QO-100 et les relais sur 23 et 13 cm. L’app trouve elle-même la norme, la modulation et le taux de codage.
+pt Televisão digital de radioamadores em DVB-S e DVB-S2: o transponder de banda larga do QO-100 e repetidores em 23 e 13 cm. A app deteta sozinha a norma, a modulação e a taxa de código.
+zh 通过 DVB-S 和 DVB-S2 传输的数字业余电视：QO-100 宽带转发器以及 23 cm 和 13 cm 中继台。应用会自动识别标准、调制方式和码率。
+#2475
+en Symbol rate
+es Tasa de símbolos
+fr Débit de symboles
+pt Taxa de símbolos
+zh 符号率
+#2476
+en other …
+es otra …
+fr autre …
+pt outra …
+zh 其他…
+#2477
+en LNB oscillator
+es Oscilador del LNB
+fr Oscillateur du LNB
+pt Oscilador do LNB
+zh LNB 本振
+#2478
+en Search range
+es Margen de búsqueda
+fr Plage de recherche
+pt Faixa de procura
+zh 搜索范围
+#2479
+en The stick would have to receive on {0}, which it cannot do. Is the LNB oscillator right?
+es El receptor tendría que recibir en {0} y no puede. ¿Es correcto el oscilador del LNB?
+fr La clé devrait recevoir sur {0}, ce qu’elle ne peut pas. L’oscillateur du LNB est-il correct ?
+pt O recetor teria de receber em {0}, o que não consegue. O oscilador do LNB está certo?
+zh 接收棒需要在 {0} 接收，但它做不到。LNB 本振设置正确吗？
+#2480
+en The stick receives on {0}.
+es El receptor recibe en {0}.
+fr La clé reçoit sur {0}.
+pt O recetor recebe em {0}.
+zh 接收棒在 {0} 接收。
+#2481
+en Without LNB: the stick receives exactly this frequency.
+es Sin LNB: el receptor recibe exactamente esta frecuencia.
+fr Sans LNB : la clé reçoit exactement cette fréquence.
+pt Sem LNB: o recetor recebe exatamente esta frequência.
+zh 无 LNB：接收棒直接接收此频率。
+#2482
+en The signal carries other data, not television.
+es La señal lleva otros datos, no televisión.
+fr Le signal transporte d’autres données, pas de télévision.
+pt O sinal transporta outros dados, não televisão.
+zh 该信号承载的是其他数据，不是电视。
+#2483
+en none
+es sin
+fr sans
+pt sem
+zh 无
+#2484
+en Looking for a signal …
+es Buscando una señal …
+fr Recherche d’un signal …
+pt À procura de um sinal …
+zh 正在搜索信号…
+#2485
+en Signal with {0}, not recognised yet
+es Señal con {0}, aún sin reconocer
+fr Signal à {0}, pas encore reconnu
+pt Sinal com {0}, ainda não reconhecido
+zh 有 {0} 的信号，尚未识别
+#2486
+en Margin
+es Margen
+fr Marge
+pt Margem
+zh 余量
+#2487
+en short
+es corta
+fr courte
+pt curta
+zh 短帧
+#2488
+en with pilots
+es con pilotos
+fr avec pilotes
+pt com pilotos
+zh 带导频
+#2489
+en Bit errors before correction
+es Errores de bit antes de la corrección
+fr Erreurs binaires avant correction
+pt Erros de bit antes da correção
+zh 纠错前误码率
+#2490
+en Faulty blocks
+es Bloques con errores
+fr Blocs erronés
+pt Blocos com erros
+zh 错误块
+#2491
+en Data rate
+es Velocidad de datos
+fr Débit de données
+pt Débito de dados
+zh 数据速率
+#2492
+en The phone is too slow for this symbol rate: parts of the signal are lost.
+es El móvil es demasiado lento para esta tasa de símbolos: se pierden partes de la señal.
+fr Le téléphone est trop lent pour ce débit de symboles : des parties du signal sont perdues.
+pt O telemóvel é demasiado lento para esta taxa de símbolos: perdem-se partes do sinal.
+zh 手机处理不了这个符号率：部分信号丢失。
+#2493
+en Constellation
+es Constelación
+fr Constellation
+pt Constelação
+zh 星座图
+#2494
+en Scrambled: this programme cannot be shown.
+es Cifrado: este programa no se puede mostrar.
+fr Crypté : ce programme ne peut pas être affiché.
+pt Codificado: este programa não pode ser mostrado.
+zh 已加扰：无法显示此节目。
+#2495
+en Sound only
+es Solo sonido
+fr Son seul
+pt Só som
+zh 仅有声音
+#2496
+en There is no decoder for {0}.
+es No hay decodificador para {0}.
+fr Il n’y a pas de décodeur pour {0}.
+pt Não há descodificador para {0}.
+zh 没有 {0} 的解码器。
+#2497
+en {0}: the Linux edition shows no picture here.
+es {0}: la edición para Linux no muestra imagen aquí.
+fr {0} : l’édition Linux n’affiche pas d’image ici.
+pt {0}: a edição Linux não mostra imagem aqui.
+zh {0}：Linux 版在此不显示图像。
+#2498
+en The phone cannot decode this picture ({0}).
+es El móvil no puede decodificar esta imagen ({0}).
+fr Le téléphone ne peut pas décoder cette image ({0}).
+pt O telemóvel não consegue descodificar esta imagem ({0}).
+zh 手机无法解码此图像（{0}）。
+#2499
+en No programme in the data stream
+es Ningún programa en el flujo de datos
+fr Aucun programme dans le flux de données
+pt Nenhum programa no fluxo de dados
+zh 数据流中没有节目
+#2500
+en Programme
+es Programa
+fr Programme
+pt Programa
+zh 节目
+#2501
+en Provider
+es Proveedor
+fr Fournisseur
+pt Fornecedor
+zh 提供者
+#2502
+en none
+es ninguna
+fr aucune
+pt nenhuma
+zh 无
+#2503
+en no decoder
+es sin decodificador
+fr sans décodeur
+pt sem descodificador
+zh 无解码器
+#2504
+en Gaps
+es Huecos
+fr Lacunes
+pt Falhas
+zh 间断
+#2505
+en Programme {0}
+es Programa {0}
+fr Programme {0}
+pt Programa {0}
+zh 节目 {0}

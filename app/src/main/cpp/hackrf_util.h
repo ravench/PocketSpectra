@@ -25,8 +25,12 @@ inline const char* name(uint16_t product) {
 // 2 MS/s, and Decimator below filters and takes every k-th sample: what the engine gets has no
 // alias of a signal outside its band, at every rate, Fokus included (k = 9: 2.16 MS/s).
 constexpr uint32_t kMinHwRate = 2000000, kMaxHwRate = 20000000;
+// Television takes the samples as they are (k = 1, from kWideRate on): twice its rate does not
+// exist, its signal fills the band, and its receivers have filters of their own.
+constexpr uint32_t kWideRate = 6000000;
 inline int factor(uint32_t rate) {
     if (rate == 0) return 0;
+    if (rate >= kWideRate) return rate <= kMaxHwRate ? 1 : 0;
     const int k = std::max<int>(2, (int)((kMinHwRate + rate - 1) / rate));
     return (uint64_t)rate * (uint64_t)k <= kMaxHwRate ? k : 0;  // 0: not possible
 }
@@ -34,10 +38,11 @@ inline uint32_t hwRate(uint32_t rate) { return rate * (uint32_t)factor(rate); }
 
 // Baseband filter (MAX2837) that libhackrf sets with a rate, hackrf_compute_baseband_filter_bw():
 // the widest of its settings that is no wider than 75 % of the rate, at least the narrowest one.
-inline uint32_t filter(uint32_t rate) {
+// The wide rates have their signal up to the band's edges: 95 % (HackRfSdr sets that itself).
+inline uint32_t filter(uint32_t rate, double share = 0.75) {
     static const uint32_t kBw[] = {1750000, 2500000, 3500000, 5000000, 5500000, 6000000, 7000000, 8000000,
                                    9000000, 10000000, 12000000, 14000000, 15000000, 20000000, 24000000, 28000000};
-    const double want = 0.75 * rate;
+    const double want = share * rate;
     uint32_t r = kBw[0];
     for (uint32_t b : kBw) if (b <= want) r = b;
     return r;
@@ -136,6 +141,17 @@ public:
         const float mi = (float)si / (float)pairs, mq = (float)sq / (float)pairs;
         if (!dcSet_) { dcI_ = mi; dcQ_ = mq; dcSet_ = true; }
         const float di = dcI_, dq = dcQ_;
+        dcI_ += 0.1f * (mi - dcI_);
+        dcQ_ += 0.1f * (mq - dcQ_);
+        if (k_ == 1) {  // up to 20 MS/s: nothing but the offset, whole numbers
+            const int oi = 128 - (int)std::lround(di), oq = 128 - (int)std::lround(dq);
+            for (size_t i = 0; i < pairs; i++) {
+                const int a = in[2 * i] + oi, b = in[2 * i + 1] + oq;
+                out[2 * i] = (uint8_t)(a < 0 ? 0 : a > 255 ? 255 : a);
+                out[2 * i + 1] = (uint8_t)(b < 0 ? 0 : b > 255 ? 255 : b);
+            }
+            return 2 * pairs;
+        }
         size_t o = 0;
         const size_t n2 = (size_t)n_;
         const float* h = h_.data();
@@ -154,8 +170,6 @@ public:
             out[o++] = u8(ai);
             out[o++] = u8(aq);
         }
-        dcI_ += 0.1f * (mi - dcI_);
-        dcQ_ += 0.1f * (mq - dcQ_);
         return o;
     }
     static uint8_t u8(float v) {

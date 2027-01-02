@@ -114,11 +114,12 @@ private fun DevCell(k: String, v: String) {
 }
 
 /**
- * What the receiver is tuned to for [fn] showing [freq]: fax, RTTY, PSK31 and NAVTEX show the assigned frequency
+ * What the receiver is tuned to for [fn] showing [freq]: fax, RTTY, PSK31, Olivia, Hell, MFSK, DominoEX, MT63 and NAVTEX show the assigned frequency
  * and receive in USB below it; this panel shows the dial.
  */
 internal fun dialOf(fn: Function, freq: Long?): Long? = when (fn) {
     Function.FAX -> freq?.let { app.pocketspectra.sdr.FaxStations.dialHz(it) }
-    Function.RTTY, Function.PSK, Function.NAVTEX -> freq?.let { app.pocketspectra.sdr.TextRunner.dialHz(it) }
+    Function.RTTY, Function.PSK, Function.OLIVIA, Function.HELL, Function.MFSK, Function.DOMINO, Function.NAVTEX -> freq?.let { app.pocketspectra.sdr.TextRunner.dialHz(it) }
+    Function.MT63 -> freq?.let { app.pocketspectra.sdr.Mt63Bands.dialHz(it) }
     else -> freq
 }

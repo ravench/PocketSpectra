@@ -41,8 +41,8 @@ android {
         // versionCode = major * 10000 + minor * 100 + patch (1.8.3 -> 10803). VersionCodeTest
         // fails when the two disagree. A store changelog (changelogs/<versionCode>.txt) is named
         // after the versionCode.
-        versionCode = 13100
-        versionName = "1.31.0"
+        versionCode = 13303
+        versionName = "1.33.3"
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }

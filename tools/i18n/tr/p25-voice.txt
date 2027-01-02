@@ -1,16 +1,16 @@
-#2372
+#2526
 en Emergency
 es Emergencia
 fr Urgence
 pt Emergência
 zh 紧急呼叫
-#2373
+#2527
 en Auto detects DMR, dPMR, NXDN, D-STAR, YSF, M17 and P25 in every transmission; TETRA, Tetrapol and P25 control channels only as the kind of network. Or pick one mode.
 es Auto detecta DMR, dPMR, NXDN, D-STAR, YSF, M17 y P25 en cada transmisión; TETRA, Tetrapol y los canales de control P25 solo como tipo de red. O elige un modo fijo.
 fr Auto détecte DMR, dPMR, NXDN, D-STAR, YSF, M17 et P25 à chaque émission ; TETRA, Tetrapol et les canaux de contrôle P25 seulement comme type de réseau. Ou choisissez un mode fixe.
 pt O Auto deteta DMR, dPMR, NXDN, D-STAR, YSF, M17 e P25 em cada transmissão; TETRA, Tetrapol e os canais de controlo P25 só como tipo de rede. Ou escolha um modo fixo.
 zh 自动模式在每次发射中识别 DMR、dPMR、NXDN、D-STAR、YSF、M17 和 P25；TETRA、Tetrapol 和 P25 控制信道只识别网络类型。也可固定选择一种模式。
-#2374
+#2528
 en P25 (phase 1): talk group, IDs and voice.
 es P25 (fase 1): grupo de conversación, identificadores y voz.
 fr P25 (phase 1) : groupe de conversation, identifiants et voix.

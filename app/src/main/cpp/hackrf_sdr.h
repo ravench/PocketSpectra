@@ -16,7 +16,7 @@
 //   ppm             no setter in libhackrf: applied to the tuned frequency and the sample rate
 //   bias tee        the antenna port power (hackrf_set_antenna_enable), off unless switched on
 //   direct sampling, tuner filter: not there (-1); the HackRF tunes from 1 MHz without them
-//   setFrequency    32 bits as for RTL sticks: up to 4.29 GHz, though a HackRF tunes to 6 GHz
+//   setFrequency    up to 6 GHz
 #pragma once
 #include "hackrf.h"
 #include "hackrf_util.h"
@@ -34,6 +34,7 @@ public:
     ~HackRfSdr() override;
     int tunerType() override { return 0; }  // not an RTL tuner
     bool rtlTuner() const override { return false; }
+    bool wide() const override { return true; }
     std::string describe() override { return name_; }
     std::vector<int> gains() override { return hackrf::gains(); }
     int setGainMode(bool manual) override;
@@ -42,7 +43,7 @@ public:
     int setPpm(int ppm) override;
     int setBiasTee(bool on) override;
     int setDirectSampling(int mode) override { return mode == 0 ? 0 : -1; }
-    int setFrequency(uint32_t hz) override;
+    int setFrequency(uint64_t hz) override;
     // Any rate the engine asks for whose multiple hackrf::factor() allows; the HackRF runs at
     // hackrf::hwRate(rate), libhackrf sets the baseband filter with it.
     int setSampleRate(uint32_t rate) override;
@@ -71,7 +72,7 @@ private:
     bool manual_ = false;
     int gain_ = 0;              // tenths of a dB, when manual_
     int ppm_ = 0;
-    uint32_t hz_ = 0;           // asked for, before the correction
+    uint64_t hz_ = 0;           // asked for, before the correction
     uint32_t rate_ = 0;         // the engine's rate set last
     std::atomic<int> k_{1};     // and its factor
     std::atomic<bool> lost_{false};

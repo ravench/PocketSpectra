@@ -21,8 +21,8 @@ Fonctions
 • AIS : navires sur la carte
 • APRS : positions radioamateurs sur la carte
 • Radiosondes (Vaisala RS41, Graw DFM, Meteomodem M10/M20) : position, altitude et trajectoire des ballons-sondes
-• FT8 et FT4 : modes numériques radioamateurs en ondes courtes avec indicatif, locator et distance
-• Autres décodeurs : radiomessagerie POCSAG et FLEX, phonie numérique DMR, dPMR, M17, D-STAR et System Fusion, liaison de données aéronautique ACARS et VDL2, radiotélétype RTTY, PSK31, NAVTEX, LoRa (Meshtastic, MeshCore), signal horaire DCF77, affichage réseau TETRA, Tetrapol et P25 (identité et paramètres radio de la station de base, sans appels)
+• FT8, FT4, WSPR, JS8, Q65, MSK144, FST4 et FST4W : modes numériques radioamateurs avec indicatif, locator et distance
+• Autres décodeurs : radiomessagerie POCSAG et FLEX, phonie numérique DMR, dPMR, M17, D-STAR et System Fusion, liaison de données aéronautique ACARS et VDL2, radiotélétype RTTY, PSK31, Olivia, Hell, MFSK, MT63, NAVTEX, LoRa (Meshtastic, MeshCore), signal horaire DCF77, affichage réseau TETRA, Tetrapol et P25 (identité et paramètres radio de la station de base, sans appels)
 • Plan de bandes, calculateur d’antenne, enregistrements audio (WAV) et du signal brut (cu8)
 • Interface en anglais, allemand, espagnol, français, portugais et chinois
 

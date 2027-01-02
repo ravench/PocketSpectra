@@ -21,8 +21,8 @@ Funções
 • AIS: navios no mapa
 • APRS: posições de radioamadores no mapa
 • Radiossondas (Vaisala RS41, Graw DFM, Meteomodem M10/M20): posição, altitude e trajetória de balões meteorológicos
-• FT8 e FT4: modos digitais de radioamadores em ondas curtas com indicativo, localizador e distância
-• Outros decodificadores: paging POCSAG e FLEX, voz digital DMR, dPMR, M17, D-STAR e System Fusion, enlace de dados aeronáutico ACARS e VDL2, radioteletipo RTTY (boletins meteorológicos do DWD, radioamadorismo), PSK31, NAVTEX, LoRa (Meshtastic, MeshCore), sinal horário DCF77, visão de rede TETRA (identidade da célula, serviços e parâmetros de rádio, sem chamadas), visão de rede Tetrapol (informação de sistema da estação base, sem chamadas), visão de rede P25 (identidade da estação, plano de canais e vizinhas do canal de controle, sem chamadas)
+• FT8, FT4, WSPR, JS8, Q65, MSK144, FST4 e FST4W: modos digitais de radioamadores: indicativo, localizador
+• Outros decodificadores: paging POCSAG e FLEX, voz digital DMR, dPMR, M17, D-STAR e System Fusion, enlace de dados aeronáutico ACARS e VDL2, radioteletipo RTTY (boletins meteorológicos do DWD, radioamadorismo), PSK31, Olivia, Hell, MFSK, MT63, NAVTEX, LoRa (Meshtastic, MeshCore), sinal horário DCF77, visão de rede TETRA (identidade da célula, serviços e parâmetros de rádio, sem chamadas), visão de rede Tetrapol (informação de sistema da estação base, sem chamadas), visão de rede P25 (identidade da estação, plano de canais e vizinhas do canal de controle, sem chamadas)
 • Plano de bandas, calculadora de antenas, gravações de áudio (WAV) e de sinal bruto (cu8)
 • Interface em inglês, alemão, espanhol, francês, português e chinês
 

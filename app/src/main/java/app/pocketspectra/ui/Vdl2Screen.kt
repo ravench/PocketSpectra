@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Message
@@ -69,6 +68,7 @@ fun Vdl2Screen() {
     val keys = uniqueKeys(shown) { "${it.time}-${it.src}-${it.dst}-${it.kind}-${it.text.hashCode()}-${it.hashCode()}" }
     val aircraft = messages.map { it.aircraft }.toSet().size
 
+    val cols = listColumns()
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
         item {
             ScreenHeader(
@@ -126,7 +126,7 @@ fun Vdl2Screen() {
                 )
             }
         }
-        itemsIndexed(shown, key = { i, _ -> keys[i] }) { _, m ->
+        cardsIndexed(cols, shown, key = { i, _ -> keys[i] }) { _, m ->
             Vdl2Card(m) { query = m.registration.ifEmpty { m.aircraft } }
         }
     }

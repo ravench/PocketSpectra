@@ -266,7 +266,7 @@ class AutoRecorderRunTest {
             assertEquals(Ft8Mode.FT4, Radio.ft8Mode.value)
             assertEquals("the frequency of a step without one is kept", ft8Freq, Radio.ft8Freq.value)
             assertEquals(Demod.USB, Radio.sstvDemod.value)
-            assertEquals(true, fake.last("ft8Start"))
+            assertEquals(Ft8Mode.FT4.id, fake.last("ft8Start"))
             // the report names the kind
             assertTrue(html.contains("M17"))
             assertTrue(html.contains("FT4"))

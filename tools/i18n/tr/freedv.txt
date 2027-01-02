@@ -1,0 +1,12 @@
+#2535
+en Searching for FreeDV: RADE V1 and V2, 700C, 700D, 700E and 1600. Until then the channel plays as SSB.
+es Busca FreeDV: RADE V1 y V2, 700C, 700D, 700E y 1600. Hasta entonces el canal se oye como SSB.
+fr Recherche de FreeDV : RADE V1 et V2, 700C, 700D, 700E et 1600. En attendant, le canal s'entend en SSB.
+pt Procura FreeDV: RADE V1 e V2, 700C, 700D, 700E e 1600. Até lá, o canal ouve-se como SSB.
+zh 正在搜索 FreeDV：RADE V1 和 V2、700C、700D、700E 和 1600。在此之前，该信道按 SSB 播放。
+#2534
+en Digital voice is playing.
+es Se reproduce voz digital.
+fr La voix numérique est restituée.
+pt A voz digital está a ser reproduzida.
+zh 正在播放数字语音。

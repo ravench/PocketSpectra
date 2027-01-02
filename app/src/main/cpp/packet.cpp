@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // 9600 Bd packet radio (G3RUH) receiver, see packet.h.
 #include "packet.h"
+#include <algorithm>
 #include <cmath>
+#include <utility>
 
 uint16_t PacketDecoder::crc16(const uint8_t* p, size_t n) {
     uint16_t c = 0xFFFF;
@@ -81,6 +83,9 @@ void PacketDecoder::reset() {
     scr_ = 0;
     prevD_ = 0;
     hdlc_.reset();
+    fec_.reset();
+    fecOut_.clear();
+    held_.clear();
     std::lock_guard<std::mutex> l(mtx_);
     out_.clear();
 }
@@ -125,20 +130,36 @@ void PacketDecoder::bit(int raw) {
     prevD_ = d;
 
     if (hdlc_.bit(b) == HdlcDeframer::Frame) endFrame(hdlc_.frame());
+    fec_.bit(raw, b, fecOut_);
+    for (PacketFrame& f : fecOut_) {
+        auto same = std::find_if(held_.begin(), held_.end(), [&](const PacketFrame& h) { return h.data == f.data; });
+        if (same != held_.end()) held_.erase(same);
+        hand(std::move(f));
+    }
+    fecOut_.clear();
+    if (!held_.empty() && !fec_.inFx25()) {  // the block was not readable
+        for (PacketFrame& f : held_) hand(std::move(f));
+        held_.clear();
+    }
 }
 
 void PacketDecoder::endFrame(const std::vector<uint8_t>& f) {
     size_t n = f.size();
     if (n < 17 || !HdlcDeframer::fcsOk(f.data(), n)) return;
     if (!ax25Addresses(f.data(), n - 2)) return;
-    frames_++;
-    std::lock_guard<std::mutex> l(mtx_);
-    if (out_.size() < 256) out_.emplace_back(f.begin(), f.end() - 2);
+    PacketFrame p;
+    p.data.assign(f.begin(), f.end() - 2);
+    if (fec_.inFx25()) held_.push_back(std::move(p));
+    else hand(std::move(p));
 }
 
-std::vector<std::vector<uint8_t>> PacketDecoder::poll() {
+void PacketDecoder::hand(PacketFrame f) {
+    frames_++;
     std::lock_guard<std::mutex> l(mtx_);
-    std::vector<std::vector<uint8_t>> r;
-    r.swap(out_);
-    return r;
+    if (out_.size() < 256) out_.push_back(std::move(f));
+}
+
+std::vector<PacketFrame> PacketDecoder::poll() {
+    std::lock_guard<std::mutex> l(mtx_);
+    return std::exchange(out_, {});
 }

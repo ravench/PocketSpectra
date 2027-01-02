@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
  * channel it takes the narrow input (240 kS/s, 1/8 of the USB data), and the full one (1.92 MS/s)
  * while it looks at the band: digital voice, TETRA, Tetrapol and P25 during their searches, the
  * pager on several channels, the sonde search. The decoders of one channel (MPT1327, HDLC 4800,
- * VDL2, APRS, sondes, SSTV, fax, RTTY, PSK31, NAVTEX, FT8) take the narrow input in Fokus. The radio itself is
+ * VDL2, APRS, sondes, SSTV, fax, RTTY, PSK31, Olivia, Hell, MFSK, DominoEX, MT63, NAVTEX, FT8) take the narrow input in Fokus. The radio itself is
  * in RadioFunctionTest.focusNarrowsInputAndTunerFilter.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -228,6 +228,7 @@ class RadioFocusInputTest {
         // the generic spectrum asks the engine itself
         One(Function.VDL2, { Radio.startVdl2() }, { Radio.setVdl2Freq(Radio.vdl2Freq.value) }) { Engine.sampleRate() },
         One(Function.APRS, { Radio.startAprs() }, { Radio.setAprsFreq(Radio.aprsFreq.value) }) { Engine.sampleRate() },
+        One(Function.SATTLM, { Radio.startSatTlm() }, { Radio.setSatTlm(Radio.satTlmSettings.value) }) { Engine.sampleRate() },
         One(Function.SONDE, { Radio.startSonde() }, { Radio.setSondeFreq(Radio.sondeFreq.value) }) { Engine.sampleRate() },
         One(Function.SSTV, { Radio.startSstv() }, { Radio.setSstv(Radio.sstvFreq.value, Radio.sstvDemod.value) }) { Radio.analog.value.sampleRate },
         One(Function.FAX, { Radio.startFax() }, { Radio.setFax(Radio.faxFreq.value) }) { Radio.analog.value.sampleRate },
@@ -242,6 +243,31 @@ class RadioFocusInputTest {
             Radio.setPsk(s.copy(freq = s.freq + 100))
             Radio.setPsk(s)
         }) { Radio.analog.value.sampleRate },
+        One(Function.OLIVIA, { Radio.startOlivia() }, {
+            val s = Radio.oliviaSettings.value
+            Radio.setOlivia(s.copy(freq = s.freq + 100))
+            Radio.setOlivia(s)
+        }) { Radio.analog.value.sampleRate },
+        One(Function.HELL, { Radio.startHell() }, {
+            val s = Radio.hellSettings.value
+            Radio.setHell(s.copy(freq = s.freq + 100))
+            Radio.setHell(s)
+        }) { Radio.analog.value.sampleRate },
+        One(Function.MFSK, { Radio.startMfsk() }, {
+            val s = Radio.mfskSettings.value
+            Radio.setMfsk(s.copy(freq = s.freq + 100))
+            Radio.setMfsk(s)
+        }) { Radio.analog.value.sampleRate },
+        One(Function.DOMINO, { Radio.startDomino() }, {
+            val s = Radio.dominoSettings.value
+            Radio.setDomino(s.copy(freq = s.freq + 100))
+            Radio.setDomino(s)
+        }) { Radio.analog.value.sampleRate },
+        One(Function.MT63, { Radio.startMt63() }, {
+            val s = Radio.mt63Settings.value
+            Radio.setMt63(s.copy(freq = s.freq + 100))
+            Radio.setMt63(s)
+        }) { Radio.analog.value.sampleRate },
         One(Function.NAVTEX, { Radio.startNavtex() }, {
             val f = Radio.navtexFreq.value
             Radio.setNavtex(f + 100)
@@ -251,7 +277,7 @@ class RadioFocusInputTest {
     )
 
     /**
-     * MPT1327, HDLC 4800, VDL2, APRS, sondes, SSTV, fax, RTTY, PSK31, NAVTEX and FT8 decode one channel: the narrow
+     * MPT1327, HDLC 4800, VDL2, APRS, sondes, SSTV, fax, RTTY, PSK31, Olivia, Hell, MFSK, DominoEX, MT63, NAVTEX and FT8 decode one channel: the narrow
      * input in Fokus (also after a retune, and at once when Fokus is switched), the full one without.
      */
     @Test fun oneChannelDecodersAreNarrowInFokus() {

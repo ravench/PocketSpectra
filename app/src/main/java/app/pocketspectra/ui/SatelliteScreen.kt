@@ -102,6 +102,7 @@ private fun startReception(sat: SatInfo, pass: Pass?, northbound: Boolean = fals
     when {
         fn == app.pocketspectra.sdr.Function.SSTV && dec == SatDecoder.SSTV -> DigitalNav.select("SSTV")
         fn == app.pocketspectra.sdr.Function.APRS -> DigitalNav.select("APRS")
+        fn == app.pocketspectra.sdr.Function.SATTLM -> DigitalNav.select("SATTLM")
     }
 }
 

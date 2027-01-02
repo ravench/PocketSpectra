@@ -190,6 +190,34 @@
       "noticeFile": "notices/portaudio-ringbuffer.txt"
     },
     {
+      "id": "libmpeg2",
+      "name": "libmpeg2 (MPEG-2 video decoder)",
+      "version": "0.5.1",
+      "url": "http://libmpeg2.sourceforge.net/",
+      "kind": "app",
+      "path": "third_party/libmpeg2",
+      "license": "GPL-2.0-or-later",
+      "copyright": [
+        "Copyright (C) 2000-2003 Michel Lespinasse <walken@zoy.org>",
+        "Copyright (C) 2003 Peter Gubanov <peter@elecard.net.ru>",
+        "Copyright (C) 1999-2000 Aaron Holtzman <aholtzma@ess.engr.uvic.ca>"
+      ],
+      "notice": "Only the portable C part of the library, unchanged. Details: docs/THIRD_PARTY.md."
+    },
+    {
+      "id": "xdsopl-ldpc",
+      "name": "LDPC tables of DVB-S2 and DVB-T2 (xdsopl/LDPC)",
+      "version": "32357d8",
+      "url": "https://github.com/xdsopl/LDPC",
+      "kind": "app",
+      "path": "third_party/xdsopl-ldpc",
+      "license": "0BSD",
+      "copyright": [
+        "Copyright (C) 2018 Ahmet Inan <xdsopl@gmail.com>"
+      ],
+      "notice": "Only the two tables, unchanged; the decoder is part of Pocket Spectra."
+    },
+    {
       "id": "mbelib",
       "name": "mbelib (AMBE/IMBE speech decoder)",
       "version": "1.3.0 (34adf9f)",
@@ -230,8 +258,47 @@
       "noticeFile": "notices/ft8_lib.txt"
     },
     {
+      "id": "q65",
+      "name": "Q65 code (qracodes, from WSJT-X)",
+      "version": "WSJT-X 2.7.0 (2b9d654)",
+      "url": "https://wsjt.sourceforge.io",
+      "kind": "app",
+      "path": "third_party/q65",
+      "license": "GPL-3.0-or-later",
+      "copyright": [
+        "(c) 2016-2020 Nico Palermo, IV3NWV - Microtelecom Srl, Italy"
+      ],
+      "notice": "Error correcting code and symbol metrics of Q65, unchanged. The receiver itself (synchronization, averaging) is Pocket Spectra's own, written after WSJT-X by Joe Taylor K1JT, Steve Franke K9AN, Nico Palermo IV3NWV and the WSJT Development Group."
+    },
+    {
+      "id": "wsjtx-msk144",
+      "name": "WSJT-X (MSK144: method, thresholds and code tables)",
+      "version": "2.7.0",
+      "url": "https://wsjt.sourceforge.io",
+      "kind": "app",
+      "path": "app/src/main/cpp/msk144.cpp",
+      "license": "GPL-3.0-or-later",
+      "copyright": [
+        "Copyright (C) 2001 - 2023 by Joe Taylor, K1JT."
+      ],
+      "notice": "The algorithms, source code, look-and-feel of WSJT-X and related programs, and protocol specifications for the modes FSK441, FST4, FT8, JT4, JT6M, JT9, JT65, JTMS, QRA64, Q65, MSK144 are Copyright (C) 2001-2024 by one or more of the following authors: Joseph Taylor, K1JT; Bill Somerville, G4WJS; Steven Franke, K9AN; Nico Palermo, IV3NWV; Greg Beam, KI7MT; Michael Black, W9MDB; Edson Pereira, PY2SDR; Philip Karn, KA9Q; Uwe Risse, DG2YCB; Brian Moran, N9ADG; and other members of the WSJT Development Group. The receiver in msk144.cpp and msk144_tables.h is written anew in C++ after the Fortran sources."
+    },
+    {
+      "id": "wsjtx-fst4",
+      "name": "WSJT-X (FST4 and FST4W: code tables, method of the decoder)",
+      "version": "2.7.0",
+      "url": "https://wsjt.sourceforge.io/wsjtx.html",
+      "kind": "app",
+      "path": "app/src/main/cpp/fst4_tables.h",
+      "license": "GPL-3.0-or-later",
+      "copyright": [
+        "(C) 2001-2024 by Joe Taylor, K1JT, Bill Somerville, G4WJS, Steve Franke, K9AN, Nico Palermo, IV3NWV and others (WSJT Development Group)"
+      ],
+      "notice": "fst4_tables.h holds the LDPC codes of FST4 and FST4W from lib/fst4/ldpc_240_*.f90; fst4.cpp and fst4.h are Pocket Spectra's own C++ after lib/fst4_decode.f90 and lib/fst4/*.f90. These three files are under the GPL, version 3 or later."
+    },
+    {
       "id": "codec2",
-      "name": "Codec 2 (speech codec, M17 voice)",
+      "name": "Codec 2 (speech codec and FreeDV modems)",
       "version": "1.2.0 (06d4c11)",
       "url": "https://github.com/drowe67/codec2",
       "kind": "app",
@@ -250,7 +317,7 @@
         "Copyright (C) 2017 Tomas Härdin",
         "Copyright Thomas Kurin and Stefan Erhardt 2018"
       ],
-      "notice": "Decoder of the modes 3200 and 1600 for M17 speech, linked into libpocketspectra.so. The codebook tables are generated from codec2's own sources (scripts/codec2_generated.sh). Its KISS FFT is listed separately.",
+      "notice": "Decoder of the modes 3200 and 1600 for M17 speech, and the modems and speech of FreeDV 1600, 700C, 700D and 700E, linked into libpocketspectra.so. The codebook tables are generated from codec2's own sources (scripts/codec2_generated.sh). Its KISS FFT is listed separately.",
       "noticeFile": "notices/codec2.txt"
     },
     {
@@ -266,6 +333,65 @@
         "Copyright (c) 2003-2004, Mark Borgerding"
       ],
       "noticeFile": "notices/codec2.txt"
+    },
+    {
+      "id": "rade",
+      "name": "RADE receiver (rade_c)",
+      "version": "9728c28",
+      "url": "https://github.com/freedv/rade_c",
+      "kind": "app",
+      "path": "third_party/rade",
+      "license": "BSD-2-Clause",
+      "copyright": [
+        "Copyright (c) 2022 Amazon",
+        "Copyright (C) 2024 David Rowe",
+        "Copyright (C) 2025 David Rowe",
+        "Copyright (c) 2025 David Rowe",
+        "Copyright (C) 2026 David Rowe",
+        "Copyright (c) 2026 The FreeDV Project",
+        "Copyright (c) 2026, Peter B Marks"
+      ],
+      "notice": "Receivers of FreeDV RADE V1 and V2 with their neural networks, linked into libpocketspectra.so. Copied with scripts/rade_sources.py, without the float copies of the quantised weights.",
+      "noticeFile": "notices/rade.txt"
+    },
+    {
+      "id": "opus",
+      "name": "Opus (FARGAN vocoder and neural network code)",
+      "version": "1.6.1",
+      "url": "https://opus-codec.org",
+      "kind": "app",
+      "path": "third_party/rade/opus",
+      "license": "BSD-3-Clause",
+      "copyright": [
+        "(C) COPYRIGHT 1994-2002 Xiph.Org Foundation",
+        "Copyright (c) 2001-2011 Timothy B. Terriberry",
+        "Copyright 2001-2023 Xiph.Org, Skype Limited, Octasic,",
+        "Copyright (c) 2003-2004, Mark Borgerding",
+        "Copyright (c) 2003-2008 Jean-Marc Valin",
+        "Copyright (c) 2003-2008 Timothy B. Terriberry",
+        "Copyright (c) 2005-2007, Xiph.Org Foundation",
+        "Copyright (C) 2007 Jean-Marc Valin",
+        "Copyright (c) 2007-2008 CSIRO",
+        "Copyright (c) 2007-2008 Xiph.Org Foundation",
+        "Copyright (c) 2007-2009 Xiph.Org Foundation",
+        "Copyright (c) 2008 Gregory Maxwell",
+        "Copyright (c) 2008 Xiph.Org Foundation",
+        "Copyright (c) 2008,      Xiph.Org Foundation, CSIRO",
+        "Copyright (c) 2008-2009 Xiph.Org Foundation",
+        "Copyright (c) 2008-2012 Gregory Maxwell",
+        "Copyright (c) 2010 Xiph.Org Foundation",
+        "Copyright (c) 2010-2011 Xiph.Org Foundation, Skype Limited",
+        "Copyright (c) 2013 Parrot",
+        "Copyright (c) 2014, Cisco Systems, INC",
+        "Copyright (c) 2017 Jean-Marc Valin",
+        "Copyright (c) 2017-2018 Mozilla",
+        "Copyright (c) 2018 David Rowe",
+        "Copyright (c) 2018 Mozilla",
+        "Copyright (c) 2018-2019 Mozilla",
+        "Copyright (c) 2023 Amazon"
+      ],
+      "notice": "Only the FARGAN vocoder and the code that runs the neural networks, for RADE. The codec itself is not included.",
+      "noticeFile": "notices/opus.txt"
     },
     {
       "id": "openacelp",
@@ -645,6 +771,20 @@
       "license": "CC-BY-SA-4.0",
       "copyright": ["Libre Space Foundation and SatNOGS DB contributors"],
       "notice": "Contains data from SatNOGS DB (https://db.satnogs.org) by the Libre Space Foundation and its contributors, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). The file is an extract (catalogue number, name, downlink frequency, the app's decoder, shortened description) of active transmitters heard by the SatNOGS network in the last 60 days, made with scripts/make_satellites.py; the extract is shared under the same licence."
+    },
+    {
+      "id": "js8call",
+      "name": "JS8Call: word list and code tables of JS8 (js8words.txt)",
+      "version": "2.2.0",
+      "url": "http://js8call.com",
+      "kind": "data",
+      "path": "app/src/main/assets/js8words.txt",
+      "license": "GPL-3.0-or-later",
+      "copyright": [
+        "(C) 2018 Jordan Sherer <kn4crd@gmail.com> - All Rights Reserved",
+        "Joe Taylor K1JT, Steve Franke K9AN and the WSJT Development Group (LDPC code, from WSJT-X)"
+      ],
+      "notice": "Free software under the GNU General Public License, version 3 or later, as the source files say. js8words.txt is the word list of jsc_map.cpp, made with scripts/make_js8words.py; the LDPC tables in js8_tables.h and the tables of commands, groups and letters in Js8.kt come from the same sources. The receiver itself is Pocket Spectra's own."
     },
     {
       "id": "openjdk",

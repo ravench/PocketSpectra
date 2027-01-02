@@ -1,0 +1,2 @@
+• Satelliten: Morse-Baken empfangen, mit Doppler-Nachführung
+• Einführung, Über und Lizenzen: Ab Android 15 war der untere Rand abgeschnitten; ein Pfeil zeigt jetzt, dass es weiter unten noch Text gibt

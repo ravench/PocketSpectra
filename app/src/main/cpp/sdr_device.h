@@ -33,7 +33,7 @@ public:
     virtual int setPpm(int ppm) = 0;
     virtual int setBiasTee(bool on) = 0;
     virtual int setDirectSampling(int mode) = 0;  // 0 off, 1 I branch, 2 Q branch
-    virtual int setFrequency(uint32_t hz) = 0;
+    virtual int setFrequency(uint64_t hz) = 0;
     virtual int setSampleRate(uint32_t rate) = 0;
     // IF filter of the tuner (Hz, 0 = automatic: follows the sample rate). Only the USB stick has
     // it: rtl_tcp has no such command in the osmocom protocol (see tuner_filter.h).
@@ -54,6 +54,8 @@ public:
     // All bytes received from the network so far (data rate display), 0 for USB.
     virtual uint64_t bytesReceived() const { return 0; }
     // Playback of a recording: the centre frequency is that of the recording and cannot change.
+    // Delivers a television channel whole (16 MS/s): a HackRF
+    virtual bool wide() const { return false; }
     virtual bool fixedCenter() const { return false; }
     virtual int64_t fixedCenterHz() const { return 0; }
     // and so is its sample rate (0: a stick, any rate)
@@ -81,7 +83,7 @@ public:
     int setPpm(int ppm) override;
     int setBiasTee(bool on) override;
     int setDirectSampling(int mode) override;
-    int setFrequency(uint32_t hz) override;
+    int setFrequency(uint64_t hz) override;
     int setSampleRate(uint32_t rate) override;
     int setTunerBandwidth(uint32_t hz) override;
     int resetBuffer() override;
@@ -111,7 +113,7 @@ public:
     int setPpm(int) override { return 0; }
     int setBiasTee(bool) override { return 0; }
     int setDirectSampling(int) override { return 0; }
-    int setFrequency(uint32_t) override { return 0; }
+    int setFrequency(uint64_t) override { return 0; }
     int setSampleRate(uint32_t rate) override { return rate == rate_ ? 0 : -1; }
     int resetBuffer() override { return 0; }
     int readAsync(SampleCallback cb, void* ctx, uint32_t bufLen) override;
@@ -156,7 +158,7 @@ public:
     int setPpm(int ppm) override;
     int setBiasTee(bool on) override { return cmd(0x0e, on ? 1 : 0); }
     int setDirectSampling(int mode) override { return cmd(0x09, (uint32_t)mode); }
-    int setFrequency(uint32_t hz) override { return cmd(0x01, hz); }
+    int setFrequency(uint64_t hz) override { return hz > 0xffffffffULL ? -1 : cmd(0x01, (uint32_t)hz); }
     int setSampleRate(uint32_t rate) override;
     int resetBuffer() override { return 0; }
     int readAsync(SampleCallback cb, void* ctx, uint32_t bufLen) override;

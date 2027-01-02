@@ -19,8 +19,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Message
@@ -53,6 +51,7 @@ import app.pocketspectra.data.formatMhz
 import app.pocketspectra.sdr.CapacityPlus
 import app.pocketspectra.sdr.Function
 import app.pocketspectra.sdr.NxdnSite
+import app.pocketspectra.sdr.P25Phase2
 import app.pocketspectra.sdr.nxdnBaud
 import app.pocketspectra.sdr.Radio
 import app.pocketspectra.sdr.VoiceCall
@@ -102,7 +101,9 @@ fun DigitalVoiceScreen() {
     val filterBw by Radio.voiceBw.collectAsState()
     val capacityPlus by Radio.voice.capacityPlus.collectAsState()
     val nxdnSite by Radio.voice.nxdnSite.collectAsState()
+    val p25Phase2 by Radio.voice.p25Phase2.collectAsState()
 
+    val cols = listColumns()
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
         item {
             ScreenHeader(
@@ -114,7 +115,7 @@ fun DigitalVoiceScreen() {
                     " " + tr("NXDN48 (6,25 kHz) und NXDN96 (12,5 kHz): wer mit wem spricht, RAN und Sprache.") +
                     " " + tr("D-STAR und YSF: Rufzeichen, Relais und Sprache.") +
                     " " + tr("M17: Rufzeichen, Text, Position und Sprache.") +
-                    " " + tr("P25 (Phase 1): Sprechgruppe, Kennungen und Sprache.") +
+                    " " + tr("P25 (Phase 1 und 2): Sprechgruppe, Kennungen und Sprache.") +
                     " " + tr("TETRA: Sprache im Direktmodus (mit Kennungen) und von Basisstationen."),
                 running = active,
                 startLabel = tr("Empfang starten"),
@@ -180,13 +181,14 @@ fun DigitalVoiceScreen() {
         }
         capacityPlus?.let { c -> if (active && mode == VoiceMode.DMR) item { CapacityPlusCard(c) } }
         nxdnSite?.let { c -> if (active && mode.nxdnBaud > 0) item { NxdnSiteCard(c) } }
+        p25Phase2?.let { c -> if (active && mode == VoiceMode.P25) item { P25Phase2Card(c) } }
         val nowKeys = callKeys(now)
-        itemsIndexed(now, key = { i, _ -> "now-${nowKeys[i]}" }) { _, c -> CallCard(c, highlight = true) }
+        cardsIndexed(cols, now, key = { i, _ -> "now-${nowKeys[i]}" }) { _, c -> CallCard(c, highlight = true) }
         // Auto listens on the channel set; the channel search looks for one mode (Auto there comes later)
         item { if (choice == VoiceChoice.AUTO) AutoScanHint() else VoiceScanCard(scan, active, mode, freq) }
         if (scan.hits.isNotEmpty()) {
             item { SectionTitle(tr("Gefundene Kanäle ({0})", scan.hits.size)) }
-            items(scan.hits, key = { "hit-${it.freq}" }) { h ->
+            cards(cols, scan.hits, key = { "hit-${it.freq}" }) { h ->
                 FrequencySurface(
                     h.heardHz,
                     // where the signal is: a hit of «Frei» carries the decoder's frequency error
@@ -217,7 +219,7 @@ fun DigitalVoiceScreen() {
         // two calls of one poll can start in the same millisecond: keys made unique (else a crash)
         val ended = calls.filter { !it.running }
         val keys = callKeys(ended)
-        itemsIndexed(ended, key = { i, _ -> keys[i] }) { _, c -> CallCard(c, highlight = false) }
+        cardsIndexed(cols, ended, key = { i, _ -> keys[i] }) { _, c -> CallCard(c, highlight = false) }
     }
     // the keypad says what the range is instead of ignoring a frequency outside it
     if (keypad) FrequencyKeypadDialog(freq, onDismiss = { keypad = false }, range = 24_000_000L..1_766_000_000L) {
@@ -488,9 +490,11 @@ internal fun CallCard(c: VoiceCall, highlight: Boolean) {
                 )
                 // takes the free width; next to a badge on a narrow phone a long callsign wraps instead of pushing the badge out
                 Text(tr("von ") + c.source.ifEmpty { "?" }, fontFamily = FontFamily.Monospace, color = Accent, maxLines = 3, modifier = Modifier.weight(1f))
-                if (c.encrypted) Badge(tr("VERSCHLÜSSELT"), Warn)
+                if (c.encrypted && !c.running) Badge(tr("VERSCHLÜSSELT"), Warn)
                 if (c.running) Badge(tr("SPRICHT"), Good)
             }
+            // both badges side by side would leave a narrow phone no room for the caller
+            if (c.encrypted && c.running) Badge(tr("VERSCHLÜSSELT"), Warn)
             Text(
                 listOfNotNull(
                     c.alias.ifEmpty { null },
@@ -501,8 +505,8 @@ internal fun CallCard(c: VoiceCall, highlight: Boolean) {
                     "${c.seconds} s",
                     c.mode.label,
                     c.info.ifEmpty { null },
-                    if (!c.mode.speech || (c.mode.nxdnBaud > 0 && c.info == "EFR") || (c.mode == VoiceMode.YSF && c.info.startsWith("Data FR"))) tr("ohne Sprache") else null,
-                    if ((c.mode == VoiceMode.DMR || c.mode == VoiceMode.TETRA) && c.slot > 0) tr("Zeitschlitz {0}", c.slot) else null,
+                    if (!c.mode.speech || (c.mode == VoiceMode.YSF && c.info.startsWith("Data FR"))) tr("ohne Sprache") else null,
+                    if ((c.mode == VoiceMode.DMR || c.mode == VoiceMode.P25) || c.mode == VoiceMode.TETRA) && c.slot > 0) tr("Zeitschlitz {0}", c.slot) else null,
                     if (c.colorCode < 0) null else if (c.mode.nxdnBaud > 0) "RAN ${c.colorCode}" else if (c.mode == VoiceMode.P25) "NAC %03X".format(c.colorCode) else tr("Farbcode {0}", c.colorCode),
                 ).plus(m17Details(c)).joinToString(" · "),
                 color = TextDim, fontSize = Type.Hint,
@@ -538,6 +542,26 @@ internal fun NxdnSiteCard(c: NxdnSite) {
                 tr("NXDN-Bündelfunk: Standort aus den Rundsendungen. Die App folgt den Sprechkanälen nicht."),
                 color = TextDim, fontSize = Type.Hint,
             )
+        }
+    }
+}
+
+/** P25 phase 2: the site values its scrambling was undone with, or that the signal is there but cannot be read, and why. */
+@Composable
+internal fun P25Phase2Card(c: P25Phase2) {
+    Surface(color = Surface1, shape = RoundedCornerShape(Corner.M), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Text("P25 Phase 2 · TDMA", fontWeight = FontWeight.SemiBold, fontSize = Type.Lead)
+            if (c.readable) {
+                Text("WACN %05X · ".format(c.wacn) + tr("System {0}", "%03X".format(c.system)) + " · NAC %03X".format(c.nac), fontSize = Type.Body)
+                Text(tr("Kennungen des Netzes, aus dem Signal selbst errechnet; mit ihnen ist es verwürfelt."), color = TextDim, fontSize = Type.Hint)
+            } else {
+                Text(tr("Signal erkannt, noch nicht lesbar"), color = Warn, fontSize = Type.Body)
+                Text(
+                    tr("Phase 2 ist mit WACN, System und NAC des Netzes verwürfelt. Die App errechnet sie aus dem Signal, sobald genug davon sauber ankommt; bei schwachem Empfang gelingt das nicht."),
+                    color = TextDim, fontSize = Type.Hint,
+                )
+            }
         }
     }
 }

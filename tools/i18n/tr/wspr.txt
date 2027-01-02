@@ -1,0 +1,6 @@
+#2377
+en Amateur digital mode: callsign, locator, report in 15 s (FT8) or 7.5 s slots (FT4). WSPR: low-power beacons, every 2 min. Device clock within ±1 s.
+es Modo digital de radioaficionados: indicativo, locator, reporte en ranuras de 15 s (FT8) o 7,5 s (FT4). WSPR: balizas de baja potencia, cada 2 min. Reloj del dispositivo con ±1 s.
+fr Mode numérique radioamateur : indicatif, locator, report en créneaux de 15 s (FT8) ou 7,5 s (FT4). WSPR : balises de faible puissance, toutes les 2 min. Horloge de l’appareil à ±1 s.
+pt Modo digital de radioamador: indicativo, locator, relatório em janelas de 15 s (FT8) ou 7,5 s (FT4). WSPR: balizas de baixa potência, a cada 2 min. Relógio do aparelho com ±1 s.
+zh 业余无线电数字模式：呼号、网格、信号报告，时隙 15 秒（FT8）或 7.5 秒（FT4）。WSPR：小功率信标，每 2 分钟一次。设备时钟误差需在 ±1 秒内。

@@ -32,20 +32,17 @@ public:
 
     VoiceOut() {
         // windowed sinc at 48 kHz, cut-off 3.6 kHz, gain kUp (zero stuffing loses that much)
-        taps_.resize(kTaps);
-        const double fc = 3600.0 / kRate, mid = (kTaps - 1) / 2.0;
-        for (int i = 0; i < kTaps; i++) {
-            double t = i - mid;
-            double s = std::fabs(t) < 1e-9 ? 2 * fc : std::sin(2 * M_PI * fc * t) / (M_PI * t);
-            double w = 0.42 - 0.5 * std::cos(2 * M_PI * i / (kTaps - 1)) + 0.08 * std::cos(4 * M_PI * i / (kTaps - 1));
-            taps_[i] = (float)(s * w * kUp);
-        }
+        taps_ = design(kTaps, kUp, 3600);
         reset();
     }
+
+    // Codecs that hand over more than 60 ms at once (FreeDV: up to 160 ms) need a longer buffer.
+    void setPrebuffer(int ms) { prebuffer_ = (size_t)(kRate * ms / 1000); maxQueue_ = prebuffer_ * 10 / 3; }
 
     void reset() {
         q_.clear();
         hist_.assign(2 * kHalf, 0.f);
+        std::fill(wideHist_.begin(), wideHist_.end(), 0.f);
         peaks_.assign(25, 0.f);
         peakIdx_ = 0;
         gain_ = kMaxGain * 0.1f;
@@ -55,23 +52,44 @@ public:
     }
 
     // One codec frame (160 samples at 8 kHz) in, 960 samples at 48 kHz into the queue.
-    void push(const float* pcm) {
+    void push(const float* pcm) { push(pcm, kFrame, taps_, hist_, kUp); }
+    // The same for 16 kHz speech (RADE): 320 samples in.
+    void pushWide(const float* pcm) {
+        if (wideTaps_.empty()) {
+            wideTaps_ = design(2 * kHalf * kUp / 2, kUp / 2, 7200);
+            wideHist_.assign(2 * kHalf, 0.f);
+        }
+        push(pcm, 2 * kFrame, wideTaps_, wideHist_, kUp / 2);
+    }
+
+private:
+    static std::vector<float> design(int taps, int up, double cut) {
+        std::vector<float> h((size_t)taps);
+        const double fc = cut / kRate, mid = (taps - 1) / 2.0;
+        for (int i = 0; i < taps; i++) {
+            const double t = i - mid, s = std::fabs(t) < 1e-9 ? 2 * fc : std::sin(2 * M_PI * fc * t) / (M_PI * t);
+            const double w = 0.42 - 0.5 * std::cos(2 * M_PI * i / (taps - 1)) + 0.08 * std::cos(4 * M_PI * i / (taps - 1));
+            h[(size_t)i] = (float)(s * w * up);
+        }
+        return h;
+    }
+    void push(const float* pcm, int frame, const std::vector<float>& taps, std::vector<float>& hist, int up) {
         float peak = 1e-6f;
-        for (int i = 0; i < kFrame; i++) peak = std::max(peak, std::fabs(pcm[i]));
+        for (int i = 0; i < frame; i++) peak = std::max(peak, std::fabs(pcm[i]));
         peaks_[peakIdx_] = peak;
         peakIdx_ = (peakIdx_ + 1) % (int)peaks_.size();
         float maxPeak = *std::max_element(peaks_.begin(), peaks_.end());
         float target = std::min(kTarget / maxPeak, kMaxGain);
         // louder: at once (within this frame's ramp); quieter: at most +10 % per frame
         float next = target < gain_ ? target : std::min(target, gain_ * 1.1f);
-        for (int i = 0; i < kFrame; i++) {
-            float g = gain_ + (next - gain_) * (float)(i + 1) / kFrame;
-            hist_.erase(hist_.begin());
-            hist_.push_back(pcm[i] * g);
-            // polyphase: output k uses every kUp-th tap against the input history
-            for (int k = 0; k < kUp; k++) {
+        for (int i = 0; i < frame; i++) {
+            float g = gain_ + (next - gain_) * (float)(i + 1) / (float)frame;
+            hist.erase(hist.begin());
+            hist.push_back(pcm[i] * g);
+            // polyphase: output k uses every up-th tap against the input history
+            for (int k = 0; k < up; k++) {
                 float y = 0;
-                for (int j = 0; j < 2 * kHalf; j++) y += hist_[2 * kHalf - 1 - j] * taps_[j * kUp + k];
+                for (int j = 0; j < 2 * kHalf; j++) y += hist[2 * kHalf - 1 - j] * taps[j * up + k];
                 q_.push_back(y);
             }
         }
@@ -79,10 +97,11 @@ public:
         if (emptied_ && quiet_ < kEndQuiet) underruns_++;  // the speech went on: that was a gap
         emptied_ = false;
         quiet_ = 0;
-        if (q_.size() > kMaxQueue) q_.erase(q_.begin(), q_.begin() + (long)(q_.size() - kPrebuffer));  // too much delay
-        if (!playing_ && q_.size() >= kPrebuffer) playing_ = true;
+        if (q_.size() > maxQueue_) q_.erase(q_.begin(), q_.begin() + (long)(q_.size() - prebuffer_));  // too much delay
+        if (!playing_ && q_.size() >= prebuffer_) playing_ = true;
     }
 
+public:
     // n samples of output (zeros while buffering or silent). Returns true while speech plays.
     bool pull(float* out, size_t n) {
         // counted only up to kEndQuiet: nothing reads more, and 13 h of a digital voice mode
@@ -107,8 +126,9 @@ public:
     long underruns() const { return underruns_; }
 
 private:
-    std::vector<float> taps_, hist_, peaks_;
+    std::vector<float> taps_, hist_, peaks_, wideTaps_, wideHist_;
     std::deque<float> q_;
+    size_t prebuffer_ = kPrebuffer, maxQueue_ = kMaxQueue;
     int peakIdx_ = 0;
     float gain_ = 0;
     bool playing_ = false, emptied_ = false;

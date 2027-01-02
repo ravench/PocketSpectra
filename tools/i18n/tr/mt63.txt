@@ -1,0 +1,36 @@
+#2438
+en Typed conversations of radio amateurs on 64 carriers at once: clicks and interference on single frequencies hardly harm the text.
+es Conversaciones escritas de radioaficionados en 64 portadoras a la vez: los chasquidos y las interferencias en frecuencias sueltas apenas dañan el texto.
+fr Conversations écrites des radioamateurs sur 64 porteuses à la fois : les craquements et les brouillages sur quelques fréquences n’abîment guère le texte.
+pt Conversas escritas de radioamadores em 64 portadoras ao mesmo tempo: estalidos e interferências em frequências isoladas quase não prejudicam o texto.
+zh 业余无线电爱好者的文字通信，同时使用 64 个载波：爆音和个别频率上的干扰几乎不影响文字。
+#2439
+en Middle of the signal. Received in USB on {0} (1.5 kHz below).
+es Centro de la señal. Recepción en USB en {0} (1,5 kHz por debajo).
+fr Milieu du signal. Réception en USB sur {0} (1,5 kHz en dessous).
+pt Centro do sinal. Recepção em USB em {0} (1,5 kHz abaixo).
+zh 信号中心。以上边带（USB）接收 {0}（低 1.5 kHz）。
+#2440
+en Interleave
+es Entrelazado
+fr Entrelacement
+pt Entrelaçamento
+zh 交织
+#2441
+en Long
+es Largo
+fr Long
+pt Longo
+zh 长
+#2442
+en Short
+es Corto
+fr Court
+pt Curto
+zh 短
+#2443
+en Bandwidth and interleave must match, otherwise no text appears. The spectrum shows the width; 1000 Hz and “Long” are common. The first text takes 2 to 15 seconds, depending on the bandwidth.
+es El ancho de banda y el entrelazado deben coincidir; si no, no aparece texto. El espectro muestra el ancho; lo habitual es 1000 Hz y «Largo». El primer texto tarda de 2 a 15 segundos según el ancho de banda.
+fr La bande passante et l’entrelacement doivent correspondre, sinon aucun texte n’apparaît. Le spectre montre la largeur ; 1000 Hz et « Long » sont courants. Le premier texte demande 2 à 15 secondes selon la bande passante.
+pt A largura de banda e o entrelaçamento têm de coincidir, senão não aparece texto. O espectro mostra a largura; o habitual é 1000 Hz e “Longo”. O primeiro texto demora 2 a 15 segundos, conforme a largura de banda.
+zh 带宽和交织必须匹配，否则不会出现文字。频谱显示信号宽度；常用 1000 Hz 和“长”。根据带宽，首段文字需要 2 到 15 秒。

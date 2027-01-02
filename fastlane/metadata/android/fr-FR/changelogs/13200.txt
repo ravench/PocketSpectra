@@ -1,0 +1,2 @@
+• Satellites : réception des balises Morse avec suivi Doppler
+• Introduction, À propos et Licences : le bas était coupé à partir d’Android 15 ; une flèche indique maintenant qu’il reste du texte plus bas

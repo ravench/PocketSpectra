@@ -1,0 +1,42 @@
+#2428
+en Text and pictures on shortwave: the programme “Shortwave Radiogram” of the broadcasters WINB and WRMI, and typed conversations of radio amateurs (MFSK8 to MFSK64).
+es Textos e imágenes en onda corta: el programa «Shortwave Radiogram» de las emisoras WINB y WRMI, y conversaciones escritas de radioaficionados (MFSK8 a MFSK64).
+fr Textes et images sur ondes courtes : l’émission « Shortwave Radiogram » des stations WINB et WRMI, et conversations écrites des radioamateurs (MFSK8 à MFSK64).
+pt Textos e imagens em ondas curtas: o programa “Shortwave Radiogram” das emissoras WINB e WRMI, e conversas escritas de radioamadores (MFSK8 a MFSK64).
+zh 短波上的文字和图片：WINB 和 WRMI 广播电台的节目“Shortwave Radiogram”，以及业余无线电爱好者的文字通信（MFSK8 至 MFSK64）。
+#2429
+en Picture
+es Imagen
+fr Image
+pt Imagem
+zh 图片
+#2430
+en The button tunes to the middle of the tones, 1.5 kHz above the station’s frequency. Schedule: swradiogram.net.
+es El botón sintoniza el centro de los tonos, 1,5 kHz por encima de la frecuencia de la emisora. Horarios: swradiogram.net.
+fr Le bouton règle le milieu des tons, 1,5 kHz au-dessus de la fréquence de la station. Horaires : swradiogram.net.
+pt O botão sintoniza o meio dos tons, 1,5 kHz acima da frequência da emissora. Horários: swradiogram.net.
+zh 该按钮调谐到音调的中间，比电台频率高 1.5 kHz。播出时间：swradiogram.net。
+#2431
+en “Auto” recognises MFSK16, MFSK32 and MFSK64, even when they alternate within one broadcast. MFSK8 has to be selected by hand.
+es «Auto» reconoce MFSK16, MFSK32 y MFSK64, incluso cuando se alternan en una emisión. MFSK8 se elige a mano.
+fr « Auto » reconnaît MFSK16, MFSK32 et MFSK64, même s’ils alternent dans une émission. MFSK8 se choisit à la main.
+pt “Auto” reconhece MFSK16, MFSK32 e MFSK64, mesmo quando se alternam numa emissão. MFSK8 escolhe-se à mão.
+zh “自动”可识别 MFSK16、MFSK32 和 MFSK64，即使它们在同一节目中交替出现。MFSK8 需手动选择。
+#2432
+en Share picture
+es Compartir imagen
+fr Partager l’image
+pt Partilhar imagem
+zh 分享图片
+#2433
+en Tap the middle of the signal; up to about 60 Hz off, the app finds it by itself.
+es Toca el centro de la señal; hasta unos 60 Hz de desvío, la app la encuentra sola.
+fr Touche le milieu du signal ; jusqu’à environ 60 Hz d’écart, l’application le trouve toute seule.
+pt Toca no meio do sinal; até cerca de 60 Hz ao lado, a app encontra-o sozinha.
+zh 点击信号的中间；偏差在约 60 Hz 以内时，应用会自动找到。
+#2434
+en Picture: line {0} of {1}
+es Imagen: línea {0} de {1}
+fr Image : ligne {0} sur {1}
+pt Imagem: linha {0} de {1}
+zh 图片：第 {0} 行，共 {1} 行

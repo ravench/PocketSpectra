@@ -11,8 +11,12 @@
 //     printable characters shifted left, the low bit set only in the last address): on noise
 //     alone the CRC by itself would pass a frame every few hours. Satellites put more than
 //     A-Z and 0-9 into their callsigns ("GS-H20"), so the characters are not checked further.
+// FX.25 and IL2P (packet_fec.h) are read from the same bits, IL2P from those before the descrambler.
+// An FX.25 packet holds the plain frame too: plain frames that end inside its block wait for the end
+// of the block, and the same frame is handed out once.
 // Frames are handed out as received, without the two CRC bytes.
 #pragma once
+#include "packet_fec.h"
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
@@ -53,7 +57,7 @@ public:
     // discriminator samples at 48 kHz (any scale and sign)
     void feed(const float* x, size_t n);
     // frames with valid CRC since the last call (thread-safe)
-    std::vector<std::vector<uint8_t>> poll();
+    std::vector<PacketFrame> poll();
     long frames() const { return frames_.load(); }
 
     // CRC-16/X.25 (reflected 0x1021, start and final XOR 0xFFFF; "123456789" gives 0x906E)
@@ -64,6 +68,7 @@ public:
 private:
     void bit(int raw);
     void endFrame(const std::vector<uint8_t>& f);
+    void hand(PacketFrame f);
 
     static constexpr int kTaps = 21;
     float taps_[kTaps] = {0};
@@ -73,7 +78,9 @@ private:
     uint32_t scr_ = 0;   // received bits for the descrambler
     int prevD_ = 0;      // last descrambled bit (NRZI)
     HdlcDeframer hdlc_{kMaxFrame};
+    PacketFec fec_;
+    std::vector<PacketFrame> fecOut_, held_;  // held_: plain frames inside a running FX.25 block
     std::mutex mtx_;
-    std::vector<std::vector<uint8_t>> out_;
+    std::vector<PacketFrame> out_;
     std::atomic<long> frames_{0};
 };

@@ -143,7 +143,7 @@ Priority: optional
 Homepage: https://github.com/Krypt0pr0xy/PocketSpectra
 Description: SDR receiver for RTL-SDR sticks
  Radio (FM/AM/SSB/CW, DMR, dPMR, M17), DAB+, ADS-B aircraft on a map, 433 MHz
- sensors, pagers, SSTV, fax, RTTY, PSK31, NAVTEX, LoRa, weather satellites, AIS, ACARS, APRS and
+ sensors, pagers, SSTV, fax, RTTY, PSK31, Olivia, Hell, MFSK, DominoEX, Thor, MT63, NAVTEX, LoRa, weather satellites, AIS, ACARS, APRS and
  more with an RTL-SDR stick. The Linux edition of the Android app.
 EOF
 DEB=$OUT/pocketspectra_${VERSION}_$ARCH.deb

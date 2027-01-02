@@ -1,0 +1,30 @@
+#2521
+en Digital terrestrial television over DVB-T2, as most TV stations use it today, and T2-Lite. The app finds everything but the channel width by itself. Wide channels demand a lot from the phone.
+es Televisión digital terrestre por DVB-T2, la que usan hoy la mayoría de las emisoras, y T2-Lite. La app detecta todo por sí misma salvo el ancho de canal. Los canales anchos exigen mucho al teléfono.
+fr Télévision numérique terrestre en DVB-T2, utilisée aujourd’hui par la plupart des émetteurs, et T2-Lite. L’app trouve tout elle-même sauf la largeur du canal. Les canaux larges sollicitent fortement le téléphone.
+pt Televisão digital terrestre em DVB-T2, usada hoje pela maioria das emissoras, e T2-Lite. A app deteta tudo sozinha exceto a largura do canal. Os canais largos exigem muito do telemóvel.
+zh DVB-T2 地面数字电视（如今多数电视台使用的制式）以及 T2-Lite。除频道带宽外，应用会自动识别所有参数。宽频道对手机性能要求很高。
+#2522
+en Data stream (PLP)
+es Flujo de datos (PLP)
+fr Flux de données (PLP)
+pt Fluxo de dados (PLP)
+zh 数据流 (PLP)
+#2523
+en DVB-T2 signal from two transmit antennas (MISO): the app cannot receive this.
+es Señal DVB-T2 con dos antenas emisoras (MISO): la app no puede recibirla.
+fr Signal DVB-T2 à deux antennes d’émission (MISO) : l’app ne peut pas le recevoir.
+pt Sinal DVB-T2 com duas antenas emissoras (MISO): a app não consegue recebê-lo.
+zh 使用两副发射天线 (MISO) 的 DVB-T2 信号：应用无法接收。
+#2524
+en DVB-T2 signal found, its parameters not read yet
+es Señal DVB-T2 encontrada, parámetros aún no leídos
+fr Signal DVB-T2 trouvé, paramètres pas encore lus
+pt Sinal DVB-T2 encontrado, parâmetros ainda não lidos
+zh 已找到 DVB-T2 信号，尚未读出参数
+#2525
+en Pilot pattern
+es Patrón de pilotos
+fr Motif de pilotes
+pt Padrão de pilotos
+zh 导频图案

@@ -76,6 +76,39 @@ class PacketMonitorTest {
         assertEquals(r.stations.value.single().copy(lastSeen = 0), fast.stations.value.single().copy(lastSeen = 0))
     }
 
+    /** An FX.25 packet holds the plain frame, which multimon-ng or HfPacketDecoder reports as well: listed and counted once, marked. */
+    @Test fun fx25AndItsPlainFrameCountOnce() {
+        val ui = addr("APRS") + addr("DL1ABC", 9) + addr("WIDE1", 1, last = true) + "03F0" + hex("!4903.50N/07201.75W-Test 123")
+        val line = "APRS: DL1ABC-9>APRS,WIDE1-1:!4903.50N/07201.75W-Test 123"
+        for (plainFirst in listOf(true, false)) {
+            val r = runner()
+            if (plainFirst) r.handleLine(line)
+            r.handleFrame("$ui F 4", 1200)
+            if (!plainFirst) r.handleLine(line)
+            val f = r.frames.value.single()
+            assertEquals("FX.25" to 4, f.fec to f.fixed)
+            assertEquals(1, r.packets.value)
+            assertEquals(1, r.stations.value.single().packets)
+            // the next one of the same text is another packet
+            r.handleLine(line)
+            assertEquals(2, r.frames.value.size)
+        }
+        // 300 Bd: both as frames
+        val hf = runner()
+        hf.handleFrame(rr, 300)
+        hf.handleFrame("$rr F 0", 300)
+        assertEquals("FX.25", hf.frames.value.single().fec)
+        // IL2P holds no plain frame, and at 9600 Bd the engine has sorted it out: nothing is taken away
+        val r = runner()
+        r.handleFrame(rr, 300)
+        r.handleFrame("$rr C 1", 300)
+        assertEquals(listOf("IL2P+CRC", null), r.frames.value.map { it.fec })
+        val fast = runner()
+        fast.handleFrame(rr)
+        fast.handleFrame("$rr F 1")
+        assertEquals(2, fast.frames.value.size)
+    }
+
     @Test fun pauseClearAndLimit() {
         val r = runner()
         r.handleFrame(rr)

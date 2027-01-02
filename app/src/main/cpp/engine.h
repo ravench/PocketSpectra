@@ -11,14 +11,19 @@
 #include "audio_out.h"
 #include "dab_rx.h"
 #include "dect.h"
+#include "dvbs_rx.h"
+#include "dvbt_rx.h"
+#include "dvbt2_rx.h"
 #include "fifo_writer.h"
 #include "iridium.h"
+#include "atv_rx.h"
 #include "recorder.h"
 #include "sdr_device.h"
 #include "search_spectrum.h"
 #include "spectrum.h"
 #include "spur_cal.h"
 #include "spur_filter.h"
+#include "ts_player.h"
 #include "tuner_filter.h"
 #include "lora.h"
 #include "wmbus.h"
@@ -33,7 +38,11 @@
 // Iridium: the Iridium burst recogniser (iridium.h), 2.4 MS/s around 1625.5 MHz
 // Lora: LoRa packets on several radio settings at once (lora.h), 2.0 MS/s
 // Dect: the DECT band occupancy (dect.h), 3.456 MS/s, energy only, HackRF/rad1o only; no raw recording
-enum class Mode : int { Idle = 0, Analog = 1, Dab = 2, Ism = 3, Adsb = 4, Ais = 5, Acars = 6, Cal = 7, Wmbus = 8, Iridium = 9, Dect = 10, Lora = 11 };
+// Tv: analogue television (atv_rx.h), 16 MS/s with a HackRF, 2.4 MS/s (AM only) with an RTL stick
+// Dvbs: digital television over DVB-S/S2 (dvbs_rx.h), rate by symbol rate: 2.4 MS/s up to the stick's highest
+// Dvbt: digital television over DVB-T (dvbt_rx.h), rate by channel width: 2.4 MS/s up to 10 MS/s with a HackRF
+// Dvbt2: digital television over DVB-T2 (dvbt2_rx.h), rate by channel width as with Dvbt
+enum class Mode : int { Idle = 0, Analog = 1, Dab = 2, Ism = 3, Adsb = 4, Ais = 5, Acars = 6, Cal = 7, Wmbus = 8, Iridium = 9, Dect = 10, Lora = 11, Tv = 12, Dvbs = 13, Dvbt = 14, Dvbt2 = 15 };
 
 // Singleton. Public methods are thread-safe: they lock mtx_ or only read atomics.
 class Engine {
@@ -95,6 +104,9 @@ public:
 
     // analog: picks the stick centre frequency itself and returns it
     int64_t analogTune(int64_t hz);
+    // The station tuned before moved to [hz] (Doppler shift): its decoders go on. Tunes afresh, as
+    // analogTune() does, when the stick has to be retuned for it. Returns the stick centre.
+    int64_t analogFollow(int64_t hz);
     // Tunes the stick directly (all modes except Analog, which uses analogTune()).
     void setHwFrequency(int64_t hz);
     int64_t centerFrequency() const { return center_; }
@@ -131,6 +143,18 @@ public:
     IridiumRx iridium;
     DectRx dect;
     LoraRx lora;
+    AtvRx tv;
+    // Television: FM or AM, before setMode(Mode::Tv) and while it runs (it starts anew then).
+    void setTv(bool fm);
+    DvbsRx dvbs;
+    dvb::DvbtRx dvbt;
+    dvb::DvbT2Rx dvbt2;
+    // Digital television: input rate, symbol rate (0: automatic), where the signal lies from the stick's centre and
+    // how far around that it is searched; a running receiver starts anew.
+    void setDvbs(int rate, int symbolRate, int offsetHz, int rangeHz);
+    void setDvbt(int rate, int widthHz, int offsetHz, bool lowPriority);
+    void setDvbt2(int rate, int widthHz, int offsetHz, int plp);  // plp: number of the stream, -1: the first
+    TsPlayer ts;  // picture and sound of the receivers that give a transport stream
     RawFifoSink raw;  // rtl_433 (Ism) and dump1090 (Adsb)
     Spectrum spectrum;
     // the signal searches' spectrum: computed only during a dwell a search asked for
@@ -162,6 +186,10 @@ private:
     void flushSettling(int64_t hz);
     // samples (not bytes) to skip after a change of frequency or filter width
     size_t settlingSkip();
+    bool tvFm_ = true;
+    int dvbsIn_ = 2400000, dvbsRate_ = 0, dvbsOffset_ = 0, dvbsRange_ = 100000;
+    int dvbtIn_ = 2400000, dvbtWidth_ = 2000000, dvbtOffset_ = 0;
+    int dvbt2In_ = 2400000, dvbt2Width_ = 1700000, dvbt2Offset_ = 0;
     bool tfOn_ = true;
     bool whole_ = false;      // scanner or search running
     int tfUsedHalf_ = -1;     // the receiver's used half width when the width was last set

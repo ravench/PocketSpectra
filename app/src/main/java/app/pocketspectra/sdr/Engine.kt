@@ -37,6 +37,8 @@ interface EngineApi {
     fun setMode(mode: Int)
     fun setVolume(v: Float)
     fun analogTune(hz: Long): Long
+    /** The tuned station moved to [hz] (Doppler shift): its decoders go on. */
+    fun analogFollow(hz: Long): Long
     fun setAnalogNarrow(on: Boolean, restart: Boolean)
     fun setToneSquelch(mode: Int, value: Int)
     fun toneHeard(): IntArray
@@ -51,6 +53,8 @@ interface EngineApi {
     fun setSondeDecoder(on: Boolean)
     fun setCwDecoder(on: Boolean)
     fun cwPoll(): String
+    fun setFreedvDecoder(on: Boolean)
+    fun freedvState(): String
     fun cwWpm(): Int
     fun setVdl2Decoder(on: Boolean)
     fun setDmrDecoder(on: Boolean)
@@ -74,11 +78,30 @@ interface EngineApi {
     fun hdlc4800Poll(): ByteArray
     fun wmbusPoll(): ByteArray
     fun iridiumPoll(): ByteArray
+    fun tvConfig(fm: Boolean, deemphasis: Boolean)
+    fun tvStatus(): IntArray
+    fun dvbsConfig(rate: Int, symbolRate: Int, offsetHz: Int, rangeHz: Int)
+    fun dvbsPoll(): ByteArray
+    fun dvbsPoints(): FloatArray
+    fun dvbtConfig(rate: Int, widthHz: Int, offsetHz: Int, low: Boolean)
+    fun dvbtPoll(): ByteArray
+    fun dvbt2Config(rate: Int, widthHz: Int, offsetHz: Int, plp: Int)
+    fun dvbt2Poll(): ByteArray
+    fun tsPoll(): ByteArray
+    fun tsSelect(service: Int)
+    fun tsVideoUnit(buf: java.nio.ByteBuffer, info: LongArray): Int
+    fun tsClock(): Long
+    fun tsPicture(info: IntArray): IntArray?
+    fun tvPicture(px: IntArray, seq: Long): Long
     fun loraPoll(): ByteArray
     fun loraConfig(settings: String)
     fun dectPoll(): ByteArray
-    fun setPacketDecoder(on: Boolean)
+    fun setPacketDecoder(baud: Int)
+    fun packetBits(branch: Int, bits: ByteArray)
     fun packetPoll(): String
+    fun setBpskDecoder(baud: Int)
+    fun bpskPoll(): String
+    fun bpskState(): FloatArray
     fun sondePoll(): String
     fun sondeSyncs(): Long
     fun sondeSyncCounts(): LongArray
@@ -123,7 +146,7 @@ interface EngineApi {
     fun setAudioTap(on: Boolean)
     fun setAudioTapRaw(on: Boolean)
     fun readAudioTap(out: FloatArray): Int
-    fun ft8Start(ft4: Boolean)
+    fun ft8Start(mode: Int, periodS: Int)
     fun ft8Pump(utcMs: Long): Boolean
     fun ft8Decode(): String
     fun dabTune(hz: Long, scan: Boolean)
@@ -186,6 +209,7 @@ object Engine : EngineApi {
     override fun setMode(mode: Int) = impl.setMode(mode)
     override fun setVolume(v: Float) = impl.setVolume(v)
     override fun analogTune(hz: Long): Long = impl.analogTune(hz)
+    override fun analogFollow(hz: Long): Long = impl.analogFollow(hz)
     override fun setAnalogNarrow(on: Boolean, restart: Boolean) = impl.setAnalogNarrow(on, restart)
     override fun setToneSquelch(mode: Int, value: Int) = impl.setToneSquelch(mode, value)
     override fun toneHeard(): IntArray = impl.toneHeard()
@@ -200,6 +224,8 @@ object Engine : EngineApi {
     override fun setSondeDecoder(on: Boolean) = impl.setSondeDecoder(on)
     override fun setCwDecoder(on: Boolean) = impl.setCwDecoder(on)
     override fun cwPoll(): String = impl.cwPoll()
+    override fun setFreedvDecoder(on: Boolean) = impl.setFreedvDecoder(on)
+    override fun freedvState(): String = impl.freedvState()
     override fun cwWpm(): Int = impl.cwWpm()
     override fun setVdl2Decoder(on: Boolean) = impl.setVdl2Decoder(on)
     override fun setDmrDecoder(on: Boolean) = impl.setDmrDecoder(on)
@@ -223,11 +249,30 @@ object Engine : EngineApi {
     override fun hdlc4800Poll(): ByteArray = impl.hdlc4800Poll()
     override fun wmbusPoll(): ByteArray = impl.wmbusPoll()
     override fun iridiumPoll(): ByteArray = impl.iridiumPoll()
+    override fun tvConfig(fm: Boolean, deemphasis: Boolean) = impl.tvConfig(fm, deemphasis)
+    override fun tvStatus(): IntArray = impl.tvStatus()
+    override fun dvbsConfig(rate: Int, symbolRate: Int, offsetHz: Int, rangeHz: Int) = impl.dvbsConfig(rate, symbolRate, offsetHz, rangeHz)
+    override fun dvbsPoll(): ByteArray = impl.dvbsPoll()
+    override fun dvbsPoints(): FloatArray = impl.dvbsPoints()
+    override fun dvbtConfig(rate: Int, widthHz: Int, offsetHz: Int, low: Boolean) = impl.dvbtConfig(rate, widthHz, offsetHz, low)
+    override fun dvbtPoll(): ByteArray = impl.dvbtPoll()
+    override fun dvbt2Config(rate: Int, widthHz: Int, offsetHz: Int, plp: Int) = impl.dvbt2Config(rate, widthHz, offsetHz, plp)
+    override fun dvbt2Poll(): ByteArray = impl.dvbt2Poll()
+    override fun tsPoll(): ByteArray = impl.tsPoll()
+    override fun tsSelect(service: Int) = impl.tsSelect(service)
+    override fun tsVideoUnit(buf: java.nio.ByteBuffer, info: LongArray): Int = impl.tsVideoUnit(buf, info)
+    override fun tsClock(): Long = impl.tsClock()
+    override fun tsPicture(info: IntArray): IntArray? = impl.tsPicture(info)
+    override fun tvPicture(px: IntArray, seq: Long): Long = impl.tvPicture(px, seq)
     override fun loraPoll(): ByteArray = impl.loraPoll()
     override fun loraConfig(settings: String) = impl.loraConfig(settings)
     override fun dectPoll(): ByteArray = impl.dectPoll()
-    override fun setPacketDecoder(on: Boolean) = impl.setPacketDecoder(on)
+    override fun setPacketDecoder(baud: Int) = impl.setPacketDecoder(baud)
+    override fun packetBits(branch: Int, bits: ByteArray) = impl.packetBits(branch, bits)
     override fun packetPoll(): String = impl.packetPoll()
+    override fun setBpskDecoder(baud: Int) = impl.setBpskDecoder(baud)
+    override fun bpskPoll(): String = impl.bpskPoll()
+    override fun bpskState(): FloatArray = impl.bpskState()
     override fun sondePoll(): String = impl.sondePoll()
     override fun sondeSyncs(): Long = impl.sondeSyncs()
     override fun sondeSyncCounts(): LongArray = impl.sondeSyncCounts()
@@ -271,7 +316,7 @@ object Engine : EngineApi {
     override fun setAudioTap(on: Boolean) = impl.setAudioTap(on)
     override fun setAudioTapRaw(on: Boolean) = impl.setAudioTapRaw(on)
     override fun readAudioTap(out: FloatArray): Int = impl.readAudioTap(out)
-    override fun ft8Start(ft4: Boolean) = impl.ft8Start(ft4)
+    override fun ft8Start(mode: Int, periodS: Int) = impl.ft8Start(mode, periodS)
     override fun ft8Pump(utcMs: Long): Boolean = impl.ft8Pump(utcMs)
     override fun ft8Decode(): String = impl.ft8Decode()
     override fun dabTune(hz: Long, scan: Boolean) = impl.dabTune(hz, scan)
@@ -317,6 +362,7 @@ object Engine : EngineApi {
         override fun setMode(mode: Int) = NativeSdr.setMode(mode)
         override fun setVolume(v: Float) = NativeSdr.setVolume(v)
         override fun analogTune(hz: Long): Long = NativeSdr.analogTune(hz)
+        override fun analogFollow(hz: Long): Long = NativeSdr.analogFollow(hz)
         override fun setAnalogNarrow(on: Boolean, restart: Boolean) = NativeSdr.setAnalogNarrow(on, restart)
         override fun setToneSquelch(mode: Int, value: Int) = NativeSdr.setToneSquelch(mode, value)
         override fun toneHeard(): IntArray = NativeSdr.toneHeard()
@@ -331,6 +377,8 @@ object Engine : EngineApi {
         override fun setSondeDecoder(on: Boolean) = NativeSdr.setSondeDecoder(on)
         override fun setCwDecoder(on: Boolean) = NativeSdr.setCwDecoder(on)
         override fun cwPoll(): String = NativeSdr.cwPoll()
+        override fun setFreedvDecoder(on: Boolean) = NativeSdr.setFreedvDecoder(on)
+        override fun freedvState(): String = NativeSdr.freedvState()
         override fun cwWpm(): Int = NativeSdr.cwWpm()
         override fun setVdl2Decoder(on: Boolean) = NativeSdr.setVdl2Decoder(on)
         override fun setDmrDecoder(on: Boolean) = NativeSdr.setDmrDecoder(on)
@@ -354,11 +402,30 @@ object Engine : EngineApi {
         override fun hdlc4800Poll(): ByteArray = NativeSdr.hdlc4800Poll()
         override fun wmbusPoll(): ByteArray = NativeSdr.wmbusPoll()
         override fun iridiumPoll(): ByteArray = NativeSdr.iridiumPoll()
+        override fun tvConfig(fm: Boolean, deemphasis: Boolean) = NativeSdr.tvConfig(fm, deemphasis)
+        override fun tvStatus(): IntArray = NativeSdr.tvStatus()
+        override fun dvbsConfig(rate: Int, symbolRate: Int, offsetHz: Int, rangeHz: Int) = NativeSdr.dvbsConfig(rate, symbolRate, offsetHz, rangeHz)
+        override fun dvbsPoll(): ByteArray = NativeSdr.dvbsPoll()
+        override fun dvbsPoints(): FloatArray = NativeSdr.dvbsPoints()
+        override fun dvbtConfig(rate: Int, widthHz: Int, offsetHz: Int, low: Boolean) = NativeSdr.dvbtConfig(rate, widthHz, offsetHz, low)
+        override fun dvbtPoll(): ByteArray = NativeSdr.dvbtPoll()
+        override fun dvbt2Config(rate: Int, widthHz: Int, offsetHz: Int, plp: Int) = NativeSdr.dvbt2Config(rate, widthHz, offsetHz, plp)
+        override fun dvbt2Poll(): ByteArray = NativeSdr.dvbt2Poll()
+        override fun tsPoll(): ByteArray = NativeSdr.tsPoll()
+        override fun tsSelect(service: Int) = NativeSdr.tsSelect(service)
+        override fun tsVideoUnit(buf: java.nio.ByteBuffer, info: LongArray): Int = NativeSdr.tsVideoUnit(buf, info)
+        override fun tsClock(): Long = NativeSdr.tsClock()
+        override fun tsPicture(info: IntArray): IntArray? = NativeSdr.tsPicture(info)
+        override fun tvPicture(px: IntArray, seq: Long): Long = NativeSdr.tvPicture(px, seq)
         override fun loraPoll(): ByteArray = NativeSdr.loraPoll()
         override fun loraConfig(settings: String) = NativeSdr.loraConfig(settings)
         override fun dectPoll(): ByteArray = NativeSdr.dectPoll()
-        override fun setPacketDecoder(on: Boolean) = NativeSdr.setPacketDecoder(on)
+        override fun setPacketDecoder(baud: Int) = NativeSdr.setPacketDecoder(baud)
+        override fun packetBits(branch: Int, bits: ByteArray) = NativeSdr.packetBits(branch, bits)
         override fun packetPoll(): String = NativeSdr.packetPoll()
+        override fun setBpskDecoder(baud: Int) = NativeSdr.setBpskDecoder(baud)
+        override fun bpskPoll(): String = NativeSdr.bpskPoll()
+        override fun bpskState(): FloatArray = NativeSdr.bpskState()
         override fun sondePoll(): String = NativeSdr.sondePoll()
         override fun sondeSyncs(): Long = NativeSdr.sondeSyncs()
         override fun sondeSyncCounts(): LongArray = NativeSdr.sondeSyncCounts()
@@ -402,7 +469,7 @@ object Engine : EngineApi {
         override fun setAudioTap(on: Boolean) = NativeSdr.setAudioTap(on)
         override fun setAudioTapRaw(on: Boolean) = NativeSdr.setAudioTapRaw(on)
         override fun readAudioTap(out: FloatArray): Int = NativeSdr.readAudioTap(out)
-        override fun ft8Start(ft4: Boolean) = NativeSdr.ft8Start(ft4)
+        override fun ft8Start(mode: Int, periodS: Int) = NativeSdr.ft8Start(mode, periodS)
         override fun ft8Pump(utcMs: Long): Boolean = NativeSdr.ft8Pump(utcMs)
         override fun ft8Decode(): String = NativeSdr.ft8Decode()
         override fun dabTune(hz: Long, scan: Boolean) = NativeSdr.dabTune(hz, scan)

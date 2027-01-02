@@ -14,7 +14,7 @@ import app.pocketspectra.i18n.tr
  * Digital voice standard. [filter] = channel filter chosen by "Auto" (best in the host tests),
  * [raster] = channel spacing, [speech] = the voice is decoded. D-STAR speaks with AMBE, System
  * Fusion (YSF) with AMBE+2 (V/D mode 1 and 2) or IMBE (Voice FR), both through mbelib; M17 speaks
- * with Codec 2, P25 (phase 1) with IMBE through mbelib, TETRA with ACELP through OpenACELP. NXDN in its two rates: NXDN48 (4800 bit/s, 6.25 kHz) and NXDN96 (9600 bit/s,
+ * with Codec 2, P25 with IMBE (phase 1) or AMBE+2 (phase 2, two time slots) through mbelib, TETRA with ACELP through OpenACELP. NXDN in its two rates: NXDN48 (4800 bit/s, 6.25 kHz) and NXDN96 (9600 bit/s,
  * 12.5 kHz), AMBE+2 like DMR.
  */
 enum class VoiceMode(val label: String, val filter: Int, val raster: Int, val speech: Boolean) {
@@ -132,7 +132,7 @@ data class VoiceCall(
     val position: String = "", // DMR, D-STAR, M17: "latitude, longitude" in degrees the radio sent with its voice
     val via: List<String> = emptyList(),  // D-STAR RPT1, RPT2 / YSF downlink, uplink / M17 sender and reflector of a repeated stream ("" = not sent)
     val text: String = "",     // D-STAR: the 20-character message, M17: the text message of the transmission
-    val info: String = "",     // YSF: kind of transmission (V/D 1, V/D 2, Voice FR, Data FR: no voice) and DG-ID; NXDN: "EFR" (full rate vocoder, not played); P25: emergency call
+    val info: String = "",     // YSF: kind of transmission (V/D 1, V/D 2, Voice FR, Data FR: no voice) and DG-ID; NXDN: "EFR" (full rate vocoder); P25: emergency call
     val streamType: Char = ' ', // M17: V voice (3200), W voice + data (1600), D data, P packet, ' ' not yet known
     val can: Int = -1,         // M17 channel access number
     val signed: Boolean = false, // M17: signed stream (the signature is not checked)
@@ -237,6 +237,28 @@ data class NxdnSite(val ran: Int, val category: Int, val system: Int, val site: 
     }
 }
 
+/**
+ * A P25 phase 2 signal (TDMA). [readable] false: it is there, but the WACN, system ID and NAC its
+ * scrambling starts from are not found (yet), so nothing of it can be read; the engine works them
+ * out from the signal itself. [seen] = when the engine last reported it (with every poll).
+ */
+data class P25Phase2(val readable: Boolean, val wacn: Int, val system: Int, val nac: Int, val seen: Long) {
+    companion object {
+        /** Shown this long after the last report. */
+        const val AGE_MS = 2_000L
+
+        /** T|1 not readable, 2 read|WACN|system ID|NAC -> the state, null if a field is out of range. */
+        fun parse(p: List<String>, now: Long): P25Phase2? {
+            if (p.size < 5 || p[0] != "T") return null
+            val state = p[1].toIntOrNull()?.takeIf { it in 1..2 } ?: return null
+            val wacn = p[2].toIntOrNull()?.takeIf { it in 0..0xFFFFF } ?: return null
+            val system = p[3].toIntOrNull()?.takeIf { it in 0..0xFFF } ?: return null
+            val nac = p[4].toIntOrNull()?.takeIf { it in 0..0xFFF } ?: return null
+            return P25Phase2(state == 2, wacn, system, nac, now)
+        }
+    }
+}
+
 /** Turns the engine's events into a call log; keeps the IDs of the last header per slot. */
 class DigitalVoiceRunner(private val scope: CoroutineScope) {
     private val _calls = MutableStateFlow<List<VoiceCall>>(emptyList())
@@ -268,12 +290,15 @@ class DigitalVoiceRunner(private val scope: CoroutineScope) {
     private val _nxdnSite = MutableStateFlow<NxdnSite?>(null)
     /** NXDN: the site of the control channel tuned to, null if none was heard (see [NxdnSite]). */
     val nxdnSite: StateFlow<NxdnSite?> = _nxdnSite
+    private val _p25Phase2 = MutableStateFlow<P25Phase2?>(null)
+    /** P25: the phase 2 signal on the channel, null if there is none (see [P25Phase2]). */
+    val p25Phase2: StateFlow<P25Phase2?> = _p25Phase2
     /** Clock of [freq] changes (tests set their own). */
     internal var clock: () -> Long = System::currentTimeMillis
     @Volatile private var freqChangedAt = Long.MIN_VALUE / 2
     /**
      * Frequency new calls are logged with (the channel scan changes it). Another one forgets
-     * Capacity Plus and the NXDN site, and C and Q records from polls begun before it or within
+     * Capacity Plus, the NXDN site and P25 phase 2, and C, Q and T records from polls begun before it or within
      * [CapacityPlus.SETTLE_MS] after it are dropped: they may still be of the old channel (the
      * engine forgets it only when it retunes, just after this).
      */
@@ -283,6 +308,7 @@ class DigitalVoiceRunner(private val scope: CoroutineScope) {
                 freqChangedAt = clock()
                 _capacityPlus.value = null
                 _nxdnSite.value = null
+                _p25Phase2.value = null
             }
             field = v
         }
@@ -374,16 +400,19 @@ class DigitalVoiceRunner(private val scope: CoroutineScope) {
             _calls.value = _calls.value.map { if (it.running) it.copy(end = now) else it }
             _capacityPlus.value = null
             _nxdnSite.value = null
+            _p25Phase2.value = null
             _found.value = null
         }
     }
 
     /**
      * Forgets Capacity Plus once its CSBKs have stopped for [CapacityPlus.AGE_MS], its busy list after
-     * [CapacityPlus.BUSY_AGE_MS], the NXDN site after [NxdnSite.AGE_MS].
+     * [CapacityPlus.BUSY_AGE_MS], the NXDN site after [NxdnSite.AGE_MS],
+     * P25 phase 2 after [P25Phase2.AGE_MS].
      */
     internal fun expire(now: Long = System.currentTimeMillis()) {
         _nxdnSite.value?.let { if (now - it.seen > NxdnSite.AGE_MS) _nxdnSite.value = null }
+        _p25Phase2.value?.let { if (now - it.seen > P25Phase2.AGE_MS) _p25Phase2.value = null }
         val c = _capacityPlus.value ?: return
         if (now - c.seen > CapacityPlus.AGE_MS) _capacityPlus.value = null
         else if (c.busy != null && now - c.busyAt > CapacityPlus.BUSY_AGE_MS) _capacityPlus.value = c.copy(busy = null)
@@ -396,7 +425,7 @@ class DigitalVoiceRunner(private val scope: CoroutineScope) {
 
     /**
      * Takes one native record (D|… DMR, C|… DMR Capacity Plus, P|… dPMR, N|… NXDN, Q|… NXDN control
-     * channel, S|… D-STAR, Y|… System Fusion, A|… P25, T|… TETRA, M|… M17) and updates the call list. [polledAt] = when
+     * channel, S|… D-STAR, Y|… System Fusion, A|… P25, T|… P25 phase 2, T|… TETRA, M|… M17) and updates the call list. [polledAt] = when
      * the poll that brought it began.
      */
     internal fun handle(line: String, now: Long = System.currentTimeMillis(), polledAt: Long = now) {
@@ -408,6 +437,10 @@ class DigitalVoiceRunner(private val scope: CoroutineScope) {
         }
         if (p[0] == "Q") {
             if ((mode.nxdnBaud > 0 || detecting) && polledAt >= freqChangedAt + CapacityPlus.SETTLE_MS) NxdnSite.parse(p, now)?.let { _nxdnSite.value = it }
+            return
+        }
+        if (p[0] == "T") {
+            if (mode == VoiceMode.P25 && polledAt >= freqChangedAt + CapacityPlus.SETTLE_MS) P25Phase2.parse(p, now)?.let { _p25Phase2.value = it }
             return
         }
         val list = _calls.value.toMutableList()
@@ -474,13 +507,15 @@ class DigitalVoiceRunner(private val scope: CoroutineScope) {
             if (i >= 0) list[i] = done else list.add(0, done)
         } else if (p[0] == "A" && p.size >= 8) {
             // Every record tells all that is known of the call: V starts one (a running one whose end
-            // was missed ends there), H adds to it, E ends it.
+            // was missed ends there), H adds to it, E ends it. Phase 2 names its time slot (1/2), each
+            // with its own call; phase 1 has none (0).
+            val slot = p.getOrNull(8)?.toIntOrNull()?.takeIf { it in 1..2 } ?: 0
             val heard = VoiceCall(
-                VoiceMode.P25, now, colorCode = p[2].toIntOrNull()?.takeIf { it in 0..0xFFF } ?: -1,
+                VoiceMode.P25, now, slot = slot, colorCode = p[2].toIntOrNull()?.takeIf { it in 0..0xFFF } ?: -1,
                 source = p[3].takeIf { it != "0" && it.all(Char::isDigit) } ?: "", target = p[4].takeIf { it != "0" && it.all(Char::isDigit) } ?: "",
                 group = p[5] == "1", freq = freq, encrypted = p[6] == "1", info = if (p[7] == "1") tr("Notruf") else "",
             )
-            val i = list.indexOfFirst { it.running && it.mode == VoiceMode.P25 }
+            val i = list.indexOfFirst { it.running && it.mode == VoiceMode.P25 && it.slot == slot }
             if (i >= 0 && p[1] == "V") list[i] = list[i].copy(end = now)
             val done = if (p[1] == "E") heard.copy(end = now) else heard
             if (i >= 0 && p[1] != "V") list[i] = done.copy(start = list[i].start, freq = list[i].freq) else list.add(0, done)

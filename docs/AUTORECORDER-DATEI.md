@@ -50,12 +50,12 @@ Für `pass` braucht die App den Standort (Satelliten-Bildschirm).
 | `function` | ja | siehe unten |
 | `mhz` | je nach Funktion | Frequenz in MHz |
 | `modulation` | bei `RADIO` | `WFM` `NFM` `AM` `SAM` `USB` `LSB` `CW` `DSB`; bei `SSTV` freiwillig: `NFM` `USB` `LSB` |
-| `mode` | nein | `DIGIVOICE`: `AUTO` `DMR` `DPMR` `NXDN` `DSTAR` `YSF` `M17` `P25` `TETRA`; `FT8`: `FT8` `FT4` |
+| `mode` | nein | `DIGIVOICE`: `AUTO` `DMR` `DPMR` `NXDN` `DSTAR` `YSF` `M17` `P25` `TETRA`; `FT8`: `FT8` `FT4` `WSPR` `JS8` `Q65` (mit dem Zeitschlitz und Tonabstand, die im Bereich FT8 eingestellt sind) `MSK144` `FST4` `FST4W` |
 | `minutes` | ja | 1 bis 1440 |
 
 | Funktionen | `mhz` |
 |---|---|
-| `RADIO` `PAGER` `ISM` (Sensoren) `APRS` `SONDE` `DIGIVOICE` `TETRA` `TETRAPOL` `P25` `MPT1327` `FT8` `SSTV` `FAX` `RTTY` `PSK` `NAVTEX` | Pflicht |
+| `RADIO` `PAGER` `ISM` (Sensoren) `APRS` `SONDE` `DIGIVOICE` `TETRA` `TETRAPOL` `P25` `MPT1327` `FT8` `SSTV` `FAX` `RTTY` `PSK` `OLIVIA` `MFSK` `DOMINO` `MT63` `NAVTEX` | Pflicht |
 | `ADSB` `DAB` `AIS` `ACARS` `VDL2` `LORA` `DCF77` | keine, die Funktion kennt ihre Frequenzen |
 
 ## Schritt mit einem Satelliten
@@ -63,7 +63,7 @@ Für `pass` braucht die App den Standort (Satelliten-Bildschirm).
 | Feld | Pflicht | Werte |
 |---|---|---|
 | `satellite` | ja | Name oder Katalognummer, statt `function` |
-| `decoder` | nein | `APT` `LRPT` `SSTV` `PACKET_1200` `PACKET_9600` `FM`; sonst der übliche des Satelliten |
+| `decoder` | nein | `APT` `LRPT` `SSTV` `PACKET_1200` `PACKET_9600` `FM` `CW` `BPSK_1200` `BPSK_9600`; sonst der übliche des Satelliten |
 | `mhz` | nein | eine Sendefrequenz dieses Satelliten |
 | `minutes` | ja, ausser beim Satelliten des Überflugs | 1 bis 1440; beim Satelliten des Überflugs zählt der ganze Überflug |
 

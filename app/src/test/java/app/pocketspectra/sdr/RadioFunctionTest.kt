@@ -44,16 +44,21 @@ class RadioFunctionTest {
     private val starts: Map<Function, () -> Unit> = mapOf(
         Function.RADIO to { Radio.startRadio() }, Function.DCF77 to { Radio.startDcf77() }, Function.PAGER to { Radio.startPager() },
         Function.SSTV to { Radio.startSstv() }, Function.FAX to { Radio.startFax() }, Function.RTTY to { Radio.startRtty() },
-        Function.PSK to { Radio.startPsk() }, Function.NAVTEX to { Radio.startNavtex() },
+        Function.PSK to { Radio.startPsk() }, Function.OLIVIA to { Radio.startOlivia() }, Function.HELL to { Radio.startHell() }, Function.MFSK to { Radio.startMfsk() }, Function.DOMINO to { Radio.startDomino() }, Function.MT63 to { Radio.startMt63() }, Function.NAVTEX to { Radio.startNavtex() },
         Function.FT8 to { Radio.startFt8() }, Function.APRS to { Radio.startAprs() }, Function.SONDE to { Radio.startSonde() },
         Function.VDL2 to { Radio.startVdl2() }, Function.TETRA to { Radio.startTetra() }, Function.DIGIVOICE to { Radio.startDigitalVoice() },
         Function.AIS to { Radio.startAis() }, Function.ACARS to { Radio.startAcars() }, Function.ISM to { Radio.startIsm() },
         Function.ADSB to { Radio.startAdsb() }, Function.TETRAPOL to { Radio.startTetrapol() },
         Function.P25 to { Radio.startP25() }, Function.MPT1327 to { Radio.startMpt1327() },
-        Function.HDLC4800 to { Radio.startHdlc4800() },
+        Function.HDLC4800 to { Radio.startHdlc4800() }, Function.SATTLM to { Radio.startSatTlm() },
         Function.WMBUS to { Radio.startWmbus() },
         Function.IRIDIUM to { Radio.startIridium() },
         Function.LORA to { Radio.startLora() },
+        Function.TV to { Radio.startTv() },
+        Function.DVBS to { Radio.startDvbs() },
+        // a channel every stick receives
+        Function.DVBT to { Radio.setDvbt(DvbtSettings(436_000_000L, 2_000_000)); Radio.startDvbt() },
+        Function.DVBT2 to { Radio.setDvbt2(Dvbt2Settings(436_000_000L, 1_700_000)); Radio.startDvbt2() },
         // only a HackRF reaches the DECT band: the start takes one
         Function.DECT to { set(Radio, "_device", DeviceState.Connected("HackRF One", listOf(0, 100), hackRf = true)); Radio.startDect() },
     )
@@ -81,13 +86,13 @@ class RadioFunctionTest {
     /**
      * The frequency above the digital decoders, its keypad and a drag in its spectrum tune what
      * is shown: tuning to the shown frequency leaves the decoder where it was. Fax shows the
-     * assigned frequency, RTTY, PSK31 and NAVTEX the middle of the signal, as their station lists do;
+     * assigned frequency, RTTY, PSK31, Olivia, Hell, MFSK, DominoEX, MT63 and NAVTEX the middle of the signal, as their station lists do;
      * they receive 1.9 kHz and 1 kHz below in USB.
      */
     @Test fun digitalFrameTunesWhatItShows() {
         Radio.setFax(7_880_000L)
         Radio.setRtty(Radio.rttySettings.value.copy(freq = 10_100_800L))
-        for (id in listOf("FAX", "RTTY", "PSK", "NAVTEX", "SSTV", "FT8")) {
+        for (id in listOf("FAX", "RTTY", "PSK", "OLIVIA", "HELL", "MFSK", "DOMINO", "MT63", "NAVTEX", "SSTV", "FT8")) {
             val m = app.pocketspectra.ui.digitalMode(id)!!
             val shown = Radio.frequencyOf(m.main)!!
             m.tune!!(shown)
@@ -211,10 +216,87 @@ class RadioFunctionTest {
         }
     }
 
+    /**
+     * A CW beacon runs in the radio: CW with the Morse decoder on (the user's own switch stays as it
+     * was), and the Doppler steps after the first go through analogFollow, which lets the decoder go on.
+     */
+    @Test fun satelliteCwBeaconKeepsTheMorseDecoder() {
+        val before = Radio.prefs.cwDecode
+        val demod = Radio.analog.value
+        try {
+            Radio.setCwDecode(false)
+            val iss = app.pocketspectra.sat.SATELLITES.first { it.catalog == 25544 }
+            // near its largest value the shift stands still for a while: a place where it moves now
+            val sgp = app.pocketspectra.sat.Sgp4(Radio.satellites.tles.value.getValue(25544))
+            val now = System.currentTimeMillis()
+            fun at(lon: Double, ms: Long) = Radio.dopplerAt(sgp, app.pocketspectra.sat.Observer(47.5, lon), ms, 437_500_000)
+            val lon = (-170..170 step 20).map { it.toDouble() }.maxByOrNull { kotlin.math.abs(at(it, now + 10_000) - at(it, now)) }!!
+            Radio.setManualLocation(47.5, lon)
+            Radio.prefs.satDoppler = true
+            val link = app.pocketspectra.sat.SatLink(437_500_000, app.pocketspectra.sat.SatDecoder.CW)
+            assertEquals(Function.RADIO, Radio.startSatellite(iss, link))
+            idle()
+            assertEquals(app.pocketspectra.data.Demod.CW, Radio.analog.value.demod)
+            assertTrue("Morse decoder on", Radio.cw.value.on && fake.last("setCwDecoder") == true)
+            assertEquals("the user's switch stays", false, Radio.prefs.cwDecode)
+            waitFor(3_000) { Radio.satTrack.value != null }
+            val end = System.currentTimeMillis() + 20_000
+            while (fake.last("analogFollow") == null && System.currentTimeMillis() < end) pump(250)
+            val at = fake.last("analogFollow") as Long
+            assertTrue("followed to $at", kotlin.math.abs(at - 437_500_000L) < 12_000)
+        } finally {
+            Radio.stop()
+            Radio.prefs.obsManual = false
+            Radio.setCwDecode(before)
+            Radio.applyPreset(demod.freq, demod.demod, demod.step, demod.bandwidth)
+            Radio.stop()
+        }
+    }
+
+    /**
+     * A BPSK downlink runs in the telemetry decoder at its symbol rate without changing the screen's own
+     * setting; the Doppler steps after the first go through analogFollow, which lets the decoder go on.
+     */
+    @Test fun satelliteTelemetryIsFollowed() {
+        val before = Radio.prefs.satTlm
+        try {
+            val iss = app.pocketspectra.sat.SATELLITES.first { it.catalog == 25544 }
+            // near its largest value the shift stands still for a while: a place where it moves now
+            val sgp = app.pocketspectra.sat.Sgp4(Radio.satellites.tles.value.getValue(25544))
+            val now = System.currentTimeMillis()
+            fun at(lon: Double, ms: Long) = Radio.dopplerAt(sgp, app.pocketspectra.sat.Observer(47.5, lon), ms, 436_400_000)
+            val lon = (-170..170 step 20).map { it.toDouble() }.maxByOrNull { kotlin.math.abs(at(it, now + 10_000) - at(it, now)) }!!
+            Radio.setManualLocation(47.5, lon)
+            Radio.prefs.satDoppler = true
+            val link = app.pocketspectra.sat.SatLink(436_400_000, app.pocketspectra.sat.SatDecoder.BPSK_9600)
+            assertEquals(Function.SATTLM, Radio.startSatellite(iss, link))
+            idle()
+            assertEquals(9600, fake.last("setBpskDecoder"))
+            assertEquals("the screen's own setting stays", before, Radio.prefs.satTlm)
+            waitFor(3_000) { Radio.satTrack.value != null }
+            val end = System.currentTimeMillis() + 20_000
+            while (fake.last("analogFollow") == null && System.currentTimeMillis() < end) pump(250)
+            val to = fake.last("analogFollow") as Long
+            assertTrue("followed to $to", kotlin.math.abs(to - 436_400_000L) < 12_000)
+            val starts = fake.count("setBpskDecoder")
+            Radio.setSatTlm(SatTlmSettings(436_401_000, 9600))
+            assertEquals("tuned by hand: no longer followed", null, Radio.satTrack.value)
+            assertEquals(436_401_000L, fake.last("analogTune"))
+            assertEquals("no decoder restart while tuning", starts, fake.count("setBpskDecoder"))
+            Radio.setSatTlm(SatTlmSettings(145_935_000, 1200))
+            assertEquals(1200, fake.last("setBpskDecoder"))
+        } finally {
+            Radio.stop()
+            assertEquals(0, fake.last("setBpskDecoder"))
+            Radio.prefs.obsManual = false
+            Radio.setSatTlm(before)
+        }
+    }
+
     @Test fun aprsRetuneKeepsTheDecoder() {
         val before = Radio.aprsFreq.value to Radio.aprsBaud.value
         try {
-            Radio.setAprsBaud(9600)  // the engine's own decoder: its start shows as setPacketDecoder(true)
+            Radio.setAprsBaud(9600)  // the engine's own decoder: its start shows as setPacketDecoder(9600)
             Radio.setAprsFreq(432_500_000)
             start(Function.APRS)
             val starts = fake.count("setPacketDecoder")
@@ -234,6 +316,27 @@ class RadioFunctionTest {
             Radio.setAprsFreq(144_800_000)
             assertEquals(12_500, fake.calls.last { it.name == "setDemod" }.args[1])
             assertEquals("out of CB: one rebuild for the new width", atCb + 1, fake.count("setDemod"))
+        } finally {
+            Radio.stop(); idle()
+            Radio.setAprsBaud(before.second)
+            Radio.setAprsFreq(before.first)
+        }
+    }
+
+    @Test fun hfPacketListensInSsbBelowTheTones() {
+        val before = Radio.aprsFreq.value to Radio.aprsBaud.value
+        try {
+            Radio.setAprsChannel(10_149_300, 300)
+            assertEquals(300, Radio.prefs.aprsBaud)
+            start(Function.APRS)
+            assertEquals("the middle of the tones comes out at 1000 Hz", 10_148_300L, fake.last("analogTune"))
+            assertEquals(listOf(Demod.USB.id, 1_800), fake.calls.last { it.name == "setDemod" }.args.toList())
+            assertEquals(true, fake.last("setAudioTap"))
+            assertEquals("FX.25 and IL2P from the engine", 300, fake.last("setPacketDecoder"))
+            Radio.setAprsChannel(144_800_000, 1200)
+            assertEquals("back on 2 m the audio tap is off", false, fake.last("setAudioTap"))
+            assertEquals(144_800_000L, fake.last("analogTune"))
+            assertEquals(Demod.NFM.id, fake.calls.last { it.name == "setDemod" }.args[0])
         } finally {
             Radio.stop(); idle()
             Radio.setAprsBaud(before.second)
@@ -1036,7 +1139,7 @@ class RadioFunctionTest {
     /** A settings change (gain, ppm …) keeps the AFC the function set, whatever the radio's switch says. */
     @Test fun settingsChangeKeepsTheAfcOfTheFunction() {
         Radio.setAfc(true)
-        val expected = mapOf(Function.DCF77 to false, Function.VDL2 to false, Function.TETRA to false, Function.TETRAPOL to false, Function.P25 to false, Function.MPT1327 to false, Function.HDLC4800 to false, Function.SONDE to true, Function.RADIO to true)
+        val expected = mapOf(Function.DCF77 to false, Function.VDL2 to false, Function.TETRA to false, Function.TETRAPOL to false, Function.P25 to false, Function.MPT1327 to false, Function.HDLC4800 to false, Function.SATTLM to false, Function.SONDE to true, Function.RADIO to true)
         for ((f, afc) in expected) {
             start(f)
             Radio.updateSettings { it.copy(gain = it.gain) }
@@ -1045,6 +1148,19 @@ class RadioFunctionTest {
             Radio.stop(); idle()
         }
         Radio.setAfc(false)
+    }
+
+    /** FreeDV follows its switch in the radio and is off while FT8 uses the SSB receiver. */
+    @Test fun freedvOffUnderFt8() {
+        start(Function.RADIO)
+        Radio.setFreedv(true)
+        assertEquals(true, fake.last("setFreedvDecoder"))
+        start(Function.FT8)
+        assertEquals(false, fake.last("setFreedvDecoder"))
+        start(Function.RADIO)
+        assertEquals(true, fake.last("setFreedvDecoder"))
+        Radio.setFreedv(false)
+        assertEquals(false, fake.last("setFreedvDecoder"))
     }
 
     /** The Morse decoder is off while DCF77 uses the CW receiver, and on again back in the radio. */
@@ -2587,6 +2703,121 @@ class RadioFunctionTest {
         } finally {
             fake.answers.remove("recordIq")
             Radio.stopRecordings()
+        }
+    }
+
+    /** DVB-S/S2: the stick goes to the intermediate frequency, below the signal; another oscillator leaves the stick where it is; the last programme's choice is forgotten. */
+    @Test fun dvbsTunesBehindTheConverter() {
+        fake.answers["dvbsPoll"] = { _ -> "2\u001f2\u001fQPSK 4/5\u001f0\u001f1\u001f0\u001f20\u001f1500000\u001f284000\u001f1.5\u001f9.25\u001f4.57\u001f0\u001f3.2\u001f120\u001f1\u001f3\u001f4000\u001f0\u001f1\u001f-1\u001f2300000".toByteArray() }
+        fake.answers["tsPoll"] = { _ -> "4000\u001f0\u001f0\u001f2300000\u001f1\u001f\u001fH.264\u001f1280\u001f720\u001f1\u001f1\u001f25.0\u001fAAC\u001f48000\u001f2\u001f0\u001e1\u001fQO-100 Bake\u001fAMSAT\u001f0\u001fH.264\u001fAAC".toByteArray() }
+        try {
+            set(Radio, "_device", DeviceState.Connected("R820T", listOf(0, 100)))
+            Radio.setDvbs(DvbsSettings())
+            start(Function.DVBS)
+            assertEquals(NativeSdr.MODE_DVBS, fake.last("setMode"))
+            assertEquals("10491.5 MHz behind 9750 MHz, the signal 386 kHz above the centre", 741_114_000L, fake.last("setHwFrequency"))
+            assertEquals(listOf(2_400_000, 0, 386_000, 250_000), fake.calls.last { it.name == "dvbsConfig" }.args.toList())
+            waitFor(3_000) { Radio.dvbs.stats.value.locked && Radio.ts.info.value.current != null }
+            assertEquals("QPSK 4/5", Radio.dvbs.stats.value.mode)
+            assertEquals("QO-100 Bake", Radio.ts.info.value.current!!.name)
+            Radio.setDvbs(app.pocketspectra.ui.withLo(Radio.dvbsSettings.value, 10_000_000_000L)); idle()
+            assertEquals(10_741_500_000L, Radio.dvbsSettings.value.freq)
+            assertEquals(741_114_000L, fake.last("setHwFrequency"))
+            Radio.setDvbs(DvbsSettings(freq = 10_489_000_000L, loHz = 11_200_000_000L, symbolRate = 5)); idle()
+            assertEquals("an oscillator above the signal", 711_000_000L - 64_000L, fake.last("setHwFrequency"))
+            assertEquals(DvbsSettings.MIN_RATE, Radio.dvbsSettings.value.symbolRate)
+            Radio.stop(); idle()
+            val n = fake.count("dvbsPoll") + fake.count("tsPoll"); pump(900)
+            assertEquals(n, fake.count("dvbsPoll") + fake.count("tsPoll"))
+        } finally {
+            listOf("dvbsPoll", "tsPoll").forEach { fake.answers.remove(it) }
+            Radio.setDvbs(DvbsSettings())
+        }
+    }
+
+    /** DVB-T: wide channels only with a HackRF, narrow ones beside the stick's centre; a width the stick cannot do ends the reception. */
+    @Test fun dvbtFollowsTheChannelsWidth() {
+        fake.answers["dvbtPoll"] = { _ -> "3\u001f8192\u001f8\u001f6\u001f0\u001f1\u001f0\u001f4711\u001f24.6\u001f-1250\u001f3.5\u001f0.0\u001f12000\u001f3\u001f99\u001f0".toByteArray() }
+        try {
+            set(Radio, "_device", DeviceState.Connected("HackRF One", listOf(0, 100), hackRf = true))
+            Radio.setDvbt(DvbtSettings(DvbtSettings.channelHz(36)))
+            Radio.startDvbt(); idle()
+            assertEquals(NativeSdr.MODE_DVBT, fake.last("setMode"))
+            assertEquals(594_000_000L, fake.last("setHwFrequency"))
+            assertEquals(listOf(10_000_000, 8_000_000, 0, false), fake.calls.last { it.name == "dvbtConfig" }.args.toList())
+            waitFor(3_000) { Radio.dvbt.stats.value.locked }
+            assertEquals("64QAM 2/3", Radio.dvbt.stats.value.mode)
+            assertEquals(4711, Radio.dvbt.stats.value.cell)
+            Radio.setDvbt(Radio.dvbtSettings.value.copy(freq = 436_000_000L, widthHz = 333_000)); idle()
+            assertEquals(436_000_000L - 229_000L, fake.last("setHwFrequency"))
+            assertEquals(listOf(2_400_000, 333_000, 229_000, false), fake.calls.last { it.name == "dvbtConfig" }.args.toList())
+            set(Radio, "_device", DeviceState.Connected("R820T", listOf(0, 100)))
+            Radio.setDvbt(Radio.dvbtSettings.value.copy(widthHz = 8_000_000)); idle()
+            assertEquals("8 MHz with an RTL stick", Function.IDLE, Radio.function.value)
+            Radio.startDvbt(); idle()
+            assertEquals(Function.IDLE, Radio.function.value)
+            val n = fake.count("dvbtPoll") + fake.count("tsPoll"); pump(900)
+            assertEquals(n, fake.count("dvbtPoll") + fake.count("tsPoll"))
+        } finally {
+            fake.answers.remove("dvbtPoll")
+            Radio.setDvbt(DvbtSettings())
+        }
+    }
+
+    /** DVB-T2: wide channels only with a HackRF, T2-Lite with every stick; the chosen stream holds until another channel is set. */
+    @Test fun dvbt2FollowsWidthAndStream() {
+        fake.answers["dvbt2Poll"] = { _ -> "3\u001f32768\u001f1/16\u001f2\u001f1\u001f0\u001f0\u001f4711\u001f12290\u001f1\u001f21.4\u001f-1250\u001f3.5\u001f0.0\u001f6.0\u001f12000\u001f3\u001f99\u001f0\u001f22400000\u001f0\u001f0:1:64-QAM:2/3:1:1:0:0:90;1:1:QPSK:1/2:1:1:0:0:9".toByteArray() }
+        try {
+            set(Radio, "_device", DeviceState.Connected("HackRF One", listOf(0, 100), hackRf = true))
+            Radio.setDvbt2(Dvbt2Settings(DvbtSettings.channelHz(36)))
+            Radio.startDvbt2(); idle()
+            assertEquals(NativeSdr.MODE_DVBT2, fake.last("setMode"))
+            assertEquals(594_000_000L, fake.last("setHwFrequency"))
+            assertEquals(listOf(10_000_000, 8_000_000, 0, -1), fake.calls.last { it.name == "dvbt2Config" }.args.toList())
+            waitFor(3_000) { Radio.dvbt2.stats.value.locked }
+            assertEquals("64QAM 2/3", Radio.dvbt2.stats.value.mode)
+            Radio.setDvbt2(Radio.dvbt2Settings.value.copy(plp = 1)); idle()
+            assertEquals(listOf(10_000_000, 8_000_000, 0, 1), fake.calls.last { it.name == "dvbt2Config" }.args.toList())
+            Radio.setDvbt2(Radio.dvbt2Settings.value.copy(freq = 436_000_000L, widthHz = 1_700_000)); idle()
+            assertEquals("another channel: its first stream", listOf(2_400_000, 1_700_000, 0, -1), fake.calls.last { it.name == "dvbt2Config" }.args.toList())
+            set(Radio, "_device", DeviceState.Connected("R820T", listOf(0, 100)))
+            Radio.setDvbt2(Radio.dvbt2Settings.value.copy(widthHz = 8_000_000)); idle()
+            assertEquals("8 MHz with an RTL stick", Function.IDLE, Radio.function.value)
+            Radio.startDvbt2(); idle()
+            assertEquals(Function.IDLE, Radio.function.value)
+            val n = fake.count("dvbt2Poll") + fake.count("tsPoll"); pump(900)
+            assertEquals(n, fake.count("dvbt2Poll") + fake.count("tsPoll"))
+        } finally {
+            fake.answers.remove("dvbt2Poll")
+            Radio.setDvbt2(Dvbt2Settings())
+        }
+    }
+
+    /** Television: FM on the signal itself, AM with the vision carrier low in the band; an RTL stick is always tuned for AM; above its range only a HackRF. */
+    @Test fun televisionTunesForItsModulation() {
+        fake.answers["tvStatus"] = { intArrayOf(625, 1, 1, 1, 0, 314, 9, 5_500_000, 0, 1) }
+        try {
+            set(Radio, "_device", DeviceState.Connected("HackRF One", listOf(0, 100), hackRf = true))
+            Radio.setTv(app.pocketspectra.sdr.TvSettings(5_665_000_000L))
+            start(Function.TV)
+            assertEquals(NativeSdr.MODE_TV, fake.last("setMode"))
+            assertEquals(5_665_000_000L, fake.last("setHwFrequency"))
+            waitFor(3_000) { Radio.tv.stats.value.picture }
+            assertEquals(app.pocketspectra.sdr.TvColour.PAL, Radio.tv.stats.value.colour)
+            assertEquals(31.4f, Radio.tv.stats.value.snrDb, 0.01f)
+            Radio.setTv(Radio.tvSettings.value.copy(freq = 1_279_000_000L, fm = false)); idle()
+            assertEquals(listOf(false, true), fake.calls.last { it.name == "tvConfig" }.args.toList())
+            assertEquals("the vision carrier 2.25 MHz below the centre", 1_281_250_000L, fake.last("setHwFrequency"))
+            Radio.stop(); idle()
+            val n = fake.count("tvStatus"); pump(600)
+            assertEquals(n, fake.count("tvStatus"))
+            set(Radio, "_device", DeviceState.Connected("R820T", listOf(0, 100)))
+            Radio.setTv(Radio.tvSettings.value.copy(freq = 471_250_000L, fm = true))
+            start(Function.TV)
+            assertEquals("RTL stick: AM whatever is set", 471_950_000L, fake.last("setHwFrequency"))
+        } finally {
+            fake.answers.remove("tvStatus")
+            Radio.setTv(app.pocketspectra.sdr.TvSettings(1_280_000_000L))
         }
     }
 

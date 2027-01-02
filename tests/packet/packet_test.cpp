@@ -53,7 +53,7 @@ struct Rx {
         for (size_t i = 0; i < iq.size(); i += 65536) {
             rx.onSamples(iq.data() + i, std::min<size_t>(65536, iq.size() - i));
             ao.L.clear(); ao.R.clear();
-            for (auto& f : dec.poll()) got.push_back(f);
+            for (auto& f : dec.poll()) { if (f.kind != PacketFrame::Plain) fails++; got.push_back(f.data); }
         }
     }
 };

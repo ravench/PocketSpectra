@@ -6,7 +6,8 @@ package app.pocketspectra.sdr
  * each one that has repeated the frame; [type] is the frame type from the control field (UI, I,
  * RR, RNR, REJ, SREJ, SABM, SABME, DISC, DM, UA, FRMR, XID, TEST or "U xx"), [ns]/[nr] the
  * sequence numbers where the type has them, [poll] the poll/final bit, [pid] the protocol byte
- * of I and UI frames and [info] the information field as received.
+ * of I and UI frames and [info] the information field as received. [fec] names the error correction
+ * the frame came with (FX.25, IL2P, IL2P+CRC), null for plain AX.25, [fixed] the bytes it corrected.
  */
 class Ax25Frame(
     val source: String,
@@ -21,7 +22,12 @@ class Ax25Frame(
     val baud: Int = 0,
     val time: Long = 0,
     val id: Long = 0,
+    val fec: String? = null,
+    val fixed: Int = 0,
 ) {
+    /** The same frame, received with error correction: keeps its place in the list. */
+    fun withFec(fec: String?, fixed: Int) = Ax25Frame(source, dest, path, type, ns, nr, poll, pid, info, baud, time, id, fec, fixed)
+
     /** Type with its sequence numbers: "I S2 R3", "RR R3 P", "SABM P", "UI". */
     val summary: String get() = listOfNotNull(type, ns?.let { "S$it" }, nr?.let { "R$it" }, "P".takeIf { poll }).joinToString(" ")
 
@@ -46,6 +52,17 @@ class Ax25Frame(
         val end = info.indexOfFirst { it == '\r'.code.toByte() || it == '\n'.code.toByte() }
         val text = String(info, 0, if (end < 0) info.size else end, Charsets.UTF_8)
         return source + ">" + dest + (if (path.isEmpty()) "" else ",$path") + ":" + text
+    }
+
+    /**
+     * Whether [o] is the same frame; one of the two may come from a printed line of multimon-ng, which
+     * has the information only up to the first line end, read as UTF-8.
+     */
+    fun sameAs(o: Ax25Frame): Boolean {
+        if (source != o.source || dest != o.dest || path != o.path || summary != o.summary || pid != o.pid) return false
+        if (info.contentEquals(o.info)) return true
+        val line = tnc2()?.trim() ?: return false
+        return line == o.tnc2()?.trim()
     }
 
     companion object {
@@ -86,7 +103,18 @@ class Ax25Frame(
             return Ax25Frame(call(f, 7), call(f, 0), path, type, ns, nr, poll, pid, f.copyOfRange(at, f.size), baud, time, id)
         }
 
-        /** A frame from hex digits (one line of the engine); null when malformed. */
+        /**
+         * One line of the engine: hex digits, for a frame with error correction followed by " F"
+         * (FX.25), " I" (IL2P) or " C" (IL2P with CRC) and the number of bytes corrected.
+         */
+        fun parseLine(line: String, baud: Int = 0, time: Long = 0, id: Long = 0): Ax25Frame? {
+            val p = line.trim().split(' ')
+            val f = parseHex(p[0], baud, time, id) ?: return null
+            val fec = when (p.getOrNull(1)) { "F" -> "FX.25"; "I" -> "IL2P"; "C" -> "IL2P+CRC"; else -> return f }
+            return f.withFec(fec, p.getOrNull(2)?.toIntOrNull() ?: 0)
+        }
+
+        /** A frame from hex digits; null when malformed. */
         fun parseHex(hex: String, baud: Int = 0, time: Long = 0, id: Long = 0): Ax25Frame? {
             val h = hex.trim()
             if (h.length % 2 != 0) return null

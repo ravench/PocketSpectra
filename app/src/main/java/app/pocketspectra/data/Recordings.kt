@@ -47,7 +47,7 @@ data class Recording(val file: File) {
     val playable: Boolean get() = function in PLAYABLE && sampleRate > 0 && centerHz > 0
 
     companion object {
-        val PLAYABLE = setOf(Function.RADIO, Function.ISM, Function.ADSB, Function.PAGER, Function.AIS, Function.ACARS, Function.APRS, Function.SONDE, Function.VDL2, Function.DIGIVOICE, Function.LORA)
+        val PLAYABLE = setOf(Function.RADIO, Function.ISM, Function.ADSB, Function.PAGER, Function.AIS, Function.ACARS, Function.APRS, Function.SATTLM, Function.SONDE, Function.VDL2, Function.DIGIVOICE, Function.LORA)
     }
 }
 
@@ -97,6 +97,11 @@ private fun functionName(f: Function?): String = when (f) {
     Function.FAX -> tr("Wetterfax")
     Function.RTTY -> "RTTY"
     Function.PSK -> "PSK31"
+    Function.OLIVIA -> "Olivia"
+    Function.HELL -> "Hellschreiber"
+    Function.MFSK -> "MFSK"
+    Function.DOMINO -> "DominoEX"
+    Function.MT63 -> "MT63"
     Function.NAVTEX -> "NAVTEX"
     Function.LORA -> "LoRa"
     Function.DCF77 -> "DCF77"
@@ -105,10 +110,11 @@ private fun functionName(f: Function?): String = when (f) {
     Function.AIS -> "AIS"
     Function.ACARS -> "ACARS"
     Function.APRS -> "APRS"
+    Function.SATTLM -> tr("Sat-Telemetrie")
     Function.SONDE -> tr("Radiosonde")
     Function.VDL2 -> "VDL2"
     Function.DIGIVOICE -> tr("Digitale Sprache")
-    Function.FT8 -> "FT8 / FT4"
+    Function.FT8 -> "FT8 / FT4 / WSPR / JS8 / Q65 / MSK144 / FST4"
     else -> tr("Rohsignal")
 }
 

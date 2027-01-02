@@ -15,6 +15,10 @@ class Prefs(context: Context) {
     var lastDabSid: Int?
         get() = p.getInt("lastDabSid", 0).takeIf { it != 0 }
         set(v) = p.edit().putInt("lastDabSid", v ?: 0).apply()
+    /** The sensor widget's last values (JSON, see WidgetLists.remember); only stored while there is one. */
+    var widgetSensors: String
+        get() = p.getString("widgetSensors", "").orEmpty()
+        set(v) = p.edit().putString("widgetSensors", v).apply()
     var lastFreq: Long
         get() = p.getLong("lastFreq", 100_000_000)
         set(v) = p.edit().putLong("lastFreq", v).apply()
@@ -28,6 +32,9 @@ class Prefs(context: Context) {
     var afc: Boolean
         get() = p.getBoolean("afc", false)
         set(v) = p.edit().putBoolean("afc", v).apply()
+    var freedv: Boolean
+        get() = p.getBoolean("freedv", false)
+        set(v) = p.edit().putBoolean("freedv", v).apply()
     var cwDecode: Boolean
         get() = p.getBoolean("cwDecode", false)
         set(v) = p.edit().putBoolean("cwDecode", v).apply()
@@ -222,6 +229,39 @@ class Prefs(context: Context) {
     var mpt1327Freq: Long
         get() = p.getLong("mpt1327Freq", 170_000_000)
         set(v) = p.edit().putLong("mpt1327Freq", v).apply()
+    var dvbtFreq: Long
+        get() = p.getLong("dvbtFreq", 474_000_000)
+        set(v) = p.edit().putLong("dvbtFreq", v).apply()
+    var dvbtWidth: Int
+        get() = p.getInt("dvbtWidth", 8_000_000)
+        set(v) = p.edit().putInt("dvbtWidth", v).apply()
+    var dvbt2Freq: Long
+        get() = p.getLong("dvbt2Freq", 474_000_000)
+        set(v) = p.edit().putLong("dvbt2Freq", v).apply()
+    var dvbt2Width: Int
+        get() = p.getInt("dvbt2Width", 8_000_000)
+        set(v) = p.edit().putInt("dvbt2Width", v).apply()
+    var dvbsFreq: Long
+        get() = p.getLong("dvbsFreq", 10_491_500_000)
+        set(v) = p.edit().putLong("dvbsFreq", v).apply()
+    var dvbsLo: Long
+        get() = p.getLong("dvbsLo", 9_750_000_000)
+        set(v) = p.edit().putLong("dvbsLo", v).apply()
+    var dvbsRate: Int
+        get() = p.getInt("dvbsRate", 0)
+        set(v) = p.edit().putInt("dvbsRate", v).apply()
+    var dvbsRange: Int
+        get() = p.getInt("dvbsRange", 250_000)
+        set(v) = p.edit().putInt("dvbsRange", v).apply()
+    var tvFreq: Long
+        get() = p.getLong("tvFreq", 1_280_000_000)
+        set(v) = p.edit().putLong("tvFreq", v).apply()
+    var tvFm: Boolean
+        get() = p.getBoolean("tvFm", true)
+        set(v) = p.edit().putBoolean("tvFm", v).apply()
+    var tvDeemphasis: Boolean
+        get() = p.getBoolean("tvDeemphasis", true)
+        set(v) = p.edit().putBoolean("tvDeemphasis", v).apply()
     var hdlc4800Freq: Long
         get() = p.getLong("hdlc4800Freq", 424_000_000)
         set(v) = p.edit().putLong("hdlc4800Freq", v).apply()
@@ -234,8 +274,13 @@ class Prefs(context: Context) {
     var aprsFreq: Long
         get() = p.getLong("aprsFreq", 144_800_000)
         set(v) = p.edit().putLong("aprsFreq", v).apply()
+    var satTlm: app.pocketspectra.sdr.SatTlmSettings
+        get() = app.pocketspectra.sdr.SatTlmSettings(
+            p.getLong("satTlmFreq", 145_935_000), p.getInt("satTlmBaud", 1200).takeIf { it in app.pocketspectra.sdr.SatTlmSettings.BAUDS } ?: 1200,
+        )
+        set(v) = p.edit().putLong("satTlmFreq", v.freq).putInt("satTlmBaud", v.baud).apply()
     var aprsBaud: Int
-        get() = if (p.getInt("aprsBaud", 1200) == 9600) 9600 else 1200
+        get() = p.getInt("aprsBaud", 1200).takeIf { it in setOf(300, 9600) } ?: 1200
         set(v) = p.edit().putInt("aprsBaud", v).apply()
     /** Pager wideband: decode the known channels near the tuned one at once. */
     var pagerWide: Boolean
@@ -327,9 +372,17 @@ class Prefs(context: Context) {
     var ft8Freq: Long
         get() = p.getLong("ft8Freq", 14_074_000)
         set(v) = p.edit().putLong("ft8Freq", v).apply()
-    var ft8Ft4: Boolean
-        get() = p.getBoolean("ft8Ft4", false)
-        set(v) = p.edit().putBoolean("ft8Ft4", v).apply()
+    /** Name of the Ft8Mode; before WSPR there was only a switch for FT4. */
+    var ft8Mode: String
+        get() = p.getString("ft8Mode", null) ?: if (p.getBoolean("ft8Ft4", false)) "FT4" else "FT8"
+        set(v) = p.edit().putString("ft8Mode", v).apply()
+    /** Q65: slot length and submode, "30A". */
+    var q65: String
+        get() = p.getString("q65", null) ?: "30A"
+        set(v) = p.edit().putString("q65", v).apply()
+    /** Seconds of a time slot of FST4 and of FST4W ([mode]: name of the Ft8Mode); 0: never set. */
+    fun ft8Period(mode: String): Int = p.getInt("ft8Period$mode", 0)
+    fun setFt8Period(mode: String, s: Int) = p.edit().putInt("ft8Period$mode", s).apply()
     var faxFreq: Long
         get() = p.getLong("faxFreq", 7_880_000)
         set(v) = p.edit().putLong("faxFreq", v).apply()
@@ -352,6 +405,43 @@ class Prefs(context: Context) {
             app.pocketspectra.sdr.PskSettings(p.getLong("pskFreq", d.freq), p.getInt("pskBaud100", Math.round(d.baud * 100).toInt()) / 100.0)
         }
         set(v) = p.edit().putLong("pskFreq", v.freq).putInt("pskBaud100", Math.round(v.baud * 100).toInt()).apply()
+    /** Olivia frequency, kind ("8/250") and whether it is Contestia. */
+    var olivia: app.pocketspectra.sdr.OliviaSettings
+        get() = app.pocketspectra.sdr.OliviaSettings().let { d ->
+            app.pocketspectra.sdr.OliviaSettings(p.getLong("oliviaFreq", d.freq), app.pocketspectra.sdr.OliviaBands.kindOf(p.getString("oliviaKind", null)), p.getBoolean("oliviaContestia", false))
+        }
+        set(v) = p.edit().putLong("oliviaFreq", v.freq).putString("oliviaKind", v.kind.label).putBoolean("oliviaContestia", v.contestia).apply()
+    /** Hellschreiber frequency, mode, polarity and squelch. */
+    var hell: app.pocketspectra.sdr.HellSettings
+        get() = app.pocketspectra.sdr.HellSettings().let { d ->
+            app.pocketspectra.sdr.HellSettings(
+                p.getLong("hellFreq", d.freq),
+                app.pocketspectra.rtty.HellDecoder.Mode.values().firstOrNull { it.name == p.getString("hellMode", null) } ?: d.mode,
+                p.getBoolean("hellInverted", d.inverted),
+                p.getBoolean("hellSquelch", d.squelch),
+            )
+        }
+        set(v) = p.edit().putLong("hellFreq", v.freq).putString("hellMode", v.mode.name).putBoolean("hellInverted", v.inverted).putBoolean("hellSquelch", v.squelch).apply()
+    /** MFSK frequency and kind (0: several at once). */
+    var mfsk: app.pocketspectra.sdr.MfskSettings
+        get() = app.pocketspectra.sdr.MfskSettings().let { d ->
+            app.pocketspectra.sdr.MfskSettings(p.getLong("mfskFreq", d.freq), app.pocketspectra.sdr.MfskBands.kindOf(p.getInt("mfskKind", d.kind)))
+        }
+        set(v) = p.edit().putLong("mfskFreq", v.freq).putInt("mfskKind", v.kind).apply()
+
+    /** DominoEX or Thor: frequency, kind and speed. */
+    var domino: app.pocketspectra.sdr.DominoSettings
+        get() = app.pocketspectra.sdr.DominoSettings().let { d ->
+            app.pocketspectra.sdr.DominoSettings(p.getLong("dominoFreq", d.freq), app.pocketspectra.sdr.DominoBands.modeOf(p.getString("dominoMode", null)))
+        }
+        set(v) = p.edit().putLong("dominoFreq", v.freq).putString("dominoMode", v.mode.name).apply()
+
+    /** MT63 frequency, bandwidth and interleave. */
+    var mt63: app.pocketspectra.sdr.Mt63Settings
+        get() = app.pocketspectra.sdr.Mt63Settings().let { d ->
+            app.pocketspectra.sdr.Mt63Settings(p.getLong("mt63Freq", d.freq), p.getInt("mt63Bandwidth", d.bandwidth), p.getBoolean("mt63Long", d.longInterleave))
+        }
+        set(v) = p.edit().putLong("mt63Freq", v.freq).putInt("mt63Bandwidth", v.bandwidth).putBoolean("mt63Long", v.longInterleave).apply()
     var navtexFreq: Long
         get() = p.getLong("navtexFreq", app.pocketspectra.sdr.NavtexFreqs.INTERNATIONAL)
         set(v) = p.edit().putLong("navtexFreq", v).apply()

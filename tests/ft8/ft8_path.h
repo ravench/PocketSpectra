@@ -80,14 +80,14 @@ struct RadioPath {
     double carrier = 0;
     uint64_t fed = 0;  // samples at kFs so far
 
-    explicit RadioPath(bool ft4, bool narrow = false)
+    explicit RadioPath(int mode, bool narrow = false, int periodS = 0)  // mode: Ft8Rx::Mode
         : kFs(narrow ? AnalogRx::kNarrowRate : AnalogRx::kInputRate), kOff(narrow ? 50000 : 200000), sigma(kSigma * std::sqrt(kFs / AnalogRx::kInputRate)) {
         rx.setInputRate((int)kFs);
         rx.setOffset(kOff);
         rx.setDemod(Demod::USB, 3400);  // as Radio.startFt8()
         rx.setSquelch(-200);
         rx.setAudioTap(true);
-        ft8.start(ft4);
+        ft8.start(mode, periodS);
     }
 
     // Amplitude of a signal with [snrDb] in 2500 Hz against the noise of this path (the same at both inputs).

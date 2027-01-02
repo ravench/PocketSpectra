@@ -87,7 +87,7 @@ int UsbSdr::setAgc(bool on) { return rtlsdr_set_agc_mode(d_, on ? 1 : 0); }
 int UsbSdr::setPpm(int ppm) { return ppm == rtlsdr_get_freq_correction(d_) ? 0 : rtlsdr_set_freq_correction(d_, ppm); }
 int UsbSdr::setBiasTee(bool on) { return rtlsdr_set_bias_tee(d_, on ? 1 : 0); }
 int UsbSdr::setDirectSampling(int mode) { return rtlsdr_set_direct_sampling(d_, mode); }
-int UsbSdr::setFrequency(uint32_t hz) { return rtlsdr_set_center_freq(d_, hz); }
+int UsbSdr::setFrequency(uint64_t hz) { return hz > 0xffffffffULL ? -1 : rtlsdr_set_center_freq(d_, (uint32_t)hz); }
 int UsbSdr::setSampleRate(uint32_t rate) { return rtlsdr_set_sample_rate(d_, rate); }
 int UsbSdr::setTunerBandwidth(uint32_t hz) { return rtlsdr_set_tuner_bandwidth(d_, hz); }
 int UsbSdr::resetBuffer() { return rtlsdr_reset_buffer(d_); }

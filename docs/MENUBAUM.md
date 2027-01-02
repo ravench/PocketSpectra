@@ -32,6 +32,7 @@ Aufbau der App (1.19.0). Unten: Analog · Digital · bis zu 3 Favoriten (Decoder
     - Tonsignale (nur NFM)
       - Aus · DTMF · ZVEI1/2/3 · DZVEI · PZVEI · CCIR · EEA · EIA · Doppelton
     - Morse-Decoder (nur CW)
+    - FreeDV (nur USB/LSB)
     - Speicher
       - Stern, Gruppen, Bearbeiten
       - Export / Import
@@ -50,6 +51,7 @@ Aufbau der App (1.19.0). Unten: Analog · Digital · bis zu 3 Favoriten (Decoder
       - Digitale Sprache
         - Betriebsart ▾: Auto · DMR · dPMR · NXDN · D-STAR · YSF · M17 · P25 · TETRA
         - Auto: gefundene Betriebsart („Auto · DMR“); TETRA und TETRA DMO ohne Gespräch, Tetrapol, P25-Steuerkanal nur erkannt → Netzanzeige öffnen
+        - P25: bei Phase 2 Karte mit WACN, System, NAC oder „Signal erkannt, noch nicht lesbar“
         - Filter
         - Rauschsperre
         - Kanalsuche (mit fester Betriebsart)
@@ -91,6 +93,23 @@ Aufbau der App (1.19.0). Unten: Analog · Digital · bis zu 3 Favoriten (Decoder
     - PSK31
       - Bänder · PSK31/63/125
       - Abstimmhilfe
+    - Olivia
+      - Bänder · Olivia/Contestia · Töne/Hz
+      - Abstimmhilfe
+    - Hellschreiber
+      - Bänder · Art · Umkehren · Rauschsperre
+      - Abstimmhilfe
+      - Papierstreifen
+    - MFSK
+      - Shortwave Radiogram · Bänder · Auto/MFSK8/16/32/64
+      - Abstimmhilfe
+      - Empfangene Bilder
+    - DominoEX
+      - Bänder · DominoEX/DominoEX FEC/Thor · Tempo
+      - Abstimmhilfe
+    - MT63
+      - Bänder · Bandbreite · Verschachtelung
+      - Abstimmhilfe
     - NAVTEX
       - 518 / 490 kHz · Kurzwelle
       - Nachrichten
@@ -112,12 +131,14 @@ Aufbau der App (1.19.0). Unten: Analog · Digital · bis zu 3 Favoriten (Decoder
       - Zum eigenen Standort
     - ACARS
       - 4 Kanäle · Suche · Filter
+    - Sat-Telemetrie
+      - Satelliten · 1200/2400/4800/9600 Bd · letzte Messwerte · Pakete
     - APRS
       - Karte
         - Zum eigenen Standort
       - Stationen
-      - Pakete
-      - 1200 / 9600 Bd
+      - Pakete (auch FX.25 und IL2P)
+      - 300 / 1200 / 9600 Bd
     - Sonden
       - Suche 400–406 MHz
       - Karte · Landeplatz
@@ -125,7 +146,9 @@ Aufbau der App (1.19.0). Unten: Analog · Digital · bis zu 3 Favoriten (Decoder
     - VDL2
       - Nur ACARS
     - FT8
-      - FT8 / FT4
+      - FT8 / FT4 / WSPR / JS8 / Q65 / MSK144 / FST4 / FST4W
+        - Q65: Zeitschlitz, Tonabstand
+      - Länge des Zeitschlitzes (FST4: 15 s bis 30 min, FST4W: 2 bis 30 min)
       - Bänder
       - Stationen
     - DCF77
@@ -140,6 +163,14 @@ Aufbau der App (1.19.0). Unten: Analog · Digital · bis zu 3 Favoriten (Decoder
       - Zähler · 868,95 MHz fest
     - Iridium
       - Zähler · 1625,5 MHz fest
+    - Analog-TV (FM nur HackRF One / rad1o)
+      - FM (ATV) · AM · Deemphase
+    - DVB-S/S2 (QO-100, Relais)
+      - Symbolrate · LNB-Oszillator · Suchbereich · Programm
+      - Bild · Vollbild · Bild speichern
+    - DVB-T (Antennenfernsehen, Amateurfunk)
+    - DVB-T2 (Antennenfernsehen, T2-Lite)
+      - Kanalbreite · UHF-Kanal · Datenstrom (PLP) · Programm
     - DECT-Belegung (nur HackRF One / rad1o)
       - Zähler · 1880–1900 MHz, fünf Fenster reihum
   - **Extras**

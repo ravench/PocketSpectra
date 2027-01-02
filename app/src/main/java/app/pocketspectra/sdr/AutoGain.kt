@@ -153,7 +153,7 @@ class AutoGain(val profile: Profile) {
         val SAT = Profile("Satellit", startTenthDb = 400, lowDbfs = -31.0, highDbfs = -22.0, clipDown = 2e-4, clipUpMax = 2e-5, intervalMs = 2_500, settleMs = 1_000, holdMs = 20_000)
 
         /**
-         * Analog listening and the audio decoders (SSTV, fax, RTTY, PSK31, NAVTEX, FT8, DCF77): a band full of
+         * Analog listening and the audio decoders (SSTV, fax, RTTY, PSK31, Olivia, Hell, MFSK, DominoEX, MT63, NAVTEX, FT8, DCF77): a band full of
          * stations of every strength, where the tuner's AGC turns down for the loudest one. Kept in
          * a wide window so a single strong station does not make the gain jump.
          */
@@ -258,8 +258,8 @@ class AutoGain(val profile: Profile) {
             Function.ISM, Function.AIS, Function.ACARS, Function.APRS, Function.VDL2, Function.PAGER, Function.SONDE, Function.WMBUS, Function.DECT, Function.LORA -> PACKET
             Function.TETRA, Function.TETRAPOL, Function.P25, Function.MPT1327, Function.HDLC4800 -> DIGITAL
             Function.DIGIVOICE -> DIGITAL_VOICE
-            Function.WXSAT, Function.LRPT, Function.IRIDIUM -> SAT
-            Function.SSTV, Function.FAX, Function.RTTY, Function.PSK, Function.NAVTEX, Function.FT8, Function.DCF77 -> ANALOG
+            Function.WXSAT, Function.LRPT, Function.IRIDIUM, Function.SATTLM -> SAT
+            Function.SSTV, Function.FAX, Function.RTTY, Function.PSK, Function.OLIVIA, Function.HELL, Function.MFSK, Function.DOMINO, Function.MT63, Function.NAVTEX, Function.FT8, Function.DCF77, Function.TV, Function.DVBS, Function.DVBT, Function.DVBT2 -> ANALOG
         }
 
         /** The tuner step nearest to [tenthDb]. */

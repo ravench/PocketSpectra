@@ -32,8 +32,8 @@
 | 🌡️ **Funksensoren** | Über 250 Sensortypen auf 433 / 868 / 315 / 915 MHz (rtl_433), dazu Signalanalyse mit Rohsignal |
 | 🎙️ **Digitaler Sprechfunk** | DMR, dPMR, NXDN, D-STAR, System Fusion, M17, P25 und TETRA mit Sprache |
 | 🛰️ **Satelliten & Wetter** | Überflugvorhersage, Meteor-LRPT, Amateurfunk-Satelliten mit Doppler-Nachführung, automatischer Empfang am Überflug; Radiosonden (RS41, DFM, M10/M20) mit Flugbahn und Landeschätzung |
-| 🚢 **Schiffe & APRS** | AIS auf beiden Kanälen, APRS 1200/9600 Bd mit Karte und Paket-Monitor |
-| 📟 **Digitale Betriebsarten** | Pager (POCSAG, FLEX), SSTV, Wetterfax, RTTY, PSK31, NAVTEX, LoRa (Meshtastic, MeshCore, LoRa-APRS), FT8/FT4, DCF77-Zeitzeichen, Netzanzeige für TETRA, Tetrapol und P25, MPT1327-Kanalanzeige, Erkennung von HDLC-Datenfunk mit 4800 bit/s, Erkennung von Funk-Zählern (Wireless M-Bus), Erkennung der Iridium-Satelliten, DECT-Belegung (mit HackRF/rad1o), Morse-Decoder |
+| 🚢 **Schiffe & APRS** | AIS auf beiden Kanälen, APRS 300/1200/9600 Bd (auch FX.25 und IL2P) mit Karte und Paket-Monitor |
+| 📟 **Digitale Betriebsarten** | Pager (POCSAG, FLEX), SSTV, Wetterfax, RTTY, PSK31, Olivia, Hell, MFSK (Shortwave Radiogram, mit Bildern), DominoEX, Thor, MT63, NAVTEX, LoRa (Meshtastic, MeshCore, LoRa-APRS), FT8/FT4, WSPR, JS8, Satelliten-Telemetrie (BPSK, FUNcube), Q65, MSK144 (Meteorscatter), FST4/FST4W, DCF77-Zeitzeichen, Netzanzeige für TETRA, Tetrapol und P25, MPT1327-Kanalanzeige, Erkennung von HDLC-Datenfunk mit 4800 bit/s, Erkennung von Funk-Zählern (Wireless M-Bus), Erkennung der Iridium-Satelliten, DECT-Belegung (mit HackRF/rad1o), Analog-TV (ATV in FM mit HackRF/rad1o, AM), digitales Amateurfunk-Fernsehen (DVB-S/S2, QO-100), DVB-T, Morse-Decoder, FreeDV (mit RADE) |
 | 📶 **SNR-Anzeige** | Signal-Rausch-Abstand der laufenden Funktion oben in der App und in der Benachrichtigung |
 | 🎚️ **Eigene Gain-Regelung** | Ein Profil je Signalart (UKW, Analog, DAB+, ADS-B, Pakete, Digital, Satellit), auf echten Sticks eingemessen; wahlweise die Tuner-AGC |
 | 🔌 **Stabil am USB** | Verbindet nach Wackelkontakt selbst neu; ein hängender Stick wird zurückgesetzt wie Ab- und Anstecken |
@@ -100,7 +100,7 @@ scripts/publish-apk.sh                # Testversion bauen und auf Branch apk ver
 ### Tests
 
 ```
-tests/run_all.sh                                   # Signalpfade: dsp wfm snr tone scan tunerfilter perf nr afc sonde sonde_dfm sonde_m10 sonde_m20 sonde_types vdl2 dmr dpmr rds ais acars engine dab ism adsb pager aprs sstv apt lrpt ft8 cw packet dstar ysf m17 fax rtty psk navtex lora dcf77 tetra tetrapol p25 mbelib
+tests/run_all.sh                                   # Signalpfade: dsp wfm snr tone scan tunerfilter perf nr afc sonde sonde_dfm sonde_m10 sonde_m20 sonde_types vdl2 dmr dpmr rds ais acars engine dab ism adsb pager aprs sstv apt lrpt ft8 js8 q65 fst4 cw packet bpsk dstar ysf m17 fax freedv rtty psk olivia hell mfsk domino mt63 navtex lora dcf77 tetra tetrapol p25 p25voice p25p2 mbelib atv dvbt ts dvbs dvbt2
 ./gradlew :app:testDebugUnitTest                    # JUnit (Parser, Antennenrechner, …) beider Ausgaben (store, direct)
 ./gradlew :app:testStoreDebugUnitTest --tests '*Gallery*' -Proborazzi.test.record=true
                                                    # Bildschirmfotos aller Ansichten in 4 Größen + Schrift 130 % -> app/build/gallery
@@ -139,7 +139,7 @@ rtl_tcp-Server ──TCP──▶ TcpSdr (sdr_device.cpp) ┴─▶ Engine (C++)
                                                   ├─ AnalogRx 1,92 MS/s ─▶ 48 kHz ────▶ AAudio
                                                   │     ├─ RDS-Decoder
                                                   │     ├─ NFM-Abgriff ─FIFO─▶ multimon-ng (Pager), SSTV, APT
-                                                  │     └─ Ton-Abgriff 48 kHz ─▶ 12 kHz, Zeitschlitze ─▶ ft8_lib (FT8/FT4)
+                                                  │     └─ Ton-Abgriff 48 kHz ─▶ 12 kHz, Zeitschlitze ─▶ ft8_lib (FT8/FT4), eigene Decoder (WSPR, JS8, Q65, MSK144, FST4/FST4W)
                                                   ├─ DabRx 2,048 MS/s ─▶ welle.io ────▶ AAudio
                                                   ├─ AisRx 288 kS/s (2 Kanäle)
                                                   ├─ AcarsRx 960 kS/s (4 Kanäle)

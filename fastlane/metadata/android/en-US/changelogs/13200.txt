@@ -1,0 +1,2 @@
+• Satellites: receive Morse beacons, followed in Doppler
+• Introduction, About and Licences: the lower edge was cut off from Android 15 on; an arrow now shows that there is more text below

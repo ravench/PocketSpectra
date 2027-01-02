@@ -120,7 +120,7 @@ int main(int argc, char** argv) {
         const std::set<std::string> rx = {
             "hackrf_open_by_fd", "hackrf_close", "hackrf_error_name", "hackrf_board_id_read", "hackrf_board_id_name",
             "hackrf_version_string_read", "hackrf_set_amp_enable", "hackrf_set_antenna_enable", "hackrf_set_lna_gain",
-            "hackrf_set_vga_gain", "hackrf_set_freq", "hackrf_set_sample_rate", "hackrf_get_transfer_buffer_size",
+            "hackrf_set_vga_gain", "hackrf_set_freq", "hackrf_set_sample_rate", "hackrf_set_baseband_filter_bandwidth" /* the receive filter */, "hackrf_get_transfer_buffer_size",
             "hackrf_start_rx", "hackrf_stop_rx", "hackrf_is_streaming",
             // types, not functions
             "hackrf_device", "hackrf_transfer", "hackrf_error", "hackrf_board_id", "hackrf_sdr", "hackrf_util"};
@@ -174,7 +174,8 @@ int main(int argc, char** argv) {
         }
         CHECK(ok, "each rate: the smallest multiple >= 2 and >= 2 MS/s (MS/s:%s)", s.c_str());
         CHECK(hackrf::hwRate(1920000) == 3840000 && hackrf::hwRate(240000) == 2160000, "radio 1.92 MS/s from 3.84, Fokus 240 kS/s from 2.16 MS/s");
-        CHECK(hackrf::factor(12000000) == 0 && hackrf::factor(0) == 0, "a rate whose double is above 20 MS/s is refused");
+        CHECK(hackrf::factor(16000000) == 1 && hackrf::hwRate(16000000) == 16000000 && hackrf::factor(20000001) == 0 && hackrf::factor(0) == 0, "television: 16 MS/s as they are, more than 20 MS/s refused");
+        CHECK(hackrf::filter(16000000, 0.95) == 15000000, "television: filter of 15 MHz");
         CHECK(hackrf::filter(3840000) == 2500000 && hackrf::filter(2160000) == 1750000 && hackrf::filter(20000000) == 15000000,
               "baseband filter as libhackrf picks it: 2.5 MHz at 3.84 MS/s, 1.75 at 2.16, 15 at 20");
     }
@@ -263,7 +264,7 @@ int main(int argc, char** argv) {
               "+10 ppm: 1 GHz asked as %llu Hz, the rate as %.2f Hz", (unsigned long long)fakehrf::freq.load(), fakehrf::rate.load());
         d->setPpm(0);
         CHECK(fakehrf::freq == 1000000000 && fakehrf::rate == 3840000.0, "0 ppm: back to the plain values");
-        CHECK(d->setSampleRate(12000000) == -1 && fakehrf::rate == 3840000.0, "a rate that cannot be made is refused, the old one stays");
+        CHECK(d->setSampleRate(24000000) == -1 && fakehrf::rate == 3840000.0, "a rate that cannot be made is refused, the old one stays");
         CHECK(d->inFlightBytes() == (262144 + 32768) / 2, "samples in flight counted at the engine's rate (%zu bytes)", d->inFlightBytes());
 
         // a cancel left over from stopping the stream before (the engine repeats it until the reader

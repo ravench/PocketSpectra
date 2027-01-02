@@ -143,6 +143,23 @@ class Ax25Test {
         assertNotNull(all.tnc2())
     }
 
+    @Test fun engineLinesWithErrorCorrection() {
+        val hex = aprs.joinToString("") { "%02X".format(it) }
+        fun of(s: String) = Ax25Frame.parseLine(hex + s, 1200, 5, 9)!!
+        assertEquals(null to 0, of("").let { it.fec to it.fixed })
+        assertEquals("FX.25" to 3, of(" F 3").let { it.fec to it.fixed })
+        assertEquals("IL2P" to 0, of(" I 0").let { it.fec to it.fixed })
+        assertEquals("IL2P+CRC" to 12, of(" C 12\n").let { it.fec to it.fixed })
+        val f = of(" F 3")
+        assertEquals("N0CALL-9", f.source)
+        assertEquals(listOf(1200L, 5L, 9L), listOf(f.baud.toLong(), f.time, f.id))
+        assertNull(Ax25Frame.parseLine("", 1200))
+        // the same frame printed by multimon-ng: cut at the line end
+        val cut = Ax25Frame.parse(addr("APRS") + addr("N0CALL", last = true) + bytes(0x03, 0xF0) + ">Status\rmore".toByteArray())!!
+        assertTrue(cut.sameAs(Ax25Frame.fromTnc2("N0CALL>APRS:>Status")!!))
+        assertTrue(!cut.sameAs(Ax25Frame.fromTnc2("N0CALL>APRS:>Status 2")!!) && !cut.sameAs(f))
+    }
+
     @Test fun hexLinesOfTheEngine() {
         val hex = aprs.joinToString("") { "%02X".format(it) }
         assertEquals("N0CALL-9", Ax25Frame.parseHex(hex)!!.source)

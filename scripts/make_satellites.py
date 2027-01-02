@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Builds app/src/main/assets/satellites.tsv: amateur satellites whose downlink one of the app's
-# decoders reads (packet AX.25 1200 Bd AFSK and 9600 Bd G3RUH, SSTV, FM voice), from the SatNOGS
+# decoders reads (packet AX.25 1200 Bd AFSK and 9600 Bd G3RUH, SSTV, FM voice, CW beacons, telemetry in BPSK 1200 and 9600 Bd), from the SatNOGS
 # DB (transmitters, CC BY-SA 4.0, https://db.satnogs.org). Only downlinks the SatNOGS network
 # heard (an observation rated "good") in the last DAYS days are kept. Then appends the orbital
 # elements of those satellites (CelesTrak) to app/src/main/assets/tle.txt.
@@ -45,10 +45,19 @@ def decoder(t):
         return "PACKET_1200"
     if mode in ("FSK", "GMSK") and baud == 9600 and ("ax.25" in desc or "ax25" in desc or "g3ruh" in desc):
         return "PACKET_9600"
+    # AO-40 FEC (FUNcube) and AX.25 are both looked for; other framings in BPSK come to nothing
+    if mode in ("BPSK", "DBPSK") and baud == 1200:
+        return "BPSK_1200"
+    if mode in ("BPSK", "DBPSK") and baud == 9600 and ("ax.25" in desc or "ax25" in desc or "g3ruh" in desc):
+        return "BPSK_9600"
     if mode == "SSTV":
         return "SSTV"
     if mode == "FM" and (t["type"] == "Transponder" or "repeater" in desc or "voice" in desc):
         return "FM"
+    # Morse beacons in the amateur satellite bands; the bare carriers listed as CW say nothing
+    if mode == "CW" and t["type"] == "Transmitter" and not any(w in desc for w in ("carrier", "psk", "fsk")) and any(
+            lo <= (t["downlink_low"] or 0) <= hi for lo, hi in ((29_300_000, 29_510_000), (144_000_000, 146_000_000), (435_000_000, 438_000_000))):
+        return "CW"
     return None
 
 

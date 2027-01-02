@@ -176,6 +176,36 @@ int main() {
         CHECK(cerAt6 <= 0.05, "6 dB: höchstens 5 %% Zeichenfehler");
     }
 
+    printf("CW: Bake eines Satelliten, Doppler nachgeführt (Schritte alle 250 ms)\n");
+    for (double rate : {-100.0, -30.0, 60.0}) {
+        // the shift moves by [rate] Hz/s from +-1.5 kHz; the receiver is tuned to it four times a second
+        for (int fresh = 0; fresh < 2; fresh++) {
+            std::mt19937 rng(5);
+            std::vector<float> env;
+            key(env, kPangram, Keying(), rng);
+            RadioPath p(1000, true);
+            auto base = carrierOf(env, p.amp(20));
+            const double from = rate < 0 ? 1500 : -1500;
+            double ph = 0;
+            for (size_t i = 0; i < base.size(); i++) {
+                base[i] *= std::polar(1.f, (float)ph);
+                ph = std::fmod(ph + 2 * M_PI * (from + rate * i / kBaseRate) / kBaseRate, 2 * M_PI);
+            }
+            p.rx.setAfc(true);
+            p.rx.setOffset(p.off + from);
+            const size_t step = kBaseRate / 4;
+            for (size_t at = 0; at + 1 < base.size(); at += step) {
+                const double shift = std::round(from + rate * at / kBaseRate);
+                if (at) fresh ? p.rx.setOffset(p.off + shift) : p.rx.followOffset(p.off + shift);
+                p.run(std::vector<cfl>(base.begin() + at, base.begin() + std::min(base.size(), at + step + 1)));
+            }
+            const std::string got = trimmed(p.text);
+            const int err = editDistance(kPangram, got);
+            if (fresh) CHECK(err > 10, "%+4.0f Hz/s, jedes Mal neu eingestellt: %d Fehler (deshalb followOffset)", rate, err);
+            else CHECK(err <= 1, "%+4.0f Hz/s nachgeführt: %d Fehler, \"%s\"", rate, err, got.c_str());
+        }
+    }
+
     printf("CW: nur Rauschen\n");
     for (int bw : {500, 1000}) {
         RadioPath p(bw, true);

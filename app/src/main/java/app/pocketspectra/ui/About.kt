@@ -34,8 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 
 // "Über" dialog: version, purpose, privacy notes and the list of third-party components with licences.
 
@@ -59,6 +57,10 @@ private val COMPONENTS get() = listOf(
     Component(listOf("robot36"), tr("Robot36 (xdsopl)"), "SSTV"),
     Component(listOf("mbelib"), "mbelib", tr("Sprachdekodierung DMR/dPMR (AMBE+2)")),
     Component(listOf("ft8_lib", "kiss_fft-ft8"), with("ft8_lib", "KISS FFT"), "FT8, FT4"),
+    Component(listOf("js8call"), "JS8Call", "JS8"),
+    Component(listOf("q65"), tr("Q65-Code (WSJT-X)"), "Q65"),
+    Component(listOf("wsjtx-msk144"), "WSJT-X", "MSK144"),
+    Component(listOf("wsjtx-fst4"), "WSJT-X", "FST4, FST4W"),
     Component(listOf("codec2", "kiss_fft-codec2"), with("Codec 2", "KISS FFT"), tr("Sprachdekodierung M17 (Codec 2)")),
     Component(listOf("libcxx"), "LLVM libc++", tr("C++-Laufzeitbibliothek")),
     Component(listOf("osmdroid"), "osmdroid", tr("Karten")),
@@ -135,7 +137,7 @@ fun AboutDialog(onDismiss: () -> Unit) {
     val lic = rememberLicenses()
     var licenses by remember { mutableStateOf(false) }
     val version = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: ""
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    FullScreenDialog(onDismiss) {
         Surface(color = Bg, modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 Column(

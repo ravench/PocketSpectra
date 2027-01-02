@@ -259,7 +259,7 @@ fun ZoomImageDialog(file: java.io.File, description: String, onDismiss: () -> Un
         scale = (scale * z).coerceIn(1f, 8f)
         offset = if (scale == 1f) androidx.compose.ui.geometry.Offset.Zero else offset + pan
     }
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+    FullScreenDialog(onDismiss) {
         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) {
             AsyncImage(
                 model = file, contentDescription = description, contentScale = ContentScale.Fit,

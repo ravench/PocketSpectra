@@ -53,6 +53,9 @@ public:
     void onSamples(const uint8_t* cu8, size_t nBytes) override;
 
     void setOffset(double hz);           // tuned frequency minus stick centre frequency
+    // The same station a little further on (Doppler shift of a satellite): only the NCO moves; the
+    // fine tuning, the Morse decoder's tone and speed and all the rest go on, unlike in setOffset().
+    void followOffset(double hz);
     // Half the width (Hz) around the tuned frequency that the demodulator and its decoders use,
     // including how far the AFC may pull (the tuner filter must let it through). Any thread.
     //   WFM: the multiplex up to RDS and the outer FM sidebands (+-100 kHz), no AFC
@@ -149,6 +152,7 @@ public:
     // Decoded digital speech (160 samples at 8 kHz) of time slot [slot] for the output; the
     // slot that talks first is played until it has been quiet for 0.5 s.
     void voicePcm(int slot, const float* pcm8k);
+    void voicePcm16(const float* pcm16k) { voiceOut_.pushWide(pcm16k); }  // 320 samples, from setSsbVoice()'s f
     long voiceUnderruns() const { return voiceOut_.underruns(); }
     // DMR decoder on the NFM discriminator; voice frames go to dmr's voice sink.
     void setDmrDecoder(bool on) { std::lock_guard<std::mutex> l(mtx_); if (on && !dmrOn_.load()) dmr.reset(); dmrOn_.store(on); }
@@ -190,6 +194,14 @@ public:
     // mtx_. While a sink is set the output plays what voicePcm() is given, as for DMR/dPMR: M17 hands
     // over its Codec 2 speech, D-STAR and System Fusion theirs from mbelib.
     void setSignallingSink(std::function<void(const float*, size_t)> f) { std::lock_guard<std::mutex> l(mtx_); sigSink_ = std::move(f); }
+    // Digital voice inside an SSB channel (FreeDV): f gets the USB/LSB audio (48 kHz, before the AGC)
+    // under mtx_, hands its speech to voicePcm() and returns whether that speech replaces the audio.
+    void setSsbVoice(std::function<bool(const float*, size_t)> f) {
+        std::lock_guard<std::mutex> l(mtx_);
+        ssbVoice_ = std::move(f);
+        voiceOut_.setPrebuffer(ssbVoice_ ? 240 : 120);
+        voiceOut_.reset();
+    }
     // Audio tap for decoders running in Kotlin/Java (SSTV): demodulated 48 kHz mono audio,
     // taken before squelch and mute. Read with readAudioTap() from one consumer thread.
     void setAudioTap(bool on);
@@ -351,6 +363,8 @@ private:
     std::vector<float> sondeBuf_;
     std::function<void(const float*, size_t)> discSink_;
     std::function<void(const float*, size_t)> sigSink_;
+    std::function<bool(const float*, size_t)> ssbVoice_;
+    std::vector<float> ssbBuf_;
     std::function<void(int64_t)> retuneSink_;
     VoiceBlockSink autoSink_;
     std::function<bool(int)> autoPlays_;

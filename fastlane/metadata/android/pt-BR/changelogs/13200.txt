@@ -1,0 +1,2 @@
+• Satélites: recepção de balizas Morse com acompanhamento Doppler
+• Introdução, Sobre e Licenças: a partir do Android 15 a borda inferior ficava cortada; uma seta mostra agora que há mais texto abaixo

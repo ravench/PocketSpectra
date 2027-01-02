@@ -494,6 +494,15 @@ static void tunerFilterTuningTests(Engine& e) {
         for (int i = 1; i <= 8; i++) e.analogTune(146000000 - 250000 - i * 12500);  // still inside the window
         CHECK(w1 == w0 + 1 && widened == 1550000 && fake::bwCalls == w1, "tuner filter: past the cover widened once to %lld Hz, then %d writes", (long long)widened, fake::bwCalls - w1);
         // the next retune of the stick sets it afresh
+        // a satellite's Doppler shift: the station moves by the NCO, the stick is retuned only at the window's edge
+        {
+            e.analogTune(146000000);
+            const int64_t c0 = e.analogFollow(146000040);
+            bool still = true;
+            for (int i = 2; i <= 200; i++) still = still && e.analogFollow(146000000 + i * 40) == c0;
+            const int64_t c1 = e.analogFollow(149000000);
+            CHECK(still && c1 != c0 && std::llabs(149000000 - c1) < 800000, "follow: 8 kHz in 40 Hz steps without a retune of the stick, 3 MHz away it is tuned afresh");
+        }
         e.analogTune(150000000);
         CHECK(fake::lastBw == 900000, "tuner filter after a retune of the stick: %lld (900 kHz again)", (long long)fake::lastBw.load());
     }
@@ -774,6 +783,40 @@ static void hackRfTest(Engine& e) {
     CHECK(ds.c[2].frames >= 30 && std::fabs(spf - 1) < 0.1 && ds.c[3].slots == 0,
           "DECT through the engine: carrier 2 %.2f slots per frame over %llu frames, carrier 3 %llu slots", spf,
           (unsigned long long)ds.c[2].frames, (unsigned long long)ds.c[3].slots);
+    // television: the HackRF's samples as they are, tuned beyond 4.29 GHz, and samples arrive
+    fakehrf::realtime = false;
+    e.setTv(true);
+    e.setMode(Mode::Tv);
+    e.setHwFrequency(5760000000LL);
+    std::this_thread::sleep_for(milliseconds(300));
+    CHECK(fakehrf::rate == 16e6 && e.sampleRate() == 16000000 && fakehrf::filterHz == 15000000u && fakehrf::freq == 5760000000ULL && e.tv.fm(),
+          "HackRF television: %.0f S/s, filter %u Hz, %.0f MHz", fakehrf::rate.load(), fakehrf::filterHz.load(), (double)fakehrf::freq / 1e6);
+    const int msTv = e.msSinceData();
+    CHECK(msTv >= 0 && msTv < 300 && !e.tv.video.status().fields, "television: samples arrive (%d ms), no picture from noise", msTv);
+    // digital television: the input rate asked for, no signal from noise; the player runs and stops with it
+    for (int rate : {2400000, 10000000}) {
+        e.setDvbs(rate, rate > 6000000 ? 5000000 : 333000, 0, 100000);
+        e.setMode(Mode::Dvbs);
+        e.setHwFrequency(741500000);
+        std::this_thread::sleep_for(milliseconds(500));
+        CHECK(e.sampleRate() == rate && fakehrf::rate == (rate < 6000000 ? 2.0 * rate : rate) && e.msSinceData() < 300 && e.dvbs.status().phase == 0 && e.dvbs.status().dropped == 0,
+              "HackRF DVB-S: %d S/s (device %.0f), searching", (int)e.sampleRate(), fakehrf::rate.load());
+    }
+    for (int rate : {2400000, 10000000}) {
+        e.setDvbt2(rate, rate > 6000000 ? 8000000 : 1700000, 0, -1);
+        e.setMode(Mode::Dvbt2);
+        e.setHwFrequency(594000000);
+        std::this_thread::sleep_for(milliseconds(500));
+        const auto s = e.dvbt2.status();
+        CHECK(e.sampleRate() == rate && e.msSinceData() < 300 && !s.p1 && !s.packets && !s.dropped && s.bandwidth == (rate > 6000000 ? dvb::DvbT2Rx::k8 : dvb::DvbT2Rx::k1_7),
+              "HackRF DVB-T2: %d S/s, searching", (int)e.sampleRate());
+        e.setDvbt2(rate, rate > 6000000 ? 8000000 : 1700000, 0, 1);  // another stream while it runs
+        CHECK(e.mode() == Mode::Dvbt2 && !e.dvbt2.state().empty(), "DVB-T2: another stream");
+    }
+    e.setTv(true);
+    e.setMode(Mode::Tv);
+    e.setTv(false);
+    CHECK(!e.tv.fm() && e.mode() == Mode::Tv, "television: AM");
     e.setMode(Mode::Idle);
     unlink("/tmp/engine_test_dect.cu8");
     e.close();

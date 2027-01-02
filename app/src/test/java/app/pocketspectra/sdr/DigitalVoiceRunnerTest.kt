@@ -4,6 +4,7 @@ package app.pocketspectra.sdr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -218,6 +219,37 @@ class DigitalVoiceRunnerTest {
         assertTrue(r.calls.value[0].running)
         r.handle("A|V|659", now = 13_000)  // too short: ignored
         assertEquals(3, r.calls.value.size)
+    }
+
+    /** Phase 2: a call in each time slot of its own; the state of the signal, dropped on a new channel and when it goes. */
+    @Test fun p25Phase2SlotsAndState() {
+        val r = DigitalVoiceRunner(CoroutineScope(Dispatchers.Unconfined))
+        r.handle("T|1|0|0|0", now = 500)
+        assertNull("another mode runs", r.p25Phase2.value)
+        r.found(VoiceFound(VoiceMode.P25, null), now = 900)
+        r.freq = 855_000_000
+        val t = System.currentTimeMillis() + 10_000
+        r.handle("T|1|0|0|0", now = t)
+        assertEquals(P25Phase2(false, 0, 0, 0, t), r.p25Phase2.value)
+        r.handle("A|V|929|0|0|1|0|0|1", now = t + 100)
+        r.handle("A|V|929|123|99|1|0|0|2", now = t + 200)
+        r.handle("A|H|929|2620001|4711|1|0|1|1", now = t + 300)
+        assertEquals(2, r.calls.value.count { it.running })
+        assertEquals(listOf("99", "4711"), r.calls.value.map { it.target })
+        assertEquals(listOf(2, 1), r.calls.value.map { it.slot })
+        assertEquals("Notruf", r.calls.value[1].info)
+        r.handle("A|E|929|2620001|4711|1|0|1|1", now = t + 400)
+        assertEquals(listOf(true, false), r.calls.value.map { it.running })
+        r.handle("T|2|781824|1186|929", now = t + 500)
+        assertEquals(P25Phase2(true, 0xBEE00, 0x4A2, 0x3A1, t + 500), r.p25Phase2.value)
+        r.expire(now = t + 500 + P25Phase2.AGE_MS)
+        assertTrue(r.p25Phase2.value != null)
+        r.expire(now = t + 501 + P25Phase2.AGE_MS)
+        assertNull(r.p25Phase2.value)
+        r.handle("T|2|781824|1186|929", now = t + 600)
+        r.freq = 856_000_000
+        assertNull("another channel", r.p25Phase2.value)
+        for (bad in listOf("T|3|1|1|1", "T|2|1048576|1|1", "T|2|1|4096|1", "T|2|1|1|4096", "T|2|1|1")) assertNull(P25Phase2.parse(bad.split('|'), 0))
     }
 
     @Test fun ysfGroupAndIndividual() {

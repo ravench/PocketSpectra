@@ -42,8 +42,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
 
 /** One page of the introduction. */
@@ -102,7 +100,7 @@ fun OnboardingDialog(onDone: () -> Unit) {
     )
     val pager = rememberPagerState { pages.size }
     val scope = rememberCoroutineScope()
-    Dialog(onDismissRequest = onDone, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    FullScreenDialog(onDone) {
         Surface(color = Bg, modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.fillMaxHeight().widthIn(max = 620.dp).fillMaxWidth().padding(20.dp)) {
@@ -112,17 +110,21 @@ fun OnboardingDialog(onDone: () -> Unit) {
                 }
                 HorizontalPager(pager, modifier = Modifier.weight(1f)) { i ->
                     val p = pages[i]
-                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(
-                            Modifier.size(72.dp).clip(CircleShape).background(Surface1).align(Alignment.CenterHorizontally),
-                            contentAlignment = Alignment.Center,
-                        ) { Icon(p.icon, null, tint = Accent, modifier = Modifier.size(40.dp)) }
-                        Text(
-                            p.title, fontSize = Type.Hero, fontWeight = FontWeight.Bold, lineHeight = 30.sp,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        p.body()
+                    val scroll = rememberScrollState()
+                    Box(Modifier.fillMaxSize()) {
+                        Column(Modifier.fillMaxSize().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Box(
+                                Modifier.size(72.dp).clip(CircleShape).background(Surface1).align(Alignment.CenterHorizontally),
+                                contentAlignment = Alignment.Center,
+                            ) { Icon(p.icon, null, tint = Accent, modifier = Modifier.size(40.dp)) }
+                            Text(
+                                p.title, fontSize = Type.Hero, fontWeight = FontWeight.Bold, lineHeight = 30.sp,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            p.body()
+                        }
+                        MoreBelow(scroll)
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {

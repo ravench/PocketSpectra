@@ -9,7 +9,8 @@
 //   D-STAR  a header with its CRC or a data sync confirmed by the next one (DstarDecoder::syncs), three
 //   YSF     a FICH through Golay and CRC (YsfDecoder::syncs)
 //   P25     a header or voice data unit with a valid NID (P25VoiceDecoder::syncs); a control channel
-//           has none and stays a recognised system
+//           has none and stays a recognised system. Or phase 2: a word between the time slots that names the next
+//           one and stands in its place (P25Phase2Decoder::syncs), whether the bursts can be read or not
 //   M17     an LSF with its CRC or a stream frame that passed its checks (M17Decoder::syncs)
 // Then only the winner is fed (and its voice played); when it has counted nothing for kQuiet the
 // others listen again beside it, and after kHold it is let go: every transmission is detected
@@ -82,6 +83,7 @@ class TetraDecoder;
 class TetrapolDecoder;
 class P25Decoder;
 class P25VoiceDecoder;
+class P25Phase2Decoder;
 class TetraVoice;
 
 class VoiceAuto {
@@ -104,6 +106,7 @@ public:
         TetrapolDecoder* tetrapol = nullptr;
         P25Decoder* p25 = nullptr;
         P25VoiceDecoder* p25Voice = nullptr;
+        P25Phase2Decoder* p25Phase2 = nullptr;  // runs with p25Voice as one kind
         TetraVoice* tetraVoice = nullptr;  // fed with the 25 kHz channel while there may be TETRA on it
     };
     // mask: bit k = Kind k is a candidate, kNetworks = recognise the network systems; 0 stops.

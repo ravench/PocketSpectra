@@ -118,9 +118,26 @@ target_compile_definitions(ft8 PRIVATE "LOG_PRINTF(...)=((void)0)"
     kiss_fft_cleanup=ft8_kiss_fft_cleanup kiss_fft_next_fast_size=ft8_kiss_fft_next_fast_size)
 target_compile_options(ft8 PRIVATE -w)
 
-# ---------------------------------------------------------------- codec2 (Codec 2 speech for M17, LGPL-2.1)
-# The codec core only. M17 uses the modes 3200 and 1600; the code of the others stays in
-# codec2.c, so their tables are needed to link. The codebook tables codec2's own build generates
+# ---------------------------------------------------------------- code of Q65 (from WSJT-X, GPL-3)
+# q65.c includes fadengauss.c and fadenlorentz.c.
+add_library(q65code STATIC
+    ${TP}/q65/q65.c ${TP}/q65/qracodes.c ${TP}/q65/pdmath.c ${TP}/q65/npfwht.c ${TP}/q65/qra15_65_64_irr_e23.c)
+target_include_directories(q65code PUBLIC ${TP})
+target_compile_options(q65code PRIVATE -w)
+
+# ---------------------------------------------------------------- libmpeg2 (MPEG-1/2 video, GPL-2.0-or-later)
+set(MP2V ${TP}/libmpeg2)
+add_library(mpeg2 STATIC
+    ${MP2V}/libmpeg2/alloc.c ${MP2V}/libmpeg2/cpu_accel.c ${MP2V}/libmpeg2/cpu_state.c ${MP2V}/libmpeg2/decode.c
+    ${MP2V}/libmpeg2/header.c ${MP2V}/libmpeg2/idct.c ${MP2V}/libmpeg2/motion_comp.c ${MP2V}/libmpeg2/slice.c)
+target_include_directories(mpeg2 PUBLIC ${MP2V}/include PRIVATE ${MP2V}/pocketspectra ${MP2V}/libmpeg2)
+target_compile_options(mpeg2 PRIVATE -w)
+
+# ---------------------------------------------------------------- codec2 (Codec 2 speech for M17, FreeDV, LGPL-2.1)
+# The codec core and the FreeDV modems. M17 uses the codec's modes 3200 and 1600, FreeDV 1300 and
+# 700C; the code of the others stays in codec2.c, so their tables are needed to link. The same goes
+# for FreeDV: freedv_api.c names every modem and ldpc_codes.c every code; what is never called or
+# read is dropped by the linker (--gc-sections) as far as it can tell. The codebook tables codec2's own build generates
 # are checked in under generated/ (scripts/codec2_generated.sh). Its KISS FFT gets a prefix:
 # welle.io has a copy of its own.
 set(C2 ${TP}/codec2)
@@ -129,14 +146,37 @@ add_library(codec2 STATIC
     ${C2}/src/mbest.c ${C2}/src/newamp1.c ${C2}/src/nlp.c ${C2}/src/pack.c ${C2}/src/phase.c
     ${C2}/src/postfilter.c ${C2}/src/quantise.c ${C2}/src/sine.c ${C2}/src/kiss_fft.c ${C2}/src/kiss_fftr.c
     ${C2}/generated/codebook.c ${C2}/generated/codebookd.c ${C2}/generated/codebookjmv.c
-    ${C2}/generated/codebookge.c ${C2}/generated/codebooknewamp1.c ${C2}/generated/codebooknewamp1_energy.c)
+    ${C2}/generated/codebookge.c ${C2}/generated/codebooknewamp1.c ${C2}/generated/codebooknewamp1_energy.c
+    # FreeDV
+    ${C2}/src/codec2_fifo.c ${C2}/src/cohpsk.c ${C2}/src/dump.c ${C2}/src/fdmdv.c ${C2}/src/filter.c
+    ${C2}/src/fm.c ${C2}/src/fmfsk.c ${C2}/src/freedv_1600.c ${C2}/src/freedv_2020.c ${C2}/src/freedv_700.c
+    ${C2}/src/freedv_api.c ${C2}/src/freedv_data_channel.c ${C2}/src/freedv_fsk.c ${C2}/src/freedv_vhf_framing.c
+    ${C2}/src/fsk.c ${C2}/src/golay23.c ${C2}/src/gp_interleaver.c ${C2}/src/interldpc.c ${C2}/src/ldpc_codes.c
+    ${C2}/src/linreg.c ${C2}/src/modem_stats.c ${C2}/src/mpdecode_core.c ${C2}/src/ofdm.c ${C2}/src/ofdm_mode.c
+    ${C2}/src/phi0.c ${C2}/src/varicode.c ${C2}/src/HRA_112_112.c ${C2}/src/HRA_56_56.c
+    ${C2}/src/HRAa_1536_512.c ${C2}/src/HRAb_396_504.c ${C2}/src/H_1024_2048_4f.c ${C2}/src/H_128_256_5.c
+    ${C2}/src/H_16200_9720.c ${C2}/src/H_2064_516_sparse.c ${C2}/src/H_212_158.c ${C2}/src/H_256_512_4.c
+    ${C2}/src/H_256_768_22.c ${C2}/src/H_4096_8192_3d.c)
 target_include_directories(codec2 PUBLIC ${C2}/src ${C2}/generated)
 target_compile_definitions(codec2 PUBLIC CODEC2_MODE_EN_DEFAULT=0 CODEC2_MODE_3200_EN=1 CODEC2_MODE_1600_EN=1
-    PRIVATE kiss_fft=c2_kiss_fft kiss_fft_alloc=c2_kiss_fft_alloc kiss_fft_stride=c2_kiss_fft_stride
+    CODEC2_MODE_1300_EN=1 CODEC2_MODE_700C_EN=1 FREEDV_MODE_EN_DEFAULT=0 FREEDV_MODE_1600_EN=1 FREEDV_MODE_700C_EN=1
+    FREEDV_MODE_700D_EN=1 FREEDV_MODE_700E_EN=1
+    PRIVATE GIT_HASH="1.2.0" kiss_fft=c2_kiss_fft kiss_fft_alloc=c2_kiss_fft_alloc kiss_fft_stride=c2_kiss_fft_stride
     kiss_fft_cleanup=c2_kiss_fft_cleanup kiss_fft_next_fast_size=c2_kiss_fft_next_fast_size
     kiss_fftr=c2_kiss_fftr kiss_fftr_alloc=c2_kiss_fftr_alloc kiss_fftri=c2_kiss_fftri)
-target_compile_options(codec2 PRIVATE -w)
+target_compile_options(codec2 PRIVATE -w -ffunction-sections -fdata-sections)
 target_link_libraries(codec2 m)
+
+# ---------------------------------------------------------------- RADE receiver (FreeDV, BSD)
+# RADE's receivers and, from Opus, the FARGAN vocoder and the neural network code
+# (scripts/rade_sources.py). config.h stands for the one of Opus's build.
+set(RADE ${TP}/rade)
+file(GLOB RADE_SRC ${RADE}/src/*.c ${RADE}/opus/dnn/*.c)
+add_library(rade STATIC ${RADE_SRC})
+target_include_directories(rade PUBLIC ${RADE} ${RADE}/opus/include ${RADE}/opus/dnn ${RADE}/opus/celt ${RADE}/opus/silk ${RADE}/opus ${RADE}/src)
+target_compile_definitions(rade PRIVATE HAVE_CONFIG_H)
+target_compile_options(rade PRIVATE -w -O3 -ffunction-sections -fdata-sections)
+target_link_libraries(rade m)
 
 # ---------------------------------------------------------------- OpenACELP (TETRA speech, GPL-3.0-or-later)
 # The decoder only; the encoder (oa_enc.c) is used by the host tests.
@@ -161,7 +201,8 @@ add_library(pocketspectra SHARED
     dfm.cpp
     m10.cpp
     m20.cpp
-    packet.cpp
+    packet.cpp bpsk.cpp
+    packet_fec.cpp
     vdl2.cpp
     tetra.cpp
     tetrapol.cpp
@@ -177,11 +218,18 @@ add_library(pocketspectra SHARED
     nxdn.cpp
     dstar.cpp
     p25_voice.cpp
+    p25p2_voice.cpp
     ysf.cpp
     dmr_voice.cpp
     ft8_rx.cpp
+    wspr.cpp
+    js8.cpp
+    q65.cpp
+    msk144.cpp
+    fst4.cpp
     m17.cpp
     m17_voice.cpp
+    freedv_rx.cpp
     rds.cpp
     ais_rx.cpp
     acars_rx.cpp
@@ -189,6 +237,19 @@ add_library(pocketspectra SHARED
     lora.cpp
     iridium.cpp
     dect.cpp
+    cvbs.cpp
+    atv_rx.cpp
+    dvb_fec.cpp
+    dvbs_demod.cpp
+    dvbs_rx.cpp
+    dvbt_rx.cpp
+    dvbt2_frame.cpp
+    dvbt2_sync.cpp
+    dvbt2_demod.cpp
+    dvbt2_rx.cpp
+    ts_demux.cpp
+    ts_decode.cpp
+    ts_player.cpp
     dab_rx.cpp
     fifo_writer.cpp
     audio_out.cpp
@@ -197,8 +258,10 @@ add_library(pocketspectra SHARED
     spur_filter.cpp
     spur_cal.cpp
     jni.cpp)
-target_link_libraries(pocketspectra rtlsdr hackrf welle mbe ft8 codec2 openacelp aaudio log android)
+target_link_libraries(pocketspectra rtlsdr hackrf welle mbe ft8 q65code codec2 mpeg2 rade openacelp aaudio log android)
 target_compile_definitions(pocketspectra PRIVATE PS_WITH_MBE)
+# LDPC tables; and the headers of the decoders inside welle (ts_decode.cpp uses them directly)
+target_include_directories(pocketspectra PRIVATE ${TP}/xdsopl-ldpc ${W}/libs/mpg123/include ${W}/libs/faad2/include)
 target_compile_options(pocketspectra PRIVATE -Wall -Wextra)
 # Only the JNI entry points (JNIEXPORT) are exported: the engine's own code is hidden, the symbols
 # of the static libraries above are not re-exported, and code nothing calls is dropped by the linker

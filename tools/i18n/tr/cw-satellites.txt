@@ -1,0 +1,6 @@
+#2372
+en CW beacon (Morse code)
+es Baliza CW (código Morse)
+fr Balise CW (code Morse)
+pt Baliza CW (código Morse)
+zh CW 信标（莫尔斯电码）

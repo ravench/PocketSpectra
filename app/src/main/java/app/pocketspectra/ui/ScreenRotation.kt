@@ -8,3 +8,8 @@ package app.pocketspectra.ui
 object ScreenRotation {
     var apply: ((Boolean) -> Unit)? = null
 }
+
+/** Keeping the display on while a television picture runs; set by the Android activity, null in the Linux edition. */
+object ScreenAwake {
+    var apply: ((Boolean) -> Unit)? = null
+}

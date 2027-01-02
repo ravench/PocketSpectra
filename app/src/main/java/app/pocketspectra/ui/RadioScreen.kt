@@ -98,6 +98,9 @@ internal fun RadioScreen(ui: RadioUi) {
     val stored = memories.firstOrNull { it.freq == a.freq }
     val band = bandAt(a.freq)
 
+    val columns = listColumns()
+    val tall = tallTablet()
+
     val scroll = rememberScrollState()
     androidx.compose.runtime.LaunchedEffect(scan.running) { if (scan.running) scroll.animateScrollTo(0) }
 
@@ -204,8 +207,10 @@ internal fun RadioScreen(ui: RadioUi) {
         PpmSuggestionCard()
         // ---------------------------------------------------------------- spectrum
         // 40 dp less than the waterfall's own height: the row of bands above must not push the start button out of view
-        val defaultH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.3f).coerceIn(230f, 440f).toInt() - 40
-        Box(Modifier.padding(top = 12.dp)) { SpectrumSizer("analog", defaultH, closedLabel = app.pocketspectra.data.formatFreq(a.freq) + " · " + a.demod.label, maxFraction = 0.45f) {
+        // (upright tablet: the largest part)
+        val windowH = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
+        val defaultH = if (tall) (windowH * 0.38f).toInt() else (windowH * 0.3f).coerceIn(230f, 440f).toInt() - 40
+        Box(Modifier.padding(top = 12.dp)) { SpectrumSizer(spectrumKey("analog"), defaultH, closedLabel = app.pocketspectra.data.formatFreq(a.freq) + " · " + a.demod.label, maxFraction = if (tall) 0.6f else 0.45f) {
         Box {
             val markerW = if (a.bandwidth <= 0 && active && sig.wfmWidth > 0) sig.wfmWidth else app.pocketspectra.data.channelWidth(a.bandwidth)
             // Fokus: the view closes around the channel (the tuner filter follows the input, not the view)
@@ -253,6 +258,7 @@ internal fun RadioScreen(ui: RadioUi) {
         } }
 
         if (a.demod == Demod.CW) CwPanel(Modifier.padding(top = 8.dp))
+        if (a.demod == Demod.USB || a.demod == Demod.LSB) FreedvPanel(Modifier.padding(top = 8.dp))
 
         // scanner controls directly under the spectrum, so the waterfall stays in view while scanning
         if (scan.running) ScanBar(Modifier.padding(top = 8.dp))
@@ -286,129 +292,146 @@ internal fun RadioScreen(ui: RadioUi) {
             }
             RecordButton(active)
         }
-        if (ui.scanner || scan.running) ScannerPanel()
 
-        // ---------------------------------------------------------------- demodulation
-        SectionTitle(tr("Modulation"))
+        if (columns > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            Column(Modifier.weight(1f)) { RadioControls(a, sig, active) }
+            Column(Modifier.weight(1f)) {
+                if (ui.scanner || scan.running) ScannerPanel()
+                RadioMemories(ui, a, memories, list = true)
+            }
+        } else {
+            if (ui.scanner || scan.running) ScannerPanel()
+            RadioControls(a, sig, active)
+            RadioMemories(ui, a, memories)
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+/** Modulation, filter, squelch, fine tuning and noise reduction. */
+@Composable
+private fun RadioControls(a: app.pocketspectra.sdr.AnalogState, sig: app.pocketspectra.sdr.SignalState, active: Boolean) {
+    SectionTitle(tr("Modulation"))
+    ScrollRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Demod.entries.forEach { d ->
+            FilterChip(
+                selected = a.demod == d, modifier = Modifier.keepVisible(a.demod == d),
+                onClick = { Radio.setDemod(d) },
+                label = { Text(d.label, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) },
+            )
+        }
+    }
+    Text(a.demod.description, color = TextDim, fontSize = Type.Label, modifier = Modifier.padding(top = 2.dp))
+
+    if (a.demod.bandwidths.size > 1) {
+        SectionTitle(tr("Bandbreite"))
         ScrollRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Demod.entries.forEach { d ->
+            a.demod.bandwidths.forEach { bw ->
                 FilterChip(
-                    selected = a.demod == d, modifier = Modifier.keepVisible(a.demod == d),
-                    onClick = { Radio.setDemod(d) },
-                    label = { Text(d.label, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) },
+                    selected = a.bandwidth == bw, modifier = Modifier.keepVisible(a.bandwidth == bw),
+                    onClick = { Radio.setBandwidth(bw) },
+                    label = { Text(if (a.bandwidth == bw) widthLabel(bw, sig, active) else formatBandwidth(bw), maxLines = 1, softWrap = false) },
                 )
             }
-        }
-        Text(a.demod.description, color = TextDim, fontSize = Type.Label, modifier = Modifier.padding(top = 2.dp))
-
-        if (a.demod.bandwidths.size > 1) {
-            SectionTitle(tr("Bandbreite"))
-            ScrollRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                a.demod.bandwidths.forEach { bw ->
-                    FilterChip(
-                        selected = a.bandwidth == bw, modifier = Modifier.keepVisible(a.bandwidth == bw),
-                        onClick = { Radio.setBandwidth(bw) },
-                        label = { Text(if (a.bandwidth == bw) widthLabel(bw, sig, active) else formatBandwidth(bw), maxLines = 1, softWrap = false) },
-                    )
-                }
-            }
-            if (a.demod == Demod.WFM) {
-                Text(
-                    if (a.bandwidth <= 0) tr("Auto wird bei starkem Nachbarn oder schwachem Signal schmaler und blendet weich auf Mono.")
-                    else tr("Schmale Filter unterdrücken Nachbarsender, verzerren aber laute Stellen. 110 und 80 kHz sind Mono."),
-                    color = TextDim, fontSize = Type.Caption, modifier = Modifier.padding(top = 2.dp),
-                )
-            }
-        }
-
-        SectionTitle(tr("Rauschsperre (Squelch)"))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Slider(
-                value = a.squelch,
-                onValueChange = { Radio.setSquelch(it) },
-                valueRange = squelchRange(a.demod),
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                if (a.squelch <= -99f) tr("Aus") else "${a.squelch.toInt()} dB",
-                color = TextDim,
-                fontSize = Type.Label,
-                maxLines = 1,
-                softWrap = false,
-                // at least as wide as "-100 dB" at the normal font size; wider with a larger font, never wrapped
-                modifier = Modifier.widthIn(min = 64.dp).padding(start = 8.dp),
-            )
         }
         if (a.demod == Demod.WFM) {
             Text(
-                tr("Schaltet schwache oder verrauschte Sender stumm, z. B. beim Durchstimmen. UKW hat einen eigenen Wert."),
-                color = TextDim, fontSize = Type.Caption,
+                if (a.bandwidth <= 0) tr("Auto wird bei starkem Nachbarn oder schwachem Signal schmaler und blendet weich auf Mono.")
+                else tr("Schmale Filter unterdrücken Nachbarsender, verzerren aber laute Stellen. 110 und 80 kHz sind Mono."),
+                color = TextDim, fontSize = Type.Caption, modifier = Modifier.padding(top = 2.dp),
             )
         }
-        if (a.demod != Demod.WFM) {
-            if (a.demod == Demod.NFM) {
-                ToneSquelchControls()
-                ToneSignalsPanel(Modifier.padding(top = 8.dp))
-            }
-            if (a.demod in AFC_DEMODS) {
-                SectionTitle(tr("Auto-Feinabstimmung"))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        tr("Zieht den Sender genau in die Mitte und rastet beim Antippen im Spektrum auf das Signal ein."),
-                        color = TextDim, fontSize = Type.Caption, modifier = Modifier.weight(1f),
-                    )
-                    androidx.compose.material3.Switch(checked = a.afc, modifier = Modifier.padding(start = 12.dp), onCheckedChange = { Radio.setAfc(it) })
-                }
-            }
-            SectionTitle(tr("Rauschunterdrückung"))
-            ScrollRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NR_LEVELS.forEachIndexed { i, label ->
-                    FilterChip(selected = a.nr == i, modifier = Modifier.keepVisible(a.nr == i), onClick = { Radio.setNoiseReduction(i) }, label = { Text(label, maxLines = 1, softWrap = false) })
-                }
-            }
-        }
+    }
 
-        // ---------------------------------------------------------------- memories
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionTitle(tr("Speicherkanäle"), Modifier.weight(1f))
-            TextButton(onClick = { ui.memSheet = true }) { Text(tr("Alle verwalten")) }
+    SectionTitle(tr("Rauschsperre (Squelch)"))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Slider(
+            value = a.squelch,
+            onValueChange = { Radio.setSquelch(it) },
+            valueRange = squelchRange(a.demod),
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            if (a.squelch <= -99f) tr("Aus") else "${a.squelch.toInt()} dB",
+            color = TextDim,
+            fontSize = Type.Label,
+            maxLines = 1,
+            softWrap = false,
+            // at least as wide as "-100 dB" at the normal font size; wider with a larger font, never wrapped
+            modifier = Modifier.widthIn(min = 64.dp).padding(start = 8.dp),
+        )
+    }
+    if (a.demod == Demod.WFM) {
+        Text(
+            tr("Schaltet schwache oder verrauschte Sender stumm, z. B. beim Durchstimmen. UKW hat einen eigenen Wert."),
+            color = TextDim, fontSize = Type.Caption,
+        )
+    }
+    if (a.demod != Demod.WFM) {
+        if (a.demod == Demod.NFM) {
+            ToneSquelchControls()
+            ToneSignalsPanel(Modifier.padding(top = 8.dp))
         }
-        if (memories.isEmpty()) {
-            Text(tr("Mit dem Lesezeichen speicherst du die aktuelle Frequenz samt Modulation."), color = TextDim, fontSize = Type.Label)
-        } else {
-            val groups = Radio.memoryGroups.filter { g -> memories.any { it.group == g } }
-            // a remembered filter whose group is now empty (last channel moved) would hide everything
-            if (ui.memGroup != null && (ui.memGroup !in groups || groups.size <= 1)) ui.memGroup = null
-            if (groups.size > 1) {
-                ScrollRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = ui.memGroup == null, modifier = Modifier.keepVisible(ui.memGroup == null), onClick = { ui.memGroup = null }, label = { Text(tr("Alle"), maxLines = 1, softWrap = false) })
-                    groups.forEach { g -> FilterChip(selected = ui.memGroup == g, modifier = Modifier.keepVisible(ui.memGroup == g), onClick = { ui.memGroup = g }, label = { Text(app.pocketspectra.data.Memory.groupLabel(g), maxLines = 1, softWrap = false) }) }
-                }
+        if (a.demod in AFC_DEMODS) {
+            SectionTitle(tr("Auto-Feinabstimmung"))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    tr("Zieht den Sender genau in die Mitte und rastet beim Antippen im Spektrum auf das Signal ein."),
+                    color = TextDim, fontSize = Type.Caption, modifier = Modifier.weight(1f),
+                )
+                androidx.compose.material3.Switch(checked = a.afc, modifier = Modifier.padding(start = 12.dp), onCheckedChange = { Radio.setAfc(it) })
             }
-            FlowRow(
-                Modifier.padding(top = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                memories.filter { ui.memGroup == null || it.group == ui.memGroup }.take(40).forEach { m ->
-                    Surface(
-                        color = if (m.freq == a.freq) Selected else Surface1, border = selectedBorder(m.freq == a.freq),
-                        shape = RoundedCornerShape(Corner.M),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(Corner.M))
-                            .combinedClickable(onClick = { Radio.tuneMemory(m) }, onLongClick = { ui.memSheet = true }),
-                    ) {
-                        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                            Text(m.name, fontWeight = FontWeight.SemiBold, fontSize = Type.Body)
-                            Text("${formatFreq(m.freq)} · ${m.demod.label}", color = TextDim, fontSize = Type.Hint)
-                        }
+        }
+        SectionTitle(tr("Rauschunterdrückung"))
+        ScrollRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NR_LEVELS.forEachIndexed { i, label ->
+                FilterChip(selected = a.nr == i, modifier = Modifier.keepVisible(a.nr == i), onClick = { Radio.setNoiseReduction(i) }, label = { Text(label, maxLines = 1, softWrap = false) })
+            }
+        }
+    }
+}
+
+/** The stored channels; [list]: one below the other as wide as the column, else side by side as they fit. */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
+@Composable
+private fun RadioMemories(ui: RadioUi, a: app.pocketspectra.sdr.AnalogState, memories: List<app.pocketspectra.data.Memory>, list: Boolean = false) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SectionTitle(tr("Speicherkanäle"), Modifier.weight(1f))
+        TextButton(onClick = { ui.memSheet = true }) { Text(tr("Alle verwalten")) }
+    }
+    if (memories.isEmpty()) {
+        Text(tr("Mit dem Lesezeichen speicherst du die aktuelle Frequenz samt Modulation."), color = TextDim, fontSize = Type.Label)
+    } else {
+        val groups = Radio.memoryGroups.filter { g -> memories.any { it.group == g } }
+        // a remembered filter whose group is now empty (last channel moved) would hide everything
+        if (ui.memGroup != null && (ui.memGroup !in groups || groups.size <= 1)) ui.memGroup = null
+        if (groups.size > 1) {
+            ScrollRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(selected = ui.memGroup == null, modifier = Modifier.keepVisible(ui.memGroup == null), onClick = { ui.memGroup = null }, label = { Text(tr("Alle"), maxLines = 1, softWrap = false) })
+                groups.forEach { g -> FilterChip(selected = ui.memGroup == g, modifier = Modifier.keepVisible(ui.memGroup == g), onClick = { ui.memGroup = g }, label = { Text(app.pocketspectra.data.Memory.groupLabel(g), maxLines = 1, softWrap = false) }) }
+            }
+        }
+        FlowRow(
+            Modifier.padding(top = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            memories.filter { ui.memGroup == null || it.group == ui.memGroup }.take(40).forEach { m ->
+                Surface(
+                    color = if (m.freq == a.freq) Selected else Surface1, border = selectedBorder(m.freq == a.freq),
+                    shape = RoundedCornerShape(Corner.M),
+                    modifier = (if (list) Modifier.fillMaxWidth() else Modifier)
+                        .clip(RoundedCornerShape(Corner.M))
+                        .combinedClickable(onClick = { Radio.tuneMemory(m) }, onLongClick = { ui.memSheet = true }),
+                ) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Text(m.name, fontWeight = FontWeight.SemiBold, fontSize = Type.Body)
+                        Text("${formatFreq(m.freq)} · ${m.demod.label}", color = TextDim, fontSize = Type.Hint)
                     }
                 }
             }
         }
-        Spacer(Modifier.height(24.dp))
     }
-
 }
 
 /**
@@ -448,14 +471,16 @@ fun AnalogScreen(wide: Boolean) {
     val ui = rememberSaveable(saver = RadioUi.Saver) { RadioUi() }
     val a by Radio.analog.collectAsState()
     val overview by BandNav.analog.collectAsState()
-    if (wide) RadioProScreen(ui)
-    else if (overview) {
+    // a very high wide window has all the bands beside the spectrum anyway
+    val allBands = wide && androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= WRAP_DECODERS_DP
+    if (overview && !allBands) {
         val fn by Radio.function.collectAsState()
         BandOverview(
             tr("Schnellwahl nach Frequenz"), presetGroups(), tr("Eigene Einträge: Extras → Schnellwahl"),
             if (fn == Function.RADIO) "${tr("Analog")} · ${a.demod.label}" to a.freq else null,
         ) { BandNav.analog.value = false }
-    } else RadioScreen(ui)
+    } else if (wide) RadioProScreen(ui)
+    else RadioScreen(ui)
     if (ui.keypad) {
         FrequencyKeypadDialog(a.freq, onDismiss = { ui.keypad = false }) {
             ui.keypad = false
@@ -628,8 +653,8 @@ private val PTY_NAMES get() = listOf(
 
 /** Station name, radio text and programme type from RDS. */
 @Composable
-internal fun RdsPanel(r: app.pocketspectra.sdr.RdsState) {
-    Surface(color = Surface2, shape = RoundedCornerShape(Corner.M), modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
+internal fun RdsPanel(r: app.pocketspectra.sdr.RdsState, modifier: Modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+    Surface(color = Surface2, shape = RoundedCornerShape(Corner.M), modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(

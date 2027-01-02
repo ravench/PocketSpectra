@@ -37,10 +37,12 @@ AnalogRx::AnalogRx(AudioOut& audio) : audio_(audio) {
     // DMR/dPMR/NXDN speech: frames of the slot that talks first go through mbelib, then voicePcm()
     auto voice = std::make_shared<DmrVoice>();
     dmrVoice_ = voice;
-    auto sink = [this, voice](int slot, const char f[4][24]) {
+    auto fullRate = std::make_shared<bool>(false);  // the codec's last frame was NXDN full rate
+    auto sink = [this, voice, fullRate](int slot, const char f[4][24]) {
         if (slot != dmrPlaySlot_.load() && dmrPlaySlot_.load() != 0 && samplesIn_ - dmrLastVoice_ <= kAudioRate / 2)
             return;  // the other slot talks
-        if (slot != dmrPlaySlot_.load()) voice->reset();  // codec state belongs to one speaker
+        if (slot != dmrPlaySlot_.load() || *fullRate) voice->reset();  // codec state belongs to one speaker and one codec
+        *fullRate = false;
         float pcm[160];
         voice->frame(f, pcm);
         voicePcm(slot, pcm);
@@ -53,6 +55,19 @@ AnalogRx::AnalogRx(AudioOut& audio) : audio_(audio) {
     dpmr.setVoiceSink(gated(1));
     nxdn.setVoiceSink(gated(2));
     nxdnHi.setVoiceSink(gated(3));
+    // NXDN with the full rate vocoder (NXDN96 only): the same output, mbelib's IMBE 7200x4400
+    auto full = [this, voice, fullRate](int kind) {
+        return [this, voice, fullRate, kind](const char f[8][23]) {
+            if (autoPlays_ && !autoPlays_(kind)) return;
+            if (dmrPlaySlot_.load() != 1 || !*fullRate) voice->reset();
+            *fullRate = true;
+            float pcm[160];
+            voice->imbe(f, pcm);
+            voicePcm(1, pcm);
+        };
+    };
+    nxdn.setFullRateSink(full(2));  // a single NXDN decoder may run at NXDN96 (setNxdnDecoder)
+    nxdnHi.setFullRateSink(full(3));
 #endif
     nxdnHi.setRate(4800);
     std::lock_guard<std::mutex> l(mtx_);
@@ -144,6 +159,12 @@ void AnalogRx::setOffset(double hz) {
     resetDetector();
     resetCarrier();
     if (demod_ == Demod::WFM && bandwidth_ <= 0) setWfmWidth(WfmMonitor::kWidths[0]);
+}
+
+void AnalogRx::followOffset(double hz) {
+    std::lock_guard<std::mutex> l(mtx_);
+    offsetHz_ = hz;
+    nco_.setFreq(-(hz + afcHz_.load()), inRate_);
 }
 
 void AnalogRx::resetDetector() {
@@ -719,6 +740,8 @@ void AnalogRx::processNarrow(const cf* in, size_t n, bool atAudioRate) {
     sondeBuf_.clear();
     const bool cwDec = cwOn_.load(std::memory_order_relaxed) && demod_ == Demod::CW;
     cwBuf_.clear();
+    const bool ssb = ssbVoice_ && (demod_ == Demod::USB || demod_ == Demod::LSB);
+    ssbBuf_.clear();
     for (size_t i = 0; i < m; i++) {
         cf x = nar_[i];
         float y = 0, pre = 0;  // pre: before the AGC (raw audio tap)
@@ -746,6 +769,7 @@ void AnalogRx::processNarrow(const cf* in, size_t n, bool atAudioRate) {
             case Demod::USB:
             case Demod::LSB:
                 pre = x.real();
+                if (ssb) ssbBuf_.push_back(pre);
                 y = agc(pre);
                 break;
             case Demod::CW: {
@@ -835,6 +859,11 @@ void AnalogRx::processNarrow(const cf* in, size_t n, bool atAudioRate) {
         if (!fmPlays)
             for (size_t i = 0; i < m; i++) stereoOut_[2 * i] = stereoOut_[2 * i + 1] = on ? voiceTmp_[i] : 0.f;
         if (samplesIn_ - dmrLastVoice_ > kAudioRate) dmrPlaySlot_.store(0);
+    }
+    if (ssb && ssbVoice_(ssbBuf_.data(), ssbBuf_.size())) {
+        if (voiceTmp_.size() < m) voiceTmp_.resize(m);
+        voiceOut_.pull(voiceTmp_.data(), m);
+        for (size_t i = 0; i < m; i++) stereoOut_[2 * i] = stereoOut_[2 * i + 1] = open && !muted ? voiceTmp_[i] : 0.f;
     }
     audio_.write(stereoOut_.data(), m);
     if (tap) feedTap(m);

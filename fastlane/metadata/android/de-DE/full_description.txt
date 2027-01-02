@@ -21,8 +21,8 @@ Funktionen
 • AIS: Schiffe auf beiden Kanälen mit Name, Typ, Kurs und Ziel auf der Karte
 • APRS: Amateurfunk-Positionen auf der Karte
 • Radiosonden (Vaisala RS41, Graw DFM, Meteomodem M10/M20): Position, Höhe und Flugbahn von Wetterballons
-• FT8 und FT4: Digitalbetrieb auf Kurzwelle mit Rufzeichen, Locator, Entfernung und Stationsliste
-• Weitere Decoder: Funkruf nach POCSAG und FLEX, digitaler Sprechfunk DMR, dPMR, M17, D-STAR und System Fusion mit Sprache, Flugzeug-Datenfunk ACARS und VDL2, Fernschreiben RTTY (Wetterberichte des DWD, Amateurfunk), PSK31, NAVTEX, LoRa (Meshtastic, MeshCore), Zeitzeichen DCF77, Netzanzeige für TETRA, Tetrapol und P25 (Kennung und Funkparameter der Basisstation, ohne Gespräche)
+• FT8, FT4, WSPR, JS8, Q65, MSK144, FST4 und FST4W: Amateurfunk-Digimodi mit Rufzeichen, Locator, Entfernung
+• Weitere Decoder: Funkruf nach POCSAG und FLEX, digitaler Sprechfunk DMR, dPMR, M17, D-STAR und System Fusion mit Sprache, Flugzeug-Datenfunk ACARS und VDL2, Fernschreiben RTTY (Wetterberichte des DWD, Amateurfunk), PSK31, Olivia, Hell, MFSK, MT63, NAVTEX, LoRa (Meshtastic, MeshCore), Zeitzeichen DCF77, Netzanzeige für TETRA, Tetrapol und P25 (Kennung und Funkparameter der Basisstation, ohne Gespräche)
 • Bandplan und Antennenrechner
 • Aufnahmen: Ton als WAV, Rohsignal als cu8; ein Rohsignal lässt sich abspielen, als wäre der Stick angeschlossen
 • Oberfläche auf Englisch, Deutsch, Spanisch, Französisch, Portugiesisch und Chinesisch

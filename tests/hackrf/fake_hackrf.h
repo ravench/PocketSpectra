@@ -14,6 +14,7 @@ extern std::atomic<int> opened, closed;
 extern std::atomic<uint64_t> freq;    // last frequency set
 extern std::atomic<double> rate;      // last sample rate set
 extern std::atomic<int> lna, vga, amp, antenna, rateCalls;
+extern std::atomic<uint32_t> filterHz;  // set apart from the rate (0: never)
 extern std::atomic<bool> realtime;    // deliver at the sample rate instead of as fast as possible
 extern std::atomic<bool> failOpen;
 extern std::atomic<uint64_t> delivered;  // bytes handed to the callback

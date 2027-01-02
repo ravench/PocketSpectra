@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -125,6 +124,7 @@ fun AutoRecorderScreen() {
     LaunchedEffect(running) { while (running) { now = System.currentTimeMillis(); delay(1_000) } }
     val exact = remember(plans) { AutoRecorder.alarm.exact }
 
+    val cols = listColumns()
     LazyColumn(
         Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(16.dp),
@@ -194,7 +194,7 @@ fun AutoRecorderScreen() {
         }
         item { PlanFile(plans) { error = it } }
         if (plans.isEmpty()) item { Text(tr("Noch keine Programme."), color = TextDim, fontSize = Type.Label) }
-        items(plans, key = { it.id }) { p ->
+        cards(cols, plans, key = { it.id }) { p ->
             Surface(color = Surface1, shape = RoundedCornerShape(Corner.M), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp, end = 4.dp)) {
                     Text(p.name, fontWeight = FontWeight.SemiBold, fontSize = Type.Body)
@@ -217,7 +217,7 @@ fun AutoRecorderScreen() {
         error?.let { e -> item { Text(e, color = Bad, fontSize = Type.Caption) } }
         item { Text(tr("Berichte"), fontWeight = FontWeight.Bold, fontSize = Type.Title, modifier = Modifier.padding(top = 8.dp)) }
         if (reports.isEmpty()) item { Text(tr("Noch keine Berichte."), color = TextDim, fontSize = Type.Label) }
-        items(reports, key = { it.file.path }) { r -> ReportRow(r) }
+        cards(cols, reports, key = { it.file.path }) { r -> ReportRow(r) }
     }
     edit?.let { p -> PlanDialog(p, onDismiss = { edit = null }, onSaved = { error = it; edit = null }) }
     delete?.let { p ->

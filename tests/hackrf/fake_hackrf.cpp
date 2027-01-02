@@ -20,6 +20,7 @@ std::atomic<int> opened{0}, closed{0};
 std::atomic<uint64_t> freq{0};
 std::atomic<double> rate{0};
 std::atomic<int> lna{-1}, vga{-1}, amp{-1}, antenna{-1};
+std::atomic<uint32_t> filterHz{0};
 std::atomic<int> rateCalls{0};
 std::atomic<bool> realtime{false};
 std::atomic<bool> failOpen{false};
@@ -66,6 +67,7 @@ int hackrf_set_sample_rate(hackrf_device*, const double hz) {
     rate = hz; rateCalls++;
     return HACKRF_SUCCESS;
 }
+int hackrf_set_baseband_filter_bandwidth(hackrf_device*, const uint32_t hz) { filterHz = hz; return HACKRF_SUCCESS; }
 size_t hackrf_get_transfer_buffer_size(hackrf_device*) { return 262144; }
 int hackrf_is_streaming(hackrf_device* d) { return d->streaming ? HACKRF_TRUE : HACKRF_ERROR_STREAMING_STOPPED; }
 int hackrf_start_rx(hackrf_device* d, hackrf_sample_block_cb_fn cb, void* ctx) {

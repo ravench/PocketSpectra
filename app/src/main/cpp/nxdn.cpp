@@ -148,6 +148,32 @@ void NxdnDecoder::convEncode(const uint8_t* in, int n, uint8_t* out) {
     }
 }
 
+void NxdnDecoder::halfRate(const uint8_t* dibits, char f[2][4][24]) {
+    memset(f, 0, sizeof(char[2][4][24]));
+    for (int j = 0; j < 2; j++) {
+        for (int t = 0; t < 36; t++) {
+            const int d = dibits[36 * j + t];
+            f[j][DmrDecoder::rW[t]][DmrDecoder::rX[t]] = (char)((d >> 1) & 1);
+            f[j][DmrDecoder::rY[t]][DmrDecoder::rZ[t]] = (char)(d & 1);
+        }
+    }
+}
+
+// The interleaving of P25 Phase 1: bit i of the frame is sent at 12 k + r or 12 k + 6 + (r ^ 1)
+// (i even or odd; r the row of 24 bits it is in, k the pair in the row)
+void NxdnDecoder::fullRate(const uint8_t* dibits, char f[8][23]) {
+    memset(f, 0, sizeof(char[8][23]));
+    for (int i = 0; i < 144; i++) {
+        const int r = i / 24, k = i % 24 / 2;
+        const int at = 12 * k + (i % 2 ? 6 + (r ^ 1) : r);
+        const char b = (char)((dibits[at / 2] >> (1 - at % 2)) & 1);
+        // in mbelib's frame: 4 x 23 (Golay), 3 x 15 (Hamming), 7, each from its highest column
+        if (i < 92) f[i / 23][22 - i % 23] = b;
+        else if (i < 137) f[4 + (i - 92) / 15][14 - (i - 92) % 15] = b;
+        else f[7][6 - (i - 137)] = b;
+    }
+}
+
 int NxdnDecoder::infoBits(Channel c) { return kCodes[c].info; }
 int NxdnDecoder::airBits(Channel c) { return air(kCodes[c]); }
 
@@ -511,21 +537,14 @@ void NxdnDecoder::handleVoice(int64_t se, int lich, const float* sv, bool checke
     const int64_t period = (int64_t)kFrameSyms * sps_;
     auto follows = [&](int64_t last) { return last >= 0 && std::llabs(se - last - period) <= 2 * sps_; };
     const int fct = (lich >> 3) & 3, opt = (lich >> 1) & 3;
-    // the voice of this frame: VCHs of the halves that carry no FACCH1
-    char vf[4][4][24];
+    // the voice of this frame: the halves that carry no FACCH1
+    uint8_t vf[2][72];
     int nv = 0;
     if (fct == 2 || fct == 3) {
         for (int h = 0; h < 2; h++) {
             if ((h == 0 && (opt & 2) == 0) || (h == 1 && (opt & 1) == 0)) continue;
-            for (int j = 0; j < 2; j++) {
-                memset(vf[nv], 0, sizeof vf[nv]);
-                for (int t = 0; t < 36; t++) {
-                    const int d = dibit(sv[38 + 72 * h + 36 * j + t]);
-                    vf[nv][DmrDecoder::rW[t]][DmrDecoder::rX[t]] = (char)((d >> 1) & 1);
-                    vf[nv][DmrDecoder::rY[t]][DmrDecoder::rZ[t]] = (char)(d & 1);
-                }
-                nv++;
-            }
+            for (int t = 0; t < 72; t++) vf[nv][t] = (uint8_t)dibit(sv[38 + 72 * h + t]);
+            nv++;
         }
     }
     // syncs(): frames that passed their checks, a SACCH alone (6-bit CRC) only as the second of a pair
@@ -668,15 +687,15 @@ void NxdnDecoder::handleVoice(int64_t se, int lich, const float* sv, bool checke
     if (t.end) endCall();
 }
 
-// The voice of a frame joins what is held (the newest kHeld frames). Once the call runs and its VCALL
-// is known, all of it is played if the call is clear EHR, else dropped.
-void NxdnDecoder::voice(const char (*f)[4][24], int n) {
+// The voice of a frame joins what is held (the newest kHeld half frames). Once the call runs and its
+// VCALL is known, it is played with the call's vocoder if the call is clear, else dropped.
+void NxdnDecoder::voice(const uint8_t (*f)[72], int n) {
     for (int i = 0; i < n; i++) {
         if (heldN_ == kHeld) { memmove(held_[0], held_[1], sizeof held_[0] * (kHeld - 1)); heldN_--; }
         memcpy(held_[heldN_++], f[i], sizeof held_[0]);
     }
     if (!inCall_ || !call_.vcall) return;
-    if (!call_.encrypted && !call_.efr) play(held_, heldN_);
+    if (!call_.encrypted) play();
     heldN_ = 0;
 }
 
@@ -712,8 +731,18 @@ void NxdnDecoder::tell(bool start) {
     pushOut(e);
 }
 
-void NxdnDecoder::play(const char (*f)[4][24], int n) {
-    if (sink_) for (int i = 0; i < n; i++) sink_(1, f[i]);
+void NxdnDecoder::play() {
+    for (int i = call_.efr ? 0 : std::max(0, heldN_ - kHeldEhr); i < heldN_; i++) {
+        if (call_.efr) {
+            char f[8][23];
+            fullRate(held_[i], f);
+            if (fullSink_) fullSink_(f);
+        } else {
+            char f[2][4][24];
+            halfRate(held_[i], f);
+            if (sink_) for (auto& x : f) sink_(1, x);
+        }
+    }
 }
 
 void NxdnDecoder::endCall() {

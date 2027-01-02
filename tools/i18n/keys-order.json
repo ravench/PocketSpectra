@@ -9488,39 +9488,683 @@
 "Widgets.kt:208"
 ],
 [
+"Telegrafie-Bake (Morsezeichen)",
+"sat/Satellites.kt:34"
+],
+[
+"Noch keine Favoriten: Kanal mit dem Lesezeichen oder DAB+-Sender mit dem Stern merken",
+"WidgetLists.kt:139"
+],
+[
+"Warte auf Sensoren …",
+"WidgetLists.kt:183"
+],
+[
+"Noch keine Werte: mit ▶ den Empfang starten",
+"WidgetLists.kt:183"
+],
+[
+"Spektrum breiter oder schmaler ziehen, antippen stellt die Breite zurück",
+"ui/TwoPanes.kt:66"
+],
+[
+"Amateurfunk-Digimode: Rufzeichen, Locator, Rapport in 15-s- (FT8) oder 7,5-s-Schlitzen (FT4). WSPR: Baken kleiner Leistung, alle 2 min. Geräteuhr auf ±1 s genau.",
+"ui/Ft8Screen.kt:101"
+],
+[
+"Amateurfunk-Digimode: Rufzeichen, Locator, Rapport in 15-s- (FT8) oder 7,5-s-Schlitzen (FT4). WSPR: Baken kleiner Leistung, alle 2 min. JS8: Unterhaltungen im Klartext. Geräteuhr auf ±1 s genau.",
+"ui/Ft8Screen.kt:102"
+],
+[
+"Langsam",
+"ui/Ft8Screen.kt:205"
+],
+[
+"Schnell",
+"ui/Ft8Screen.kt:207"
+],
+[
+"läuft noch",
+"ui/Ft8Screen.kt:228"
+],
+[
+"Geschriebene Funkgespräche der Funkamateure, langsam, aber noch lesbar, wenn das Signal im Rauschen kaum zu hören ist. Auch Contestia.",
+"ui/OliviaScreen.kt:58"
+],
+[
+"Töne/Hz",
+"ui/OliviaScreen.kt:101"
+],
+[
+"Zahl der Töne und Breite müssen stimmen, sonst kommt kein Text. Üblich sind 8/250, 16/500 und 32/1000: Schau im Spektrum, wie breit das Signal ist. Der erste Text braucht je nach Art 2 bis 30 Sekunden.",
+"ui/OliviaScreen.kt:105"
+],
+[
+"Tippe auf die Mitte des Signals; die Linien zeigen, wie breit es sein soll.",
+"ui/OliviaScreen.kt:133"
+],
+[
+"Fernschreiben als Bild: Die Buchstaben kommen als Punkte an und werden gedruckt, lesen tust du sie selbst. Funkamateure auf Kurzwelle.",
+"ui/HellScreen.kt:84"
+],
+[
+"Umkehren",
+"ui/HellScreen.kt:127"
+],
+[
+"Schwarz und Weiß tauschen",
+"ui/HellScreen.kt:127"
+],
+[
+"Rauschsperre",
+"ui/HellScreen.kt:128"
+],
+[
+"Nur drucken, wenn ein Signal da ist",
+"ui/HellScreen.kt:128"
+],
+[
+"Jede Zeile wird zweimal übereinander gedruckt, eine davon ist immer ganz. Üblich ist Feld-Hell. Läuft die Schrift bei FSK-Hell weiß auf schwarz, schalte „Umkehren“ um. Der Streifen bleibt bis zum Schließen der App.",
+"ui/HellScreen.kt:132"
+],
+[
+"Signal {0} Hz neben der Mitte",
+"ui/HellScreen.kt:162"
+],
+[
+"Tippe auf die Mitte des Signals, bei Feld-Hell auf die Spitze.",
+"ui/HellScreen.kt:163"
+],
+[
+"Es wird gedruckt",
+"ui/HellScreen.kt:171"
+],
+[
+"Papierstreifen",
+"ui/HellScreen.kt:179"
+],
+[
+"Warte auf ein Signal …",
+"ui/HellScreen.kt:193"
+],
+[
+"Starte den Empfang, um den Streifen zu sehen.",
+"ui/HellScreen.kt:193"
+],
+[
+"Angehalten: Es wird weiter empfangen, der Rest erscheint, sobald du ▶ antippst.",
+"ui/HellScreen.kt:207"
+],
+[
+"Papierstreifen teilen",
+"ui/HellScreen.kt:236"
+],
+[
+"Sat-Telemetrie",
+"data/Recordings.kt:110"
+],
+[
+"Telemetrie (BPSK, 1200 Bd: FUNcube und AX.25)",
+"sat/Satellites.kt:35"
+],
+[
+"Telemetrie (BPSK, 9600 Bd: AX.25)",
+"sat/Satellites.kt:36"
+],
+[
+"FUNcube-Satellit {0}",
+"sdr/SatTelemetry.kt:62"
+],
+[
+"Umlaufdaten {0}/12",
+"sdr/SatTelemetry.kt:67"
+],
+[
+"Messreihe",
+"sdr/SatTelemetry.kt:68"
+],
+[
+"Rahmen {0}",
+"sdr/SatTelemetry.kt:70"
+],
+[
+"Zähler",
+"sdr/SatTelemetry.kt:78"
+],
+[
+"Solarspannung",
+"sdr/SatTelemetry.kt:104"
+],
+[
+"Solarstrom",
+"sdr/SatTelemetry.kt:105"
+],
+[
+"Verbrauch",
+"sdr/SatTelemetry.kt:106"
+],
+[
+"Neustarts",
+"sdr/SatTelemetry.kt:112"
+],
+[
+"Außenflächen",
+"sdr/SatTelemetry.kt:138"
+],
+[
+"Sendertemperatur",
+"sdr/SatTelemetry.kt:143"
+],
+[
+"Sendeleistung",
+"sdr/SatTelemetry.kt:148"
+],
+[
+"Rücklauf {0}",
+"sdr/SatTelemetry.kt:148"
+],
+[
+"im Erdschatten",
+"sdr/SatTelemetry.kt:157"
+],
+[
+"in der Sonne",
+"sdr/SatTelemetry.kt:157"
+],
+[
+"Sicherheitsmodus",
+"sdr/SatTelemetry.kt:157"
+],
+[
+"Messwerte und Nachrichten von Amateurfunk-Satelliten in BPSK, nur während eines Überflugs. Unter Satelliten gestartet, folgt die Frequenz dem Doppler.",
+"ui/SatTelemetryScreen.kt:72"
+],
+[
+"Signal · {0} % · {1} Hz",
+"ui/SatTelemetryScreen.kt:79"
+],
+[
+"Kein BPSK-Signal",
+"ui/SatTelemetryScreen.kt:80"
+],
+[
+"Warte auf Pakete … FUNcube-Satelliten senden alle fünf Sekunden eines.",
+"ui/SatTelemetryScreen.kt:110"
+],
+[
+"Die Messwerte dieses Satelliten sind nicht veröffentlicht; Nachrichten und Pakete stehen unten.",
+"ui/SatTelemetryScreen.kt:139"
+],
+[
+"{0} berichtigt",
+"ui/SatTelemetryScreen.kt:159"
+],
+[
+"1200 Bd zeigt nur APRS-Pakete (UI) und alles mit FX.25 oder IL2P; 9600 Bd alle Rahmenarten.",
+"ui/AprsScreen.kt:249"
+],
+[
+"{0} Byte korrigiert",
+"ui/AprsScreen.kt:265"
+],
+[
+"{0} Bytes korrigiert",
+"ui/AprsScreen.kt:265"
+],
+[
+"Texte und Bilder auf Kurzwelle: die Sendung „Shortwave Radiogram“ der Rundfunksender WINB und WRMI, dazu geschriebene Gespräche der Funkamateure (MFSK8 bis MFSK64).",
+"ui/MfskScreen.kt:72"
+],
+[
+"Bild",
+"ui/MfskScreen.kt:102"
+],
+[
+"Der Knopf stellt die Mitte der Töne ein, 1,5 kHz über der Sendefrequenz. Sendezeiten: swradiogram.net.",
+"ui/MfskScreen.kt:130"
+],
+[
+"„Auto“ erkennt MFSK16, MFSK32 und MFSK64, auch wenn sie sich in einer Sendung abwechseln. MFSK8 stellst du von Hand ein.",
+"ui/MfskScreen.kt:152"
+],
+[
+"Bild teilen",
+"ui/MfskScreen.kt:172"
+],
+[
+"Tippe auf die Mitte des Signals; bis etwa 60 Hz daneben findet die App es selbst.",
+"ui/MfskScreen.kt:188"
+],
+[
+"Bild: Zeile {0} von {1}",
+"ui/MfskScreen.kt:196"
+],
+[
+"Geschriebene Funkgespräche der Funkamateure mit 18 Tönen, unempfindlich gegen Echos und ungenaues Abstimmen. Thor ist dasselbe mit Fehlerkorrektur.",
+"ui/DominoScreen.kt:59"
+],
+[
+"Nebentext der Station: {0}",
+"ui/DominoScreen.kt:86"
+],
+[
+"Art und Tempo müssen stimmen, sonst kommt kein Text. Üblich sind DominoEX 8, 11 und 16 sowie Thor 11, 16 und 22. „DominoEX FEC“ ist die Fehlerkorrektur aus MultiPSK. Bei langsamem Thor kommt der Text bis zu einer halben Minute verspätet.",
+"ui/DominoScreen.kt:109"
+],
+[
+"Geschriebene Funkgespräche der Funkamateure auf 64 Trägern zugleich: Knackser und Störungen auf einzelnen Frequenzen schaden dem Text kaum.",
+"ui/Mt63Screen.kt:58"
+],
+[
+"Mitte des Signals. Empfang in USB auf {0} (1,5 kHz darunter).",
+"ui/Mt63Screen.kt:74"
+],
+[
+"Verschachtelung",
+"ui/Mt63Screen.kt:101"
+],
+[
+"Lang",
+"ui/Mt63Screen.kt:101"
+],
+[
+"Kurz",
+"ui/Mt63Screen.kt:101"
+],
+[
+"Bandbreite und Verschachtelung müssen stimmen, sonst kommt kein Text. Die Breite zeigt das Spektrum; üblich sind 1000 Hz und „Lang“. Der erste Text braucht je nach Bandbreite 2 bis 15 Sekunden.",
+"ui/Mt63Screen.kt:105"
+],
+[
+"Q65-Code (WSJT-X)",
+"ui/About.kt:61"
+],
+[
+"Amateurfunk-Digimode: Rufzeichen, Locator, Rapport in 15-s- (FT8) oder 7,5-s-Schlitzen (FT4). WSPR: Baken kleiner Leistung, alle 2 min. JS8: Unterhaltungen im Klartext. Q65: schwache Signale ab 6 m, Streuausbreitung und Mondecho. Geräteuhr auf ±1 s genau.",
+"ui/Ft8Screen.kt:104"
+],
+[
+"Tonabstand (Submodus)",
+"ui/Ft8Screen.kt:133"
+],
+[
+"{0}× gemittelt",
+"ui/Ft8Screen.kt:247"
+],
+[
+"Amateurfunk-Digimode: Rufzeichen, Locator, Rapport in 15-s- (FT8) oder 7,5-s-Schlitzen (FT4). WSPR: Baken kleiner Leistung, alle 2 min. JS8: Unterhaltungen im Klartext. Q65: schwache Signale ab 6 m, Streuausbreitung und Mondecho. MSK144: Meteorscatter ab 6 m. Geräteuhr auf ±1 s genau.",
+"ui/Ft8Screen.kt:104"
+],
+[
+"Noch nichts dekodiert. Eine Meldung erscheint, sobald eine Meteorspur sie herüberträgt; das kann Minuten dauern.",
+"ui/Ft8Screen.kt:164"
+],
+[
+"Ping bei {0} s",
+"ui/Ft8Screen.kt:248"
+],
+[
+"Amateurfunk-Digimode: Rufzeichen, Locator, Rapport in 15-s- (FT8) oder 7,5-s-Schlitzen (FT4). WSPR: Baken kleiner Leistung, alle 2 min. JS8: Unterhaltungen im Klartext. Q65: schwache Signale ab 6 m, Streuausbreitung und Mondecho. MSK144: Meteorscatter ab 6 m. FST4 und FST4W (Baken): Lang- und Mittelwelle. Geräteuhr auf ±1 s genau.",
+"ui/Ft8Screen.kt:105"
+],
+[
+"Analog-TV",
+"sdr/AutoRecorder.kt:399"
+],
+[
+"Bild und Ton von analogem Fernsehen: Amateurfunk-Fernsehen (ATV) in FM und Fernsehsender in AM. Zeilenzahl, PAL oder NTSC, Polarität und Tonträger erkennt die App selbst.",
+"ui/TvScreen.kt:75"
+],
+[
+"Deemphase",
+"ui/TvScreen.kt:83"
+],
+[
+"FM braucht 16 MHz Bandbreite und damit einen HackRF One oder rad1o. Dieser Stick empfängt nur AM, ohne Farbe und Ton.",
+"ui/TvScreen.kt:85"
+],
+[
+"Diese Frequenz erreicht nur ein HackRF One oder rad1o.",
+"ui/TvScreen.kt:86"
+],
+[
+"Frequenz: Mitte des Signals.",
+"ui/TvScreen.kt:87"
+],
+[
+"Frequenz: Bildträger.",
+"ui/TvScreen.kt:88"
+],
+[
+"Bild speichern",
+"ui/TvScreen.kt:95"
+],
+[
+"Fernsehbild teilen",
+"ui/TvScreen.kt:105"
+],
+[
+"Kein Fernsehsignal",
+"ui/TvScreen.kt:110"
+],
+[
+"Zeilen erkannt, noch kein Bild",
+"ui/TvScreen.kt:111"
+],
+[
+"{0} Zeilen",
+"ui/TvScreen.kt:112"
+],
+[
+"ohne Farbe",
+"ui/TvScreen.kt:112"
+],
+[
+"Fernsehbild",
+"ui/TvScreen.kt:119"
+],
+[
+"Warten auf ein Bild …",
+"ui/TvScreen.kt:122"
+],
+[
+"Das Bild erscheint hier.",
+"ui/TvScreen.kt:122"
+],
+[
+"Norm",
+"ui/TvScreen.kt:137"
+],
+[
+"Zeilensprung",
+"ui/TvScreen.kt:138"
+],
+[
+"Bild-SNR",
+"ui/TvScreen.kt:140"
+],
+[
+"Tonträger",
+"ui/TvScreen.kt:142"
+],
+[
+"keiner",
+"ui/TvScreen.kt:142"
+],
+[
+"Ablage des Bildträgers",
+"ui/TvScreen.kt:143"
+],
+[
+"Digitales Amateurfunk-Fernsehen über DVB-S und DVB-S2: der Breitbandtransponder von QO-100 und Relais auf 23 und 13 cm. Norm, Modulation und Coderate erkennt die App selbst.",
+"ui/DvbsScreen.kt:70"
+],
+[
+"Symbolrate",
+"ui/DvbsScreen.kt:78"
+],
+[
+"andere …",
+"ui/DvbsScreen.kt:78"
+],
+[
+"LNB-Oszillator",
+"ui/DvbsScreen.kt:82"
+],
+[
+"Suchbereich",
+"ui/DvbsScreen.kt:85"
+],
+[
+"Der Stick müsste auf {0} empfangen, das kann er nicht. Stimmt der LNB-Oszillator?",
+"ui/DvbsScreen.kt:89"
+],
+[
+"Der Stick empfängt auf {0}.",
+"ui/DvbsScreen.kt:90"
+],
+[
+"Ohne LNB: Der Stick empfängt genau diese Frequenz.",
+"ui/DvbsScreen.kt:91"
+],
+[
+"Das Signal trägt andere Daten, kein Fernsehen.",
+"ui/DvbsScreen.kt:102"
+],
+[
+"ohne",
+"ui/DvbsScreen.kt:136"
+],
+[
+"Suche ein Signal …",
+"ui/DvbsScreen.kt:139"
+],
+[
+"Signal mit {0}, noch nicht erkannt",
+"ui/DvbsScreen.kt:140"
+],
+[
+"Reserve",
+"ui/DvbsScreen.kt:153"
+],
+[
+"kurz",
+"ui/DvbsScreen.kt:154"
+],
+[
+"mit Piloten",
+"ui/DvbsScreen.kt:154"
+],
+[
+"Bitfehler vor der Korrektur",
+"ui/DvbsScreen.kt:156"
+],
+[
+"Fehlerhafte Blöcke",
+"ui/DvbsScreen.kt:157"
+],
+[
+"Datenrate",
+"ui/DvbsScreen.kt:158"
+],
+[
+"Das Handy ist für diese Symbolrate zu langsam: Teile des Signals gehen verloren.",
+"ui/DvbsScreen.kt:164"
+],
+[
+"Konstellation",
+"ui/DvbsScreen.kt:175"
+],
+[
+"Verschlüsselt: Dieses Programm lässt sich nicht zeigen.",
+"ui/TsPlayerView.kt:71"
+],
+[
+"Nur Ton",
+"ui/TsPlayerView.kt:72"
+],
+[
+"Für {0} gibt es keinen Decoder.",
+"ui/TsPlayerView.kt:73"
+],
+[
+"{0}: Die Linux-Ausgabe zeigt hier kein Bild.",
+"ui/TsPlayerView.kt:74"
+],
+[
+"Das Handy kann dieses Bild nicht dekodieren ({0}).",
+"ui/TsPlayerView.kt:75"
+],
+[
+"Kein Programm im Datenstrom",
+"ui/TsPlayerView.kt:102"
+],
+[
+"Programm",
+"ui/TsPlayerView.kt:103"
+],
+[
+"Anbieter",
+"ui/TsPlayerView.kt:104"
+],
+[
+"keins",
+"ui/TsPlayerView.kt:106"
+],
+[
+"ohne Decoder",
+"ui/TsPlayerView.kt:107"
+],
+[
+"Lücken",
+"ui/TsPlayerView.kt:109"
+],
+[
+"Programm {0}",
+"ui/TsPlayerView.kt:116"
+],
+[
+"Digitales Antennenfernsehen über DVB-T: Fernsehsender, wo es sie noch gibt, und schmale Aussendungen von Funkamateuren. Modulation, Coderate und Schutzabstand erkennt die App selbst.",
+"ui/DvbtScreen.kt:47"
+],
+[
+"Kanalbreite",
+"ui/DvbtScreen.kt:54"
+],
+[
+"UHF-Kanal",
+"ui/DvbtScreen.kt:55"
+],
+[
+"Programmstrom",
+"ui/DvbtScreen.kt:56"
+],
+[
+"zweiter, empfindlicher",
+"ui/DvbtScreen.kt:56"
+],
+[
+"erster, robuster",
+"ui/DvbtScreen.kt:56"
+],
+[
+"Frequenz: Mitte des Kanals.",
+"ui/DvbtScreen.kt:58"
+],
+[
+"Kanäle über 2 MHz Breite und Frequenzen über 1766 MHz brauchen einen HackRF One oder rad1o.",
+"ui/DvbtScreen.kt:58"
+],
+[
+"DVB-T-Signal gefunden, Kennung noch nicht gelesen",
+"ui/DvbtScreen.kt:74"
+],
+[
+"zu schwach oder gestört",
+"ui/DvbtScreen.kt:75"
+],
+[
+"Schutzabstand",
+"ui/DvbtScreen.kt:86"
+],
+[
+"Echos bis",
+"ui/DvbtScreen.kt:87"
+],
+[
+"Fehlerhafte Pakete",
+"ui/DvbtScreen.kt:88"
+],
+[
+"Sender-Kennung",
+"ui/DvbtScreen.kt:90"
+],
+[
+"Das Handy ist für diesen Kanal zu langsam: Teile des Signals gehen verloren.",
+"ui/DvbtScreen.kt:92"
+],
+[
+"Digitales Antennenfernsehen über DVB-T2, wie es die Fernsehsender heute meist nutzen, und T2-Lite. Die App erkennt alles außer der Kanalbreite selbst. Breite Kanäle fordern das Handy stark.",
+"ui/Dvbt2Screen.kt:48"
+],
+[
+"Datenstrom (PLP)",
+"ui/Dvbt2Screen.kt:57"
+],
+[
+"DVB-T2-Signal mit zwei Sendeantennen (MISO): das empfängt die App nicht.",
+"ui/Dvbt2Screen.kt:75"
+],
+[
+"DVB-T2-Signal gefunden, Kennung noch nicht gelesen",
+"ui/Dvbt2Screen.kt:75"
+],
+[
+"Pilotmuster",
+"ui/Dvbt2Screen.kt:88"
+],
+[
 "Notruf",
 "sdr/DigitalVoice.kt:479"
 ],
 [
 "Auto erkennt bei jeder Sendung DMR, dPMR, NXDN, D-STAR, YSF, M17 und P25; TETRA, Tetrapol und P25-Steuerkanäle nur als Netzart. Oder eine Betriebsart fest wählen.",
-"ui/DigitalVoiceScreen.kt:111"
+"ui/DigitalVoiceScreen.kt:110"
 ],
 [
 "P25 (Phase 1): Sprechgruppe, Kennungen und Sprache.",
-"ui/DigitalVoiceScreen.kt:117"
+"ui/DigitalVoiceScreen.kt:116"
 ],
 [
-"Direktmodus",
-"sdr/DigitalVoice.kt:494"
-],
-[
-"Basisstation",
-"sdr/DigitalVoice.kt:494"
-],
-[
-"Auto erkennt bei jeder Sendung DMR, dPMR, NXDN, D-STAR, YSF, M17, P25 und TETRA; Tetrapol und P25-Steuerkanäle nur als Netzart. Oder eine Betriebsart fest wählen.",
-"ui/DigitalVoiceScreen.kt:111"
-],
-[
-"TETRA: Sprache im Direktmodus (mit Kennungen) und von Basisstationen.",
+"P25 (Phase 1 und 2): Sprechgruppe, Kennungen und Sprache.",
 "ui/DigitalVoiceScreen.kt:118"
 ],
 [
+"Kennungen des Netzes, aus dem Signal selbst errechnet; mit ihnen ist es verwürfelt.",
+"ui/DigitalVoiceScreen.kt:556"
+],
+[
+"Signal erkannt, noch nicht lesbar",
+"ui/DigitalVoiceScreen.kt:558"
+],
+[
+"Phase 2 ist mit WACN, System und NAC des Netzes verwürfelt. Die App errechnet sie aus dem Signal, sobald genug davon sauber ankommt; bei schwachem Empfang gelingt das nicht.",
+"ui/DigitalVoiceScreen.kt:560"
+],
+[
+"Sucht FreeDV 1600, 700C, 700D und 700E. Bis dahin ist der Kanal als SSB zu hören.",
+"ui/FreedvPanel.kt:50"
+],
+[
+"Digitale Sprache wird gespielt.",
+"ui/FreedvPanel.kt:54"
+],
+[
+"Sucht FreeDV: RADE V1 und V2, 700C, 700D, 700E und 1600. Bis dahin ist der Kanal als SSB zu hören.",
+"ui/FreedvPanel.kt:50"
+],
+[
+"Direktmodus",
+"sdr/DigitalVoice.kt:529"
+],
+[
+"Basisstation",
+"sdr/DigitalVoice.kt:529"
+],
+[
+"Auto erkennt bei jeder Sendung DMR, dPMR, NXDN, D-STAR, YSF, M17, P25 und TETRA; Tetrapol und P25-Steuerkanäle nur als Netzart. Oder eine Betriebsart fest wählen.",
+"ui/DigitalVoiceScreen.kt:112"
+],
+[
+"TETRA: Sprache im Direktmodus (mit Kennungen) und von Basisstationen.",
+"ui/DigitalVoiceScreen.kt:119"
+],
+[
 "Direktmodus von Funkgerät zu Funkgerät: noch kein Gespräch zu lesen.",
-"ui/DigitalVoiceScreen.kt:300"
+"ui/DigitalVoiceScreen.kt:302"
 ],
 [
 "Netz erkannt, gerade kein Gespräch auf diesem Träger.",
-"ui/DigitalVoiceScreen.kt:301"
+"ui/DigitalVoiceScreen.kt:303"
 ]
 ]

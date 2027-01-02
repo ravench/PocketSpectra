@@ -1,0 +1,2 @@
+• Satélites: recepción de balizas Morse con seguimiento Doppler
+• Introducción, Acerca de y Licencias: desde Android 15 el borde inferior quedaba cortado; una flecha indica ahora que hay más texto debajo

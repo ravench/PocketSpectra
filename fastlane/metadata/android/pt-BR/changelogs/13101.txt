@@ -1,0 +1,3 @@
+• System Fusion Voice FR: correção de erros da voz consertada, menos sons errados com sinal fraco
+• Novo: widgets para a tela inicial. “Rádio” inicia e para mesmo com o app fechado e troca de estação; “Próximas passagens de satélites” mostra as três próximas passagens e o próximo início do gravador automático
+• Telas largas: a linha Doppler aparece só uma vez

@@ -3,13 +3,15 @@
 // written here from the text (not the decoder's code): frame sync word (4.4.4 and table 3.3-1),
 // scrambler output as literal bits (4.6), LICH settings and parity (4.5.3, tables 5.2-1/5.2-2), CRCs
 // (4.5.5), convolutional code, puncturing and interleaving of SACCH and FACCH1 as literal tables and
-// of the CAC by the examples of 4.5.4, each channel's coding through errors, and the two coded EHR
-// test frames of 7.2.1 through the VCH layout and mbelib.
+// of the CAC by the examples of 4.5.4, each channel's coding through errors, and the coded test frames of
+// 7.2.1 (EHR) and 7.2.2 (EFR) through the VCH layouts and mbelib.
 // Then the own transmitter (nxdn_tx.h: header, superframes with VCALL in the SACCH, TX_REL; NXDN96
 // with VCH and FACCH1 frames taking turns; a control channel with SITE_INFO) into the decoder:
 // IDs, RAN, all AMBE frames bit-exact, end, at noise levels and in both polarities, both rates; an
-// encrypted call, an EFR call, late entry (also into encrypted and EFR calls: no voice at all), a
-// repeater's hang time and repeated TX_RELs start no call; no call from noise, random 4FSK, the
+// encrypted call and late entry into one (no voice at all, EHR and EFR), full rate calls (EFR: every
+// frame bit-exact, late entry, FACCH1 in either half, a noise table, the specification's test tone on
+// the air and out of mbelib as a tone of its frequency), EHR and EFR one after the other, a repeater's
+// hang time and repeated TX_RELs start no call; no call from noise, random 4FSK, the
 // other rate or the DMR and dPMR test transmitters' recordings (arguments); the
 // sample count across 2^31 and 2^32 (--wrap). Last the whole receiver: u8 I/Q at 1.92 MS/s with a
 // frequency offset through AnalogRx NFM to the decoder, a table over the offset.
@@ -283,14 +285,67 @@ static void vocoderTest() {
     }
 }
 
+// TS 1-A 7.2.2: the EFR test frames (88-bit voice coding data and the 144 bits with FEC). The tone's
+// data line #2 is printed with the same last bit as #1 although its coded line differs from #1 in the
+// last bit, which carries no FEC (the silence's two pairs differ in both): a misprint, 1 is taken here.
+struct FullVector { const char* coded; const char* data; const char* name; };
+static const FullVector kFullVectors[4] = {
+    {"38928490D433C0BE1B91844FF058A589D839", "09B0880CC621F680A82600", "Ton 1011 Hz #1"},
+    {"38928490D433C0BE1B91844FF058A589D83B", "09B0880CC621F680A82601", "Ton 1011 Hz #2"},
+    {"6C42E85DE2E8269363D981F9BE23B18AE004", "040CFD7BFB7DF27B3D9E44", "Stille #1"},
+    {"6C42E85DE2E8269363D981F9BE23B18AE006", "040CFD7BFB7DF27B3D9E45", "Stille #2"},
+};
+static std::vector<int> fullLevels(const FullVector& v) {
+    uint8_t b[144];
+    for (int i = 0; i < 144; i++) { int x; sscanf(v.coded + i / 4, "%1x", &x); b[i] = (uint8_t)((x >> (3 - i % 4)) & 1); }
+    std::vector<int> l;
+    nxdntx::bitsToLevels(b, 144, l);
+    return l;
+}
+static void fullVocoderTest() {
+    for (auto& v : kFullVectors) {
+        const std::vector<int> lv = fullLevels(v);
+        uint8_t d72[72];
+        for (int t = 0; t < 72; t++) { const int l = lv[(size_t)t]; d72[t] = (uint8_t)(l == 3 ? 1 : l == 1 ? 0 : l == -1 ? 2 : 3); }
+        char fr[8][23], d[88];
+        NxdnDecoder::fullRate(d72, fr);
+        nxdntx::FullFrame ff{};
+        for (int r = 0; r < 8; r++) for (int c = 0; c < 23; c++) ff[(size_t)r][(size_t)c] = fr[r][c];
+        std::vector<int> again;
+        nxdntx::fullVch(ff, again);  // the transmitter's own table puts the same symbols on the air
+        const int e0 = mbe_eccImbe7200x4400C0(fr);
+        mbe_demodulateImbe7200x4400Data(fr);
+        const int e1 = mbe_eccImbe7200x4400Data(fr, d);
+        int diff = 0;
+        for (int i = 0; i < 88; i++) { int x; sscanf(v.data + i / 4, "%1x", &x); diff += d[i] != ((x >> (3 - i % 4)) & 1); }
+        CHECK(e0 == 0 && e1 == 0 && diff == 0 && again == lv, "Sprachtestrahmen 7.2.2, Vollrate (%s): %d korrigierte Bits, %d von 88 Bits anders", v.name, e0 + e1, diff);
+        // a single error in any bit with FEC (4 x 23 Golay, 3 x 15 Hamming) leaves the 88 bits as they are
+        // (mbelib's own table for the Hamming code named wrong bits, docs/THIRD_PARTY.md)
+        int left = 0, tried = 0;
+        for (int r = 0; r < 7; r++)
+            for (int c = 0; c < (r < 4 ? 23 : 15); c++, tried++) {
+                char g[8][23], b[88];
+                NxdnDecoder::fullRate(d72, g);
+                g[r][c] ^= 1;
+                mbe_eccImbe7200x4400C0(g);
+                mbe_demodulateImbe7200x4400Data(g);
+                mbe_eccImbe7200x4400Data(g, b);
+                left += memcmp(b, d, sizeof b) != 0;
+            }
+        CHECK(tried == 137 && left == 0, "Vollrate (%s): je ein falsches Bit an %d Stellen mit Fehlerschutz, %d nicht korrigiert", v.name, tried, left);
+    }
+}
+
 // ---------------------------------------------------------------- the decoder alone
 
 struct Heard {
     std::vector<Frame> frames;
+    std::vector<nxdntx::FullFrame> full;
     std::vector<NxdnDecoder::Event> ev;
 };
 static void listen(NxdnDecoder& d, const std::vector<float>& x, Heard& h) {
     d.setVoiceSink([&](int, const char f[4][24]) { Frame y{}; for (int r = 0; r < 4; r++) for (int c = 0; c < 24; c++) y[r][c] = f[r][c]; h.frames.push_back(y); });
+    d.setFullRateSink([&](const char f[8][23]) { nxdntx::FullFrame y{}; for (int r = 0; r < 8; r++) for (int c = 0; c < 23; c++) y[(size_t)r][(size_t)c] = f[r][c]; h.full.push_back(y); });
     for (size_t i = 0; i < x.size(); i += 480) {
         d.feed(x.data() + i, std::min<size_t>(480, x.size() - i));
         for (auto& e : d.poll()) h.ev.push_back(e);
@@ -532,15 +587,16 @@ static void decodeTest() {
                   rate, ended ? "ja" : "nein", h.ev.size());
         }
     }
-    // late entry in the middle of a superframe (the first two frames missed) into a DES call (NXDN48)
-    // and into an EFR call (NXDN96): the cipher type and the vocoder come with the next whole SACCH
+    // late entry in the middle of a superframe (the first two frames missed) into a DES call (NXDN48
+    // and NXDN96 with EFR): the cipher type comes with the next whole SACCH
     // superframe; until then the voice is held, then dropped: not one frame reaches the codec
     for (int baud : {2400, 4800}) {
         nxdntx::Call c;
         c.header = false;
         c.release = false;
         c.superframes = 4;
-        if (baud == 2400) c.cipher = 2; else c.mode = 3;
+        c.cipher = 2;
+        if (baud == 4800) c.mode = 3;
         std::vector<Frame> sent;
         auto call = nxdntx::call(c, false, rng, sent);
         call.erase(call.begin(), call.begin() + 2 * 192);
@@ -550,9 +606,9 @@ static void decodeTest() {
         Heard h;
         listen(d, discriminator(sym, baud, 0.01f), h);
         const Summary s = sum(h.ev);
-        CHECK(s.calls == 1 && (baud == 2400 ? s.enc : s.efr) && h.frames.empty() && s.src == 1234,
-              "Späteinstieg mitten im Superrahmen, %s: erkannt %s, %zu Sprachrahmen ausgegeben",
-              baud == 2400 ? "NXDN48 verschlüsselt (DES)" : "NXDN96 mit EFR", (baud == 2400 ? s.enc : s.efr) ? "ja" : "nein", h.frames.size());
+        CHECK(s.calls == 1 && s.enc && s.efr == (baud == 4800) && h.frames.empty() && h.full.empty() && s.src == 1234,
+              "Späteinstieg mitten im Superrahmen, %s verschlüsselt (DES): erkannt %s, %zu Sprachrahmen ausgegeben",
+              baud == 2400 ? "NXDN48" : "NXDN96 mit EFR", s.enc ? "ja" : "nein", h.frames.size() + h.full.size());
     }
     // the same into a clear call: the frames held until VCALL came are played then, in order (all
     // that fit the hold of 16 frames: the newest)
@@ -573,29 +629,21 @@ static void decodeTest() {
         CHECK(h.frames == want, "Späteinstieg mitten im Superrahmen, klar: %zu von %zu Sprachrahmen ausgegeben, die gehaltenen in der Reihenfolge (%d bitgenau)",
               h.frames.size(), sent.size(), same(h.frames, want));
     }
-    // encrypted (DES) and full rate (EFR): shown, no voice handed out
-    {
+    // encrypted (DES), NXDN48 and NXDN96 with EFR: shown, no voice handed out
+    for (int baud : {2400, 4800}) {
         nxdntx::Call c;
         c.cipher = 2;
+        if (baud == 4800) c.mode = 3;
         std::vector<Frame> sent;
-        auto sym = withGaps(nxdntx::call(c, false, rng, sent), 200, 2400);
+        auto sym = withGaps(nxdntx::call(c, false, rng, sent), 200, baud);
         NxdnDecoder d;
+        d.setRate(baud);
         Heard h;
-        listen(d, discriminator(sym, 2400, 0.003f), h);
+        listen(d, discriminator(sym, baud, 0.003f), h);
         const Summary s = sum(h.ev);
-        CHECK(s.calls == 1 && s.enc && h.frames.empty() && s.src == 1234, "verschlüsselter Ruf (DES): angezeigt %s, %zu Sprachrahmen ausgegeben", s.enc ? "ja" : "nein", h.frames.size());
-    }
-    {
-        nxdntx::Call c;
-        c.mode = 3;
-        std::vector<Frame> sent;
-        auto sym = withGaps(nxdntx::call(c, false, rng, sent), 200, 4800);
-        NxdnDecoder d;
-        d.setRate(4800);
-        Heard h;
-        listen(d, discriminator(sym, 4800, 0.003f), h);
-        const Summary s = sum(h.ev);
-        CHECK(s.calls == 1 && s.efr && h.frames.empty(), "NXDN96 mit Vollraten-Vocoder (EFR): erkannt %s, %zu Sprachrahmen ausgegeben", s.efr ? "ja" : "nein", h.frames.size());
+        CHECK(s.calls == 1 && s.enc && s.efr == (baud == 4800) && h.frames.empty() && h.full.empty() && s.src == 1234,
+              "verschlüsselter Ruf (DES), %s: angezeigt %s, %zu Sprachrahmen ausgegeben", baud == 2400 ? "NXDN48" : "NXDN96 mit EFR", s.enc ? "ja" : "nein",
+              h.frames.size() + h.full.size());
     }
     // control channel: SITE_INFO with a regional Location ID (category 10, system 1234, site 56)
     for (int baud : {2400, 4800}) {
@@ -648,6 +696,140 @@ static void decodeTest() {
             CHECK(sum(ha.ev).calls == 1 && !sum(ha.ev).ended && atRetune == 0, "%s, Feinabstimmung mitten im Gespräch (%d Hz): kein Ende beim Umstimmen (%zu Ereignisse)",
                   baud == 4800 ? "NXDN96" : "NXDN48", move, atRetune);
         }
+    }
+    rng = keep;
+}
+
+// NXDN96 with the full rate vocoder (EFR)
+static int differing(const nxdntx::FullFrame& a, const nxdntx::FullFrame& b) {
+    int n = 0;
+    for (size_t r = 0; r < 8; r++) for (size_t c = 0; c < 23; c++) n += a[r][c] != b[r][c];
+    return n;
+}
+static void fullRateTest() {
+    const auto keep = rng;  // the checks that follow keep their signals
+    // whole calls: polarity, late entry (from the middle of a superframe: the held frames too), FACCH1 in
+    // either half; every frame bit-exact and in order, nothing to the half rate sink
+    struct Case { const char* name; float sign; bool late, steal; };
+    for (const Case& k : {Case{"normal", 1, false, false}, Case{"invertiert", -1, false, false}, Case{"Späteinstieg mitten im Superrahmen", 1, true, false},
+                          Case{"FACCH1 in der zweiten und in der ersten Rahmenhälfte", 1, false, true}}) {
+        nxdntx::Call c;
+        c.mode = 3; c.superframes = 6; c.src = 4321; c.dst = 77; c.ran = 17; c.header = !k.late; c.steal = k.steal;
+        std::vector<Frame> none;
+        std::vector<nxdntx::FullFrame> sent;
+        auto call = nxdntx::call(c, false, rng, none, &sent);
+        if (k.late) {
+            call.erase(call.begin(), call.begin() + 2 * 192);
+            sent.erase(sent.begin(), sent.begin() + 4);
+        }
+        auto sym = withGaps(call, 200, 4800);
+        NxdnDecoder d;
+        d.setRate(4800);
+        Heard h;
+        listen(d, discriminator(sym, 4800, 0.01f, k.sign), h);
+        const Summary s = sum(h.ev);
+        CHECK(h.full == sent && h.frames.empty() && sent.size() >= 36 && s.calls == 1 && s.ended && s.efr && !s.enc && s.src == 4321 && s.dst == 77 && s.ran == 17,
+              "NXDN96 EFR, %s: %zu von %zu Vollraten-Rahmen ausgegeben, bitgenau und in der Reihenfolge %s, %u -> TG %u, RAN %d", k.name, h.full.size(), sent.size(),
+              h.full == sent ? "ja" : "nein", s.src, s.dst, s.ran);
+    }
+    // an EHR call right after an EFR one and the other way round, without a TX_REL between: each to its own sink
+    for (bool fullFirst : {true, false}) {
+        nxdntx::Call e, f;
+        f.mode = 3; e.mode = 2;
+        (fullFirst ? f : e).release = false;
+        std::vector<Frame> se, none;
+        std::vector<nxdntx::FullFrame> sf;
+        auto a = nxdntx::call(f, false, rng, none, &sf), b = nxdntx::call(e, true, rng, se);
+        if (!fullFirst) std::swap(a, b);
+        a.insert(a.end(), b.begin(), b.end());
+        NxdnDecoder d;
+        d.setRate(4800);
+        Heard h;
+        listen(d, discriminator(withGaps(a, 200, 4800), 4800, 0.01f), h);
+        CHECK(h.full == sf && h.frames == se && sum(h.ev).calls == 2, "NXDN96 %s: %zu von %zu EFR- und %zu von %zu EHR-Rahmen, %d Gespräche",
+              fullFirst ? "EFR, sofort EHR" : "EHR, sofort EFR", h.full.size(), sf.size(), h.frames.size(), se.size(), sum(h.ev).calls);
+    }
+    // noise (share of the outer level): frames that arrive, their bit errors before and after mbelib's
+    // FEC. Independent bit errors in 40000 of these frames leave: 0.32 % raw -> 0.03 %, 2.5 -> 0.7,
+    // 4.6 -> 2.6, 7.9 -> 8.8 (the FEC fails as a whole beyond about 7 %); the bounds are above that
+    printf("   NXDN96 EFR: Rauschen (Anteil der äußeren Stufe) -> Rahmen verloren, Bitfehler roh, nach der Fehlerkorrektur (88 Bits)\n");
+    for (float share : {0.1f, 0.25f, 0.4f, 0.5f, 0.6f, 0.7f}) {
+        nxdntx::Call c;
+        c.mode = 3; c.superframes = 25;
+        // real codewords, so that the FEC has something to correct: the four frames of 7.2.2 in turn
+        std::vector<std::vector<int>> air;
+        for (auto& v : kFullVectors) air.push_back(fullLevels(v));
+        std::vector<Frame> none;
+        auto sym = withGaps(nxdntx::call(c, false, rng, none, nullptr, &air), 200, 4800);
+        NxdnDecoder d;
+        d.setRate(4800);
+        Heard h;
+        listen(d, discriminator(sym, 4800, share * 0.24f), h);
+        const int sentN = 25 * 8;
+        std::vector<nxdntx::FullFrame> want;
+        for (auto& l : air) {
+            uint8_t q[72];
+            for (int t = 0; t < 72; t++) q[t] = (uint8_t)(l[(size_t)t] == 3 ? 1 : l[(size_t)t] == 1 ? 0 : l[(size_t)t] == -1 ? 2 : 3);
+            char f[8][23];
+            NxdnDecoder::fullRate(q, f);
+            nxdntx::FullFrame ff{};
+            for (int r = 0; r < 8; r++) for (int j = 0; j < 23; j++) ff[(size_t)r][(size_t)j] = f[r][j];
+            want.push_back(ff);
+        }
+        int raw = 0, after = 0;
+        for (auto& g : h.full) {
+            size_t best = 0;
+            for (size_t i = 1; i < 4; i++) if (differing(g, want[i]) < differing(g, want[best])) best = i;
+            raw += differing(g, want[best]);
+            char f[8][23], b[88];
+            for (int r = 0; r < 8; r++) for (int j = 0; j < 23; j++) f[r][j] = g[(size_t)r][(size_t)j];
+            mbe_eccImbe7200x4400C0(f);
+            mbe_demodulateImbe7200x4400Data(f);
+            mbe_eccImbe7200x4400Data(f, b);
+            for (int i = 0; i < 88; i++) { int x; sscanf(kFullVectors[best].data + i / 4, "%1x", &x); after += b[i] != ((x >> (3 - i % 4)) & 1); }
+        }
+        const double n = std::max<size_t>(1, h.full.size());
+        const double lost = 100.0 * (sentN - (int)h.full.size()) / sentN, rawPct = 100 * raw / n / 144, afterPct = 100 * after / n / 88;
+        const std::string line = "Rauschen %.2f: %.1f %% verloren, %.2f %% roh, %.2f %% nach der Korrektur";
+        if (share <= 0.25f) CHECK(lost == 0 && afterPct <= 0.1, line.c_str(), share, lost, rawPct, afterPct);
+        else if (share <= 0.5f) CHECK(lost <= 5 && afterPct < rawPct && afterPct <= 5, line.c_str(), share, lost, rawPct, afterPct);
+        else printf(("        " + line + "\n").c_str(), share, lost, rawPct, afterPct);
+    }
+    // the test tone and the silence of 7.2.2 sent as a call and synthesised: mbelib gives a tone of
+    // 1011 Hz, and silence far below it
+    double rms[2] = {0, 0};
+    for (int k = 0; k < 2; k++) {
+        nxdntx::Call c;
+        c.mode = 3; c.superframes = 12;
+        const std::vector<std::vector<int>> air = {fullLevels(kFullVectors[2 * k]), fullLevels(kFullVectors[2 * k + 1])};
+        std::vector<Frame> none;
+        NxdnDecoder d;
+        d.setRate(4800);
+        Heard h;
+        listen(d, discriminator(withGaps(nxdntx::call(c, false, rng, none, nullptr, &air), 200, 4800), 4800, 0.01f), h);
+        mbe_parms cur, prev, enh;
+        mbe_initMbeParms(&cur, &prev, &enh);
+        std::vector<float> pcm;
+        for (auto& g : h.full) {
+            char f[8][23], b[88], str[128] = {0};
+            for (int r = 0; r < 8; r++) for (int j = 0; j < 23; j++) f[r][j] = g[(size_t)r][(size_t)j];
+            int e1 = 0, e2 = 0;
+            float o[160];
+            mbe_processImbe7200x4400Framef(o, &e1, &e2, str, f, b, &cur, &prev, &enh, 3);
+            pcm.insert(pcm.end(), o, o + 160);
+        }
+        double best = 0;
+        int hz = 0;
+        if (pcm.size() > 1600) pcm.erase(pcm.begin(), pcm.begin() + 1600);
+        for (int f = 200; f <= 3800; f += 2) {
+            double a = 0, b = 0;
+            for (size_t i = 0; i < pcm.size(); i++) { a += pcm[i] * cos(2 * M_PI * f * (double)i / 8000); b += pcm[i] * sin(2 * M_PI * f * (double)i / 8000); }
+            if (a * a + b * b > best) { best = a * a + b * b; hz = f; }
+        }
+        for (float v : pcm) rms[k] += v * v;
+        rms[k] = std::sqrt(rms[k] / (double)std::max<size_t>(1, pcm.size()));
+        if (k == 0) CHECK(h.full.size() == 96 && std::abs(hz - 1011) <= 10, "Prüfton aus 7.2.2 gesendet, empfangen und mit mbelib erzeugt: %zu Rahmen, stärkster Ton %d Hz (verlangt 1011)", h.full.size(), hz);
+        else CHECK(h.full.size() == 96 && rms[1] < rms[0] / 300, "Stille aus 7.2.2 ebenso: %zu Rahmen, %.0f dB unter dem Prüfton", h.full.size(), 20 * log10(rms[0] / std::max(1e-9, rms[1])));
     }
     rng = keep;
 }
@@ -832,8 +1014,10 @@ int main(int argc, char** argv) {
     }
     constantsTest();
     vocoderTest();
+    fullVocoderTest();
     recordingsTest(argc - 1, argv + 1);
     decodeTest();
+    fullRateTest();
     clockTest();
     falseTest();
     wrapTest();

@@ -59,7 +59,7 @@ int HackRfSdr::setPpm(int ppm) {
 
 int HackRfSdr::setBiasTee(bool on) { return hackrf_set_antenna_enable(d_, on ? 1 : 0) == HACKRF_SUCCESS ? 0 : -1; }
 
-int HackRfSdr::setFrequency(uint32_t hz) {
+int HackRfSdr::setFrequency(uint64_t hz) {
     hz_ = hz;
     return hackrf_set_freq(d_, hackrf::tuneHz(hz, ppm_)) == HACKRF_SUCCESS ? 0 : -1;
 }
@@ -67,7 +67,9 @@ int HackRfSdr::setFrequency(uint32_t hz) {
 // libhackrf picks a fraction for the corrected rate and sets the baseband filter with it
 // (hackrf::filter(): 75 % of the rate).
 int HackRfSdr::applyRate(uint32_t rate) {
-    return hackrf_set_sample_rate(d_, hackrf::rateHz(hackrf::hwRate(rate), ppm_)) == HACKRF_SUCCESS ? 0 : -1;
+    if (hackrf_set_sample_rate(d_, hackrf::rateHz(hackrf::hwRate(rate), ppm_)) != HACKRF_SUCCESS) return -1;
+    if (hackrf::factor(rate) == 1 && hackrf_set_baseband_filter_bandwidth(d_, hackrf::filter(rate, 0.95)) != HACKRF_SUCCESS) return -1;
+    return 0;
 }
 
 int HackRfSdr::setSampleRate(uint32_t rate) {

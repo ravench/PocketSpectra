@@ -110,6 +110,7 @@ abstract class GalleryBase(private val dir: String, private val fontScale: Float
         setFlow(Radio, "_voiceChoice", app.pocketspectra.sdr.VoiceChoice.DMR)
         setFlow(Radio.voice, "_found", null)
         setFlow(Radio.voice, "_nxdnSite", null)
+        setFlow(Radio.voice, "_p25Phase2", null)
         setFlow(Radio, "_toneHeard", app.pocketspectra.sdr.ToneHeard())
         setFlow(Radio, "_cw", app.pocketspectra.sdr.CwState())
         setFlow(Radio, "_toneSystems", emptySet<app.pocketspectra.sdr.ToneSystem>())
@@ -335,6 +336,104 @@ abstract class GalleryBase(private val dir: String, private val fontScale: Float
         shot("g12d_psk31") { app.pocketspectra.ui.PskScreen() }
     }
 
+    // Olivia 8/250: eight tones, read although hardly above the noise
+    @Test fun olivia() {
+        demo(Function.OLIVIA)
+        val n = app.pocketspectra.rtty.AudioBaseband.SPEC_BINS
+        val spec = FloatArray(n) { i ->
+            val hz = (i + 0.5) * app.pocketspectra.rtty.AudioBaseband.SPEC_SPAN / n - 900
+            (3 + 1.5 * kotlin.math.sin(i * 2.1) + if (kotlin.math.abs(hz - 16) < 125) 9 + 3 * kotlin.math.cos((hz - 16) / 31.25 * 6.283) else 0.0).toFloat()
+        }
+        setFlow(Radio, "_olivia", app.pocketspectra.sdr.OliviaSettings())
+        setFlow(Radio.olivia, "_tuning", app.pocketspectra.sdr.OliviaTuning(spec, 15.6, 0.61f, true))
+        setFlow(Radio.olivia, "_text", "CQ CQ de DL0XYZ DL0XYZ pse k\nHB9XYZ de DL0XYZ = Guten Tag! QTH Musterstadt (JN47)\n")
+        shot("g12s_olivia") { app.pocketspectra.ui.OliviaScreen() }
+    }
+
+    // Hellschreiber: a line and a half of Feld-Hell with a little noise, one letter column by column
+    @Test fun hell() {
+        demo(Function.HELL)
+        val font = mapOf(
+            'C' to " ### |#   #|#    |#    |#    |#   #| ### ", 'Q' to " ### |#   #|#   #|#   #|# # #|#  # | ## #",
+            'D' to "#### |#   #|#   #|#   #|#   #|#   #|#### ", 'E' to "#####|#    |#    |#### |#    |#    |#####",
+            'L' to "#    |#    |#    |#    |#    |#    |#####", '0' to " ### |#   #|#  ##|# # #|##  #|#   #| ### ",
+            'X' to "#   #|#   #| # # |  #  | # # |#   #|#   #", 'Y' to "#   #|#   #| # # |  #  |  #  |  #  |  #  ",
+            'Z' to "#####|    #|   # |  #  | #   |#    |#####", ' ' to "     |     |     |     |     |     |     ",
+        )
+        val rows = app.pocketspectra.rtty.HellDecoder.ROWS
+        val rnd = java.util.Random(4)
+        val cols = "CQ CQ CQ DE DL0XYZ DL0XYZ DL0XYZ CQ CQ DE DL0XYZ".flatMap { c ->
+            val r = font.getValue(c).split("|")
+            (-1..5).map { x -> ByteArray(rows) { y -> (if (x in 0..4 && r[6 - y / 4][x] == '#') 225 + rnd.nextInt(30) else rnd.nextInt(70)).toByte() } }
+        }.fold(ByteArray(9)) { a, b -> a + b }.let { it.copyOf(it.size / rows * rows) }
+        val lines = cols.toList().chunked(app.pocketspectra.sdr.HellLine.WIDTH * rows).mapIndexed { i, l -> app.pocketspectra.sdr.HellLine(i + 1L, l.toByteArray()) }
+        val n = app.pocketspectra.rtty.AudioBaseband.SPEC_BINS
+        val spec = FloatArray(n) { i ->
+            val hz = (i + 0.5) * app.pocketspectra.rtty.AudioBaseband.SPEC_SPAN / n - 900
+            (3 + 1.5 * kotlin.math.sin(i * 2.1) + 14 * kotlin.math.exp(-hz * hz / 12000) + 10 * kotlin.math.exp(-hz * hz / 200)).toFloat()
+        }
+        setFlow(Radio, "_hell", app.pocketspectra.sdr.HellSettings())
+        setFlow(Radio.hell, "_tuning", app.pocketspectra.sdr.HellTuning(spec, 4.0, true))
+        setFlow(Radio.hell, "_lines", lines)
+        shot("g12t_hell") { app.pocketspectra.ui.HellScreen() }
+    }
+
+    // MFSK: a picture of Shortwave Radiogram coming in, two thirds there
+    @Test fun mfsk() {
+        demo(Function.MFSK)
+        val n = app.pocketspectra.rtty.AudioBaseband.SPEC_BINS
+        val spec = FloatArray(n) { i ->
+            val hz = (i + 0.5) * app.pocketspectra.rtty.AudioBaseband.SPEC_SPAN / n - 900
+            (3 + 1.5 * kotlin.math.sin(i * 2.1) + if (kotlin.math.abs(hz + 12) < 480) 17 + 3 * kotlin.math.cos((hz + 12) / 62.5 * 6.283) else 0.0).toFloat()
+        }
+        val w = 160
+        val h = 120
+        val px = IntArray(w * h) { i ->
+            val x = i % w
+            val y = i / w
+            val hill = 78 - 26 * kotlin.math.sin(x / 26.0) - 7 * kotlin.math.sin(x / 7.0)
+            when {
+                y >= 82 -> 0
+                (x - 118) * (x - 118) + (y - 24) * (y - 24) < 130 -> 0xFFFFE9A0.toInt()
+                y > hill -> android.graphics.Color.rgb(30 + x / 4, 90 + y / 2, 60)
+                else -> android.graphics.Color.rgb(90 + y, 140 + y / 2, 225 - y / 3)
+            }
+        }
+        setFlow(Radio, "_mfsk", app.pocketspectra.sdr.MfskSettings(15_771_500L))
+        setFlow(Radio.mfsk, "_tuning", app.pocketspectra.sdr.MfskTuning(spec, -12.0, 0.93f, true, 64, 937.5))
+        setFlow(Radio.mfsk, "_live", app.pocketspectra.sdr.MfskPicture(android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap(), 82, h))
+        setFlow(Radio.mfsk, "_text", "Welcome to the test programme\n\nThis picture shows a hill in the evening\n\nSending Pic:160x120C;")
+        shot("g13c_mfsk") { app.pocketspectra.ui.MfskScreen() }
+    }
+
+    // Thor 16: 18 tones, the station's second text below
+    @Test fun domino() {
+        demo(Function.DOMINO)
+        val n = app.pocketspectra.rtty.AudioBaseband.SPEC_BINS
+        val spec = FloatArray(n) { i ->
+            val hz = (i + 0.5) * app.pocketspectra.rtty.AudioBaseband.SPEC_SPAN / n - 900
+            (3 + 1.5 * kotlin.math.sin(i * 2.1) + if (kotlin.math.abs(hz - 16) < 140) 12 + 3 * kotlin.math.cos((hz - 16) / 15.6 * 6.283) else 0.0).toFloat()
+        }
+        setFlow(Radio, "_domino", app.pocketspectra.sdr.DominoSettings(mode = app.pocketspectra.rtty.DominoDecoder.Mode.THOR_16))
+        setFlow(Radio.domino, "_tuning", app.pocketspectra.sdr.DominoTuning(spec, 15.6, 0.72f, true, "DL0XYZ JN47 DL0XYZ JN47 "))
+        setFlow(Radio.domino, "_text", "CQ CQ de DL0XYZ DL0XYZ pse k\nHB9XYZ de DL0XYZ = Guten Tag! QTH Musterstadt (JN47)\n")
+        shot("g13d_domino") { app.pocketspectra.ui.DominoScreen() }
+    }
+
+    // MT63 1000 Hz wide: 64 carriers, a flat block in the spectrum
+    @Test fun mt63() {
+        demo(Function.MT63)
+        val n = app.pocketspectra.rtty.AudioBaseband.SPEC_BINS
+        val spec = FloatArray(n) { i ->
+            val hz = (i + 0.5) * app.pocketspectra.rtty.Mt63Decoder.DISPLAY_SPAN / n - app.pocketspectra.rtty.Mt63Decoder.DISPLAY_SPAN / 2
+            (3 + 1.5 * kotlin.math.sin(i * 2.1) + if (kotlin.math.abs(hz - 12) < 500) 14 + 2 * kotlin.math.cos(i * 1.3) else 0.0).toFloat()
+        }
+        setFlow(Radio, "_mt63", app.pocketspectra.sdr.Mt63Settings())
+        setFlow(Radio.mt63, "_tuning", app.pocketspectra.sdr.Mt63Tuning(spec, 12.0, 0.78f, true))
+        setFlow(Radio.mt63, "_text", "CQ CQ de DL0XYZ DL0XYZ pse k\nHB9XYZ de DL0XYZ = Guten Tag! QTH Musterstadt (JN47)\n")
+        shot("g13e_mt63") { app.pocketspectra.ui.Mt63Screen() }
+    }
+
     // NAVTEX: a warning received whole, a forecast with two unreadable characters and no end
     @Test fun navtex() {
         demo(Function.NAVTEX)
@@ -460,6 +559,20 @@ abstract class GalleryBase(private val dir: String, private val fontScale: Float
         setFlow(Radio, "_hdlc4800Freq", 424_012_500L)
         shot("g12j_hdlc4800") { app.pocketspectra.ui.Hdlc4800Screen() }
     }
+    // BPSK telemetry: the values of a frame received from AO-73, a message and AX.25 frames of others
+    @Test fun satTelemetry() {
+        demo(Function.SATTLM)
+        val frame = java.io.File("../tests/bpsk/ao73.txt").readText().substringAfter("\n=\n").filterNot { it.isWhitespace() }
+        fun hex(b: ByteArray) = b.joinToString("") { "%02X".format(it) }
+        val message = ByteArray(256).also { it[0] = (0xC0 or 17).toByte(); it[1] = 0x10; "Greetings to all radio amateurs from space!".toByteArray().copyInto(it, 56) }
+        val r = app.pocketspectra.sdr.SatTlmRunner(kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
+        r.handle("F 0 " + hex(message), 1_790_000_000_000)
+        r.handle("F 2 $frame", 1_790_000_005_000)
+        setFlow(Radio.satTlm, "_frames", r.frames.value)
+        setFlow(Radio.satTlm, "_state", app.pocketspectra.sdr.SatTlmState(0.82f, -340))
+        setFlow(Radio, "_satTlm", app.pocketspectra.sdr.SatTlmSettings())
+        shot("g12v_sat_telemetrie") { app.pocketspectra.ui.SatTelemetryScreen() }
+    }
     // Wireless M-Bus: smart meters recognised, counts only
     @Test fun wmbus() {
         demo(Function.WMBUS)
@@ -512,6 +625,54 @@ abstract class GalleryBase(private val dir: String, private val fontScale: Float
         ))
         shot("g12m_dect") { app.pocketspectra.ui.DectScreen() }
     }
+    // DVB-S2 with an MPEG-2 picture (the phone's decoder draws no picture in a test)
+    @Test fun dvbS2() {
+        demo(Function.DVBS)
+        val bars = intArrayOf(0xFFFFFF, 0xBFBF00, 0x00BFBF, 0x00BF00, 0xBF00BF, 0xBF0000, 0x0000BF, 0x000000)
+        val px = IntArray(720 * 576) { i -> val x = i % 720; val y = i / 720; 0xFF000000.toInt() or (if (y < 400) bars[x / 90] else (x / 90 * 36).let { (it shl 16) or (it shl 8) or it }) }
+        setFlow(Radio.ts, "_picture", android.graphics.Bitmap.createBitmap(px, 720, 576, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap())
+        val a = app.pocketspectra.sdr.TsService(1, "Testbild HD", "Relais", false, "MPEG-2", "AAC")
+        setFlow(Radio.ts, "_info", app.pocketspectra.sdr.TsInfo(packets = 9000, bitrate = 1_480_000, service = 1, video = "MPEG-2", width = 720, height = 576, parW = 64, parH = 45, fps = 25f, audio = "AAC", audioRate = 48000, channels = 2, services = listOf(a, a.copy(id = 2, name = "Info"))))
+        setFlow(Radio.dvbs, "_stats", app.pocketspectra.sdr.DvbsStats(phase = app.pocketspectra.sdr.DvbsPhase.LOCKED, standard = 2, mode = "8PSK 3/4", pilots = true, rolloff = 20, symbolRate = 666_000, offsetHz = 520_300, merDb = 11.4f, marginDb = 3.5f, frames = 812, kind = 1, bitrate = 1_480_000))
+        val r = java.util.Random(3)
+        setFlow(Radio.dvbs, "_points", FloatArray(800).also { p -> for (i in 0 until 400) { val w = Math.PI / 4 * (i % 8); p[2 * i] = (Math.cos(w) + 0.1 * r.nextGaussian()).toFloat(); p[2 * i + 1] = (Math.sin(w) + 0.1 * r.nextGaussian()).toFloat() } })
+        shot("g13m_dvb_s2") { app.pocketspectra.ui.DvbsScreen() }
+    }
+
+    // DVB-T channel with a HackRF; the stream's picture comes from the phone's decoder, not in a test
+    @Test fun dvbt() {
+        demo(Function.DVBT)
+        setFlow(Radio, "_device", DeviceState.Connected("HackRF One", (0..116 step 2).map { it * 10 }, hackRf = true))
+        setFlow(Radio, "_dvbtSettings", app.pocketspectra.sdr.DvbtSettings(app.pocketspectra.sdr.DvbtSettings.channelHz(36)))
+        val a = app.pocketspectra.sdr.TsService(1, "Testkanal 1", "Testsender", false, "H.264", "AAC")
+        setFlow(Radio.ts, "_info", app.pocketspectra.sdr.TsInfo(packets = 90000, bitrate = 19_910_000, service = 1, video = "H.264", width = 1280, height = 720, parW = 1, parH = 1, fps = 50f, audio = "AAC", audioRate = 48000, channels = 2, services = listOf(a, a.copy(id = 2, name = "Testkanal 2"))))
+        setFlow(Radio.dvbt, "_stats", app.pocketspectra.sdr.DvbtStats(3, 8192, 8, 6, 0, 1, 0, 4711, 24.6f, -1250, 3.5f, 28f, 90000, 3, 512))
+        shot("g13l_dvb_t") { app.pocketspectra.ui.DvbtScreen() }
+    }
+
+    // DVB-T2 channel with two streams, with a HackRF
+    @Test fun dvbt2() {
+        demo(Function.DVBT2)
+        setFlow(Radio, "_device", DeviceState.Connected("HackRF One", (0..116 step 2).map { it * 10 }, hackRf = true))
+        setFlow(Radio, "_dvbt2Settings", app.pocketspectra.sdr.Dvbt2Settings(app.pocketspectra.sdr.DvbtSettings.channelHz(36)))
+        val a = app.pocketspectra.sdr.TsService(1, "Testkanal HD", "Testsender", false, "H.265", "AAC")
+        setFlow(Radio.ts, "_info", app.pocketspectra.sdr.TsInfo(packets = 90000, bitrate = 22_400_000, service = 1, video = "H.265", width = 1920, height = 1080, parW = 1, parH = 1, fps = 50f, audio = "AAC", audioRate = 48000, channels = 2, services = listOf(a, a.copy(id = 2, name = "Testkanal 2 HD"))))
+        val plps = listOf(app.pocketspectra.sdr.Dvbt2Plp(0, 1, "64QAM", "2/3"), app.pocketspectra.sdr.Dvbt2Plp(1, 2, "QPSK", "1/2"))
+        setFlow(Radio.dvbt2, "_stats", app.pocketspectra.sdr.Dvbt2Stats(3, 32768, "1/16", 2, true, cell = 4711, network = 12290, snrDb = 21.4f, offsetHz = -1250, echoUs = 31f, blocks = 90000, bad = 3, bitrate = 22_400_000, plp = 0, plps = plps))
+        shot("g13o_dvb_t2") { app.pocketspectra.ui.Dvbt2Screen() }
+    }
+
+    // television with a HackRF: colour bars and grey steps, as the test transmitter sends them
+    @Test fun television() {
+        demo(Function.TV)
+        setFlow(Radio, "_device", DeviceState.Connected("HackRF One", (0..116 step 2).map { it * 10 }, hackRf = true))
+        val bars = intArrayOf(0xFFFFFF, 0xBFBF00, 0x00BFBF, 0x00BF00, 0xBF00BF, 0xBF0000, 0x0000BF, 0x000000)
+        val px = IntArray(720 * 576) { i -> val x = i % 720; val y = i / 720; 0xFF000000.toInt() or (if (y < 400) bars[x / 90] else (x / 90 * 36).let { (it shl 16) or (it shl 8) or it }) }
+        val bmp = android.graphics.Bitmap.createBitmap(px, 720, 576, android.graphics.Bitmap.Config.ARGB_8888)
+        setFlow(Radio.tv, "_picture", app.pocketspectra.sdr.TvPicture(bmp.asImageBitmap(), 576))
+        setFlow(Radio.tv, "_stats", app.pocketspectra.sdr.TvStats(lines = 625, picture = true, colour = app.pocketspectra.sdr.TvColour.PAL, interlaced = true, snrDb = 34f, pictures = 812, soundHz = 5_500_000))
+        shot("g13k_analog_tv") { app.pocketspectra.ui.TvScreen() }
+    }
     @Test fun satellites() { demo(); shot("g13_satelliten") { app.pocketspectra.ui.SatelliteScreen() } }
     @Test fun ais() { demo(Function.AIS); shot("g14_ais") { app.pocketspectra.ui.AisScreen() } }
     // own-position button while the one current position is being determined, with the dot of the last fix
@@ -560,6 +721,24 @@ abstract class GalleryBase(private val dir: String, private val fontScale: Float
             }
         }
     }
+    /** Packet monitor at 1200 Bd: plain frames beside FX.25 and IL2P with their corrections. */
+    @Test fun aprsPacketsWithFec() {
+        demo(Function.APRS)
+        Radio.aprs.clearFrames()
+        fun addr(call: String, ssid: Int = 0, last: Boolean = false) =
+            (call.padEnd(6).map { it.code shl 1 } + (0x60 or (ssid shl 1) or (if (last) 1 else 0))).joinToString("") { "%02X".format(it) }
+        fun hex(s: String) = s.toByteArray().joinToString("") { "%02X".format(it) }
+        Radio.aprs.handleLine("APRS: DL1ABC-9>APRS,WIDE1-1:!4903.50N/07201.75W-Test 123")
+        Radio.aprs.handleFrame(addr("APRS") + addr("HB9XYZ", 7) + addr("WIDE1", 1, last = true) + "03F0" + hex("!4708.25N/00827.10E>FX.25") + " F 5", 1200)
+        Radio.aprs.handleFrame(addr("DB0XYZ", 7) + addr("DO1WX", last = true) + "00F0" + hex("Hallo Mailbox\r") + " C 1", 1200)
+        Radio.aprs.handleFrame(addr("APRS") + addr("N0CALL", 9, last = true) + "03F0" + hex(">IL2P ohne CRC") + " I 0", 1200)
+        val frames = Radio.aprs.frames.value
+        shot("g13b_pakete_fehlerkorrektur") {
+            androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().padding(12.dp)) {
+                app.pocketspectra.ui.PacketMonitor(frames, paused = false, active = true, baud = 1200)
+            }
+        }
+    }
     @Test fun sonde() { demo(Function.SONDE); shot("g15c_sonden") { app.pocketspectra.ui.SondeScreen() } }
     // below the open spectrum the map is reached by scrolling the screen
     @Test fun sondeInFrame() { demo(Function.SONDE); shot("g15c_sonden_rahmen") { app.pocketspectra.ui.DigitalScreen() ; app.pocketspectra.ui.DigitalNav.select("SONDE") } }
@@ -581,7 +760,94 @@ abstract class GalleryBase(private val dir: String, private val fontScale: Float
         shot("g15h_sonden_suche") { app.pocketspectra.ui.SondeScreen() }
     }
     @Test fun vdl2() { demo(Function.VDL2); shot("g15d_vdl2") { app.pocketspectra.ui.Vdl2Screen() } }
+    @Test fun msk144() {
+        demo()  // nothing runs yet: another mode would start the receiver
+        val old = Radio.ft8Freq.value
+        Radio.setFt8(144_360_000, app.pocketspectra.sdr.Ft8Mode.MSK144)
+        demo(Function.FT8)
+        Radio.ft8.clear()
+        Radio.ft8.mode = app.pocketspectra.sdr.Ft8Mode.MSK144
+        val now = System.currentTimeMillis()
+        val t = now - now % 15_000 - 45_000
+        Radio.ft8.handle("$t\n6|3.4|1502|CQ OE3KAB JN88\n")
+        Radio.ft8.handle("${t + 15_000}\n-2|1.2|1548|OE3KAB DL1ABC JN48\n")
+        Radio.ft8.handle("${t + 15_000}\n9|11.8|1547|OE3KAB DL1ABC JN48\n3|12.1|1455|CQ SM5ABC JO89\n")
+        Radio.ft8.handle("${t + 30_000}\n12|0.7|1501|DL1ABC OE3KAB R+06\n1|8.9|1503|<DL1ABC OE3KAB> R+06\n")
+        try {
+            shot("g13g_msk144") { app.pocketspectra.ui.Ft8Screen() }
+        } finally {
+            demo()
+            Radio.setFt8(old, app.pocketspectra.sdr.Ft8Mode.FT8)
+            Radio.ft8.mode = app.pocketspectra.sdr.Ft8Mode.FT8
+        }
+    }
     @Test fun ft8() { demo(Function.FT8); shot("g15h_ft8") { app.pocketspectra.ui.Ft8Screen() } }
+    @Test fun js8() {
+        demo()  // nothing runs yet: another mode would start the receiver
+        val old = Radio.ft8Freq.value
+        Radio.setFt8(14_078_000, app.pocketspectra.sdr.Ft8Mode.JS8)
+        demo(Function.FT8)
+        Radio.ft8.clear()
+        Radio.ft8.mode = app.pocketspectra.sdr.Ft8Mode.JS8
+        // the frames of tests/js8/vectors.txt: a CQ, a heartbeat, a message that is still going on, a report
+        val now = System.currentTimeMillis()
+        val t = now - now % 30_000 - 60_000
+        val frames = listOf(
+            "-8|0.1|1012|0|$t|3|28oNoLcavU9e", "-17|0.3|640|4|$t|3|28oNoLcauU9e", "-11|0.1|1480|0|$t|1|QtdONEf2YxO0",
+            "-12|0.1|1480|0|${t + 15_000}|0|tYuNFwY6zAqF", "-12|0.1|1481|0|${t + 30_000}|0|sk1wD8PiA6eV", "-3|0.0|1890|2|${t + 36_000}|3|RgGekhUTXTaJ",
+        )
+        Radio.ft8.handle("$t\n" + frames.joinToString("\n"))
+        try {
+            shot("g12u_js8") { app.pocketspectra.ui.Ft8Screen() }
+        } finally {
+            demo()
+            Radio.setFt8(old, app.pocketspectra.sdr.Ft8Mode.FT8)
+            Radio.ft8.mode = app.pocketspectra.sdr.Ft8Mode.FT8
+        }
+    }
+    @Test fun q65() {
+        demo()  // nothing runs yet: another mode would start the receiver
+        val old = Radio.ft8Freq.value to Radio.q65.value
+        Radio.setFt8(144_116_000, app.pocketspectra.sdr.Ft8Mode.Q65)
+        Radio.setQ65(app.pocketspectra.sdr.Q65Setup(60, 'B'))
+        demo(Function.FT8)
+        Radio.ft8.clear()
+        Radio.ft8.mode = app.pocketspectra.sdr.Ft8Mode.Q65
+        val now = System.currentTimeMillis()
+        val t = now - now % 60_000 - 180_000
+        Radio.ft8.handle("$t\n-22|2.5|1012|1|CQ DL1ABC JN48\n")
+        Radio.ft8.handle("${t + 60_000}\n-24|2.6|1015|1|DL1ABC HB9XYZ JN47\n-19|0.2|1690|1|CQ OE3KAB JN88\n")
+        Radio.ft8.handle("${t + 120_000}\n-28|2.5|1012|3|HB9XYZ DL1ABC -24\n")
+        try {
+            shot("g13f_q65") { app.pocketspectra.ui.Ft8Screen() }
+        } finally {
+            demo()
+            Radio.setFt8(old.first, app.pocketspectra.sdr.Ft8Mode.FT8)
+            Radio.setQ65(old.second)
+            Radio.ft8.mode = app.pocketspectra.sdr.Ft8Mode.FT8
+        }
+    }
+    @Test fun fst4() {
+        demo()  // nothing runs yet: another mode would start the receiver
+        val old = Radio.ft8Freq.value
+        val m = app.pocketspectra.sdr.Ft8Mode.FST4W
+        Radio.setFt8(474_200, m)
+        Radio.setFt8Period(1800)
+        demo(Function.FT8)
+        Radio.ft8.clear()
+        Radio.ft8.mode = m
+        val t = m.slotStart(System.currentTimeMillis(), 1800)
+        Radio.ft8.handle("${t - 3_600_000}\n-41|0.3|1433|DL0HOT JO60 30\n-29|0.1|1502|HB9XYZ/P 23\n")
+        Radio.ft8.handle("${t - 1_800_000}\n-44|0.3|1433|DL0HOT JO60 30\n-37|0.2|1467|G4ABC IO91 37\n-22|0.0|1511|<HB9XYZ/P> JN47EK\n")
+        try {
+            shot("g13h_fst4") { app.pocketspectra.ui.Ft8Screen() }
+        } finally {
+            demo()
+            Radio.setFt8Period(120)
+            Radio.setFt8(old, app.pocketspectra.sdr.Ft8Mode.FT8)
+            Radio.ft8.mode = app.pocketspectra.sdr.Ft8Mode.FT8
+        }
+    }
     @Test fun digitalVoice() { demo(Function.DIGIVOICE); shot("g15e_dmr") { app.pocketspectra.ui.DigitalVoiceScreen() } }
     private fun signallingCalls(now: Long): List<app.pocketspectra.sdr.VoiceCall> {
         val d = app.pocketspectra.sdr.VoiceMode.DSTAR
@@ -659,6 +925,30 @@ abstract class GalleryBase(private val dir: String, private val fontScale: Float
             androidx.compose.foundation.layout.Column(
                 Modifier.padding(16.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
             ) { app.pocketspectra.ui.VoiceChoiceMenu(app.pocketspectra.sdr.VoiceChoice.P25, null, 439_000_000L); calls.forEach { app.pocketspectra.ui.CallCard(it, highlight = it.running) } }
+        }
+    }
+    // P25 phase 2: read with the site's values (a call in each time slot, one encrypted), and a signal that cannot be read yet
+    @Test fun digitalVoiceP25Phase2() {
+        demo(Function.DIGIVOICE)
+        val now = System.currentTimeMillis()
+        val p = app.pocketspectra.sdr.VoiceMode.P25
+        setFlow(Radio, "_voiceMode", p)
+        setFlow(Radio, "_voiceChoice", app.pocketspectra.sdr.VoiceChoice.P25)
+        setFlow(Radio, "_voiceFreq", 855_012_500L)
+        val calls = listOf(
+            app.pocketspectra.sdr.VoiceCall(p, now - 7_000, slot = 1, source = "2620001", target = "10100", colorCode = 0x3A1, freq = 855_012_500),
+            app.pocketspectra.sdr.VoiceCall(p, now - 9_000, slot = 2, source = "2620007", target = "10200", colorCode = 0x3A1, encrypted = true, freq = 855_012_500),
+            app.pocketspectra.sdr.VoiceCall(p, now - 60_000, now - 48_000, slot = 2, source = "2620003", target = "10100", colorCode = 0x3A1, info = "Notruf", freq = 855_012_500),
+        )
+        shot("g13i_p25_phase2") {
+            androidx.compose.foundation.layout.Column(
+                Modifier.padding(16.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            ) {
+                app.pocketspectra.ui.VoiceChoiceMenu(app.pocketspectra.sdr.VoiceChoice.P25, null, 855_012_500L)
+                app.pocketspectra.ui.P25Phase2Card(app.pocketspectra.sdr.P25Phase2(true, 0xBEE00, 0x4A2, 0x3A1, now))
+                calls.forEach { app.pocketspectra.ui.CallCard(it, highlight = it.running) }
+                app.pocketspectra.ui.P25Phase2Card(app.pocketspectra.sdr.P25Phase2(false, 0, 0, 0, now))
+            }
         }
     }
     // M17: a running voice call with text and position, a repeated stream, a voice + data call, a packet, an encrypted one
@@ -780,6 +1070,24 @@ abstract class GalleryBase(private val dir: String, private val fontScale: Float
         setFlow(Radio, "_ppmSuggestion", app.pocketspectra.sdr.PpmSuggestion(-3, 4))
         Radio.prefs.lastTab = 0
         shot("g01b_radio_am_afc") { app.pocketspectra.App() }
+    }
+    // USB with FreeDV holding a station
+    @Test fun radioFreedv() {
+        demo(Function.RADIO)
+        setFlow(Radio, "_analog", AnalogState(14_236_000, Demod.USB, 2_700, 100, -100f))
+        setFlow(Radio, "_signal", SignalState(-78f))
+        setFlow(Radio, "_freedv", app.pocketspectra.sdr.FreedvState(on = true, mode = "700D", snrDb = 7, text = "N0CALL JN47 Pocket Spectra Test"))
+        Radio.prefs.lastTab = 0
+        shot("g12y_radio_freedv") { app.pocketspectra.App() }
+    }
+    // LSB with RADE, which sends no text
+    @Test fun radioRade() {
+        demo(Function.RADIO)
+        setFlow(Radio, "_analog", AnalogState(7_177_000, Demod.LSB, 2_700, 100, -100f))
+        setFlow(Radio, "_signal", SignalState(-84f))
+        setFlow(Radio, "_freedv", app.pocketspectra.sdr.FreedvState(on = true, mode = "RADE V1", snrDb = 3))
+        Radio.prefs.lastTab = 0
+        shot("g12z_radio_rade") { app.pocketspectra.App() }
     }
     // CW with the Morse decoder writing
     @Test fun radioCw() {

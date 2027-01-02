@@ -4,6 +4,7 @@
     <cache-path name="reports" path="reports/" />
     <cache-path name="exports" path="exports/" />
     <files-path name="sstv" path="sstv/" />
+    <files-path name="tv" path="tv/" />
     <files-path name="fax" path="fax/" />
     <files-path name="wx" path="wx/" />
     <files-path name="recordings" path="recordings/" />

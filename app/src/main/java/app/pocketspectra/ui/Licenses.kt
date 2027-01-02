@@ -40,8 +40,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import app.pocketspectra.data.LicensedComponent
 import app.pocketspectra.data.Licenses
 import app.pocketspectra.i18n.tr
@@ -82,7 +80,7 @@ private fun open(ctx: Context, url: String) {
 /** Full-screen frame of both dialogs: title with close button, then the list, at most 640 dp wide. */
 @Composable
 private fun LicenseFrame(title: String, onDismiss: () -> Unit, content: LazyListScope.() -> Unit) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    FullScreenDialog(onDismiss) {
         Surface(color = Bg, modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 LazyColumn(
