@@ -1,16 +1,16 @@
-#2444
+#2448
 en Amateur digital mode: callsign, locator, report in 15 s (FT8) or 7.5 s slots (FT4). WSPR: low-power beacons, every 2 min. JS8: conversations in plain text. Q65: weak signals from 6 m up, scatter and moon bounce. MSK144: meteor scatter from 6 m up. Device clock within ±1 s.
 es Modo digital de radioaficionados: indicativo, locator, reporte en ranuras de 15 s (FT8) o 7,5 s (FT4). WSPR: balizas de baja potencia, cada 2 min. JS8: conversaciones en texto claro. Q65: señales débiles desde 6 m, dispersión y rebote lunar. MSK144: dispersión meteórica desde 6 m. Reloj del dispositivo con ±1 s.
 fr Mode numérique radioamateur : indicatif, locator, report en créneaux de 15 s (FT8) ou 7,5 s (FT4). WSPR : balises de faible puissance, toutes les 2 min. JS8 : conversations en texte clair. Q65 : signaux faibles dès 6 m, diffusion et réflexion lunaire. MSK144 : diffusion météorique à partir de 6 m. Horloge de l’appareil à ±1 s.
 pt Modo digital de radioamador: indicativo, locator, relatório em janelas de 15 s (FT8) ou 7,5 s (FT4). WSPR: balizas de baixa potência, a cada 2 min. JS8: conversas em texto simples. Q65: sinais fracos a partir de 6 m, dispersão e reflexão lunar. MSK144: dispersão meteórica a partir de 6 m. Relógio do aparelho com ±1 s.
 zh 业余无线电数字模式：呼号、网格、信号报告，时隙 15 秒（FT8）或 7.5 秒（FT4）。WSPR：小功率信标，每 2 分钟一次。JS8：明文对话。Q65：6 米及更高波段的微弱信号，散射与月面反射。MSK144：6 米及更高频段的流星散射。设备时钟误差需在 ±1 秒内。
-#2445
+#2449
 en Nothing decoded yet. A message appears as soon as a meteor trail carries it over; that can take minutes.
 es Aún no se ha decodificado nada. Un mensaje aparece en cuanto una estela de meteoro lo transporta; puede tardar minutos.
 fr Rien de décodé pour l’instant. Un message apparaît dès qu’une traînée de météore le transporte ; cela peut prendre des minutes.
 pt Nada decodificado ainda. Uma mensagem aparece assim que um rastro de meteoro a transporta; isso pode levar minutos.
 zh 尚未解码任何内容。流星余迹把信号反射过来时才会出现消息，可能需要几分钟。
-#2446
+#2450
 en Ping at {0} s
 es Ping en {0} s
 fr Ping à {0} s

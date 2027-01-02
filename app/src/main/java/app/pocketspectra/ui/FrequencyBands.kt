@@ -198,6 +198,7 @@ internal fun BandGroupsCompact(groups: BandGroups, modifier: Modifier = Modifier
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun BandOverview(title: String, groups: BandGroups, footer: String?, running: Pair<String, Long?>?, onClose: () -> Unit) {
+    androidx.activity.compose.BackHandler(onBack = onClose)  // back to the receiver, not out of the app
     Column(Modifier.fillMaxSize().testTag(BAND_OVERVIEW_TAG).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionTitle(title, Modifier.weight(1f))
