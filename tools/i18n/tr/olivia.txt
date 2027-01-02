@@ -1,22 +1,22 @@
-#2378
+#2382
 en Typed conversations of radio amateurs, slow, but still readable when the signal can hardly be heard in the noise. Contestia as well.
 es Conversaciones escritas de radioaficionados, lentas, pero legibles aun cuando la señal apenas se oye entre el ruido. También Contestia.
 fr Conversations écrites des radioamateurs, lentes, mais encore lisibles quand le signal s’entend à peine dans le bruit. Contestia aussi.
 pt Conversas escritas de radioamadores, lentas, mas ainda legíveis quando mal se ouve o sinal no ruído. Também Contestia.
 zh 业余无线电爱好者的文字通信，速度慢，但信号几乎淹没在噪声中时仍可读。也支持 Contestia。
-#2379
+#2383
 en Tones/Hz
 es Tonos/Hz
 fr Tons/Hz
 pt Tons/Hz
 zh 音调数/Hz
-#2380
+#2384
 en Number of tones and bandwidth must match, otherwise no text appears. Common are 8/250, 16/500 and 32/1000: look in the spectrum how wide the signal is. The first text takes 2 to 30 seconds, depending on the kind.
 es El número de tonos y el ancho deben coincidir; si no, no aparece texto. Lo habitual es 8/250, 16/500 y 32/1000: mira en el espectro cuánto ocupa la señal. El primer texto tarda de 2 a 30 segundos según el tipo.
 fr Le nombre de tons et la largeur doivent correspondre, sinon aucun texte n’apparaît. Les plus courants sont 8/250, 16/500 et 32/1000 : regarde dans le spectre la largeur du signal. Le premier texte demande 2 à 30 secondes selon le type.
 pt O número de tons e a largura têm de coincidir, senão não aparece texto. Os mais comuns são 8/250, 16/500 e 32/1000: vê no espectro a largura do sinal. O primeiro texto demora 2 a 30 segundos, conforme o tipo.
 zh 音调数和带宽必须匹配，否则不会出现文字。常用 8/250、16/500 和 32/1000：在频谱中查看信号有多宽。根据类型，首段文字需要 2 到 30 秒。
-#2381
+#2385
 en Tap the middle of the signal; the lines show how wide it should be.
 es Toca el centro de la señal; las líneas muestran el ancho que debería tener.
 fr Touche le milieu du signal ; les lignes montrent la largeur qu’il devrait avoir.

@@ -1,0 +1,4 @@
+• Waterfall: no longer begins all red after starting or turning the device
+• Favourites widget: the second line of the buttons is no longer cut off
+• Held sideways: the scanner opens fully, its start button is visible
+• The back key closes the overview by frequency instead of leaving the app
