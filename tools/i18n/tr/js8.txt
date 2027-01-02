@@ -1,22 +1,22 @@
-#2374
+#2378
 en Amateur digital mode: callsign, locator, report in 15 s (FT8) or 7.5 s slots (FT4). WSPR: low-power beacons, every 2 min. JS8: conversations in plain text. Device clock within ±1 s.
 es Modo digital de radioaficionados: indicativo, locator, reporte en ranuras de 15 s (FT8) o 7,5 s (FT4). WSPR: balizas de baja potencia, cada 2 min. JS8: conversaciones en texto claro. Reloj del dispositivo con ±1 s.
 fr Mode numérique radioamateur : indicatif, locator, report en créneaux de 15 s (FT8) ou 7,5 s (FT4). WSPR : balises de faible puissance, toutes les 2 min. JS8 : conversations en texte clair. Horloge de l’appareil à ±1 s.
 pt Modo digital de radioamador: indicativo, locator, relatório em janelas de 15 s (FT8) ou 7,5 s (FT4). WSPR: balizas de baixa potência, a cada 2 min. JS8: conversas em texto simples. Relógio do aparelho com ±1 s.
 zh 业余无线电数字模式：呼号、网格、信号报告，时隙 15 秒（FT8）或 7.5 秒（FT4）。WSPR：小功率信标，每 2 分钟一次。JS8：明文对话。设备时钟误差需在 ±1 秒内。
-#2375
+#2379
 en Slow
 es Lento
 fr Lent
 pt Lento
 zh 慢速
-#2376
+#2380
 en Fast
 es Rápido
 fr Rapide
 pt Rápido
 zh 快速
-#2377
+#2381
 en in progress
 es en curso
 fr en cours

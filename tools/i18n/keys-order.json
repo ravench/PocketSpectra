@@ -9492,6 +9492,22 @@
 "sat/Satellites.kt:34"
 ],
 [
+"Noch keine Favoriten: Kanal mit dem Lesezeichen oder DAB+-Sender mit dem Stern merken",
+"WidgetLists.kt:139"
+],
+[
+"Warte auf Sensoren …",
+"WidgetLists.kt:183"
+],
+[
+"Noch keine Werte: mit ▶ den Empfang starten",
+"WidgetLists.kt:183"
+],
+[
+"Spektrum breiter oder schmaler ziehen, antippen stellt die Breite zurück",
+"ui/TwoPanes.kt:66"
+],
+[
 "Amateurfunk-Digimode: Rufzeichen, Locator, Rapport in 15-s- (FT8) oder 7,5-s-Schlitzen (FT4). WSPR: Baken kleiner Leistung, alle 2 min. Geräteuhr auf ±1 s genau.",
 "ui/Ft8Screen.kt:101"
 ],
@@ -9761,7 +9777,7 @@
 ],
 [
 "Q65-Code (WSJT-X)",
-"ui/About.kt:63"
+"ui/About.kt:61"
 ],
 [
 "Amateurfunk-Digimode: Rufzeichen, Locator, Rapport in 15-s- (FT8) oder 7,5-s-Schlitzen (FT4). WSPR: Baken kleiner Leistung, alle 2 min. JS8: Unterhaltungen im Klartext. Q65: schwache Signale ab 6 m, Streuausbreitung und Mondecho. Geräteuhr auf ±1 s genau.",
@@ -9797,87 +9813,87 @@
 ],
 [
 "Bild und Ton von analogem Fernsehen: Amateurfunk-Fernsehen (ATV) in FM und Fernsehsender in AM. Zeilenzahl, PAL oder NTSC, Polarität und Tonträger erkennt die App selbst.",
-"ui/TvScreen.kt:77"
+"ui/TvScreen.kt:75"
 ],
 [
 "Deemphase",
-"ui/TvScreen.kt:85"
+"ui/TvScreen.kt:83"
 ],
 [
 "FM braucht 16 MHz Bandbreite und damit einen HackRF One oder rad1o. Dieser Stick empfängt nur AM, ohne Farbe und Ton.",
-"ui/TvScreen.kt:87"
+"ui/TvScreen.kt:85"
 ],
 [
 "Diese Frequenz erreicht nur ein HackRF One oder rad1o.",
-"ui/TvScreen.kt:88"
+"ui/TvScreen.kt:86"
 ],
 [
 "Frequenz: Mitte des Signals.",
-"ui/TvScreen.kt:89"
+"ui/TvScreen.kt:87"
 ],
 [
 "Frequenz: Bildträger.",
-"ui/TvScreen.kt:90"
+"ui/TvScreen.kt:88"
 ],
 [
 "Bild speichern",
-"ui/TvScreen.kt:97"
+"ui/TvScreen.kt:95"
 ],
 [
 "Fernsehbild teilen",
-"ui/TvScreen.kt:107"
+"ui/TvScreen.kt:105"
 ],
 [
 "Kein Fernsehsignal",
-"ui/TvScreen.kt:112"
+"ui/TvScreen.kt:110"
 ],
 [
 "Zeilen erkannt, noch kein Bild",
-"ui/TvScreen.kt:113"
+"ui/TvScreen.kt:111"
 ],
 [
 "{0} Zeilen",
-"ui/TvScreen.kt:114"
+"ui/TvScreen.kt:112"
 ],
 [
 "ohne Farbe",
-"ui/TvScreen.kt:114"
+"ui/TvScreen.kt:112"
 ],
 [
 "Fernsehbild",
-"ui/TvScreen.kt:121"
+"ui/TvScreen.kt:119"
 ],
 [
 "Warten auf ein Bild …",
-"ui/TvScreen.kt:124"
+"ui/TvScreen.kt:122"
 ],
 [
 "Das Bild erscheint hier.",
-"ui/TvScreen.kt:124"
+"ui/TvScreen.kt:122"
 ],
 [
 "Norm",
-"ui/TvScreen.kt:139"
+"ui/TvScreen.kt:137"
 ],
 [
 "Zeilensprung",
-"ui/TvScreen.kt:140"
+"ui/TvScreen.kt:138"
 ],
 [
 "Bild-SNR",
-"ui/TvScreen.kt:142"
+"ui/TvScreen.kt:140"
 ],
 [
 "Tonträger",
-"ui/TvScreen.kt:144"
+"ui/TvScreen.kt:142"
 ],
 [
 "keiner",
-"ui/TvScreen.kt:144"
+"ui/TvScreen.kt:142"
 ],
 [
 "Ablage des Bildträgers",
-"ui/TvScreen.kt:145"
+"ui/TvScreen.kt:143"
 ],
 [
 "Digitales Amateurfunk-Fernsehen über DVB-S und DVB-S2: der Breitbandtransponder von QO-100 und Relais auf 23 und 13 cm. Norm, Modulation und Coderate erkennt die App selbst.",
@@ -9961,51 +9977,51 @@
 ],
 [
 "Verschlüsselt: Dieses Programm lässt sich nicht zeigen.",
-"ui/TsPlayerView.kt:73"
+"ui/TsPlayerView.kt:71"
 ],
 [
 "Nur Ton",
-"ui/TsPlayerView.kt:74"
+"ui/TsPlayerView.kt:72"
 ],
 [
 "Für {0} gibt es keinen Decoder.",
-"ui/TsPlayerView.kt:75"
+"ui/TsPlayerView.kt:73"
 ],
 [
 "{0}: Die Linux-Ausgabe zeigt hier kein Bild.",
-"ui/TsPlayerView.kt:76"
+"ui/TsPlayerView.kt:74"
 ],
 [
 "Das Handy kann dieses Bild nicht dekodieren ({0}).",
-"ui/TsPlayerView.kt:77"
+"ui/TsPlayerView.kt:75"
 ],
 [
 "Kein Programm im Datenstrom",
-"ui/TsPlayerView.kt:104"
+"ui/TsPlayerView.kt:102"
 ],
 [
 "Programm",
-"ui/TsPlayerView.kt:105"
+"ui/TsPlayerView.kt:103"
 ],
 [
 "Anbieter",
-"ui/TsPlayerView.kt:106"
+"ui/TsPlayerView.kt:104"
 ],
 [
 "keins",
-"ui/TsPlayerView.kt:108"
+"ui/TsPlayerView.kt:106"
 ],
 [
 "ohne Decoder",
-"ui/TsPlayerView.kt:109"
+"ui/TsPlayerView.kt:107"
 ],
 [
 "Lücken",
-"ui/TsPlayerView.kt:111"
+"ui/TsPlayerView.kt:109"
 ],
 [
 "Programm {0}",
-"ui/TsPlayerView.kt:118"
+"ui/TsPlayerView.kt:116"
 ],
 [
 "Digitales Antennenfernsehen über DVB-T: Fernsehsender, wo es sie noch gibt, und schmale Aussendungen von Funkamateuren. Modulation, Coderate und Schutzabstand erkennt die App selbst.",

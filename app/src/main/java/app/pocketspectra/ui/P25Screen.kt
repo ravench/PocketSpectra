@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CellTower
@@ -85,6 +84,7 @@ fun P25Screen() {
     var to by rememberSaveable { mutableLongStateOf(p25Range?.second ?: (freq + 1_000_000)) }
     androidx.compose.runtime.SideEffect { p25Range = from to to }
 
+    val cols = listColumns()
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
         item {
             ScreenHeader(
@@ -172,13 +172,13 @@ fun P25Screen() {
                     )
                 }
             }
-            items(carriers, key = { "c${it.measuredHz}" }) { c -> FoundCarrierRow(c, c.freqHz == freq && active && !searching) }
+            cards(cols, carriers, key = { "c${it.measuredHz}" }) { c -> FoundCarrierRow(c, c.freqHz == freq && active && !searching) }
         }
         if (active && st.syncs > 0) item { CarrierCard(site, st) }
         if (site.valid) item { SiteCard(site) }
         if (site.plan.isNotEmpty()) {
             item { SectionTitle(tr("Kanalplan ({0})", site.plan.size)) }
-            items(site.plan, key = { "iden-${it.iden}" }) { p ->
+            cards(cols, site.plan, key = { "iden-${it.iden}" }) { p ->
                 Surface(color = Surface1, shape = RoundedCornerShape(Corner.M), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
                         Text(tr("Kennung {0} · ab {1}", p.iden, formatMhz(p.baseHz, 5)), fontWeight = FontWeight.SemiBold, fontSize = Type.Body)
@@ -197,7 +197,7 @@ fun P25Screen() {
         }
         if (site.neighbours.isNotEmpty()) {
             item { SectionTitle(tr("Nachbarstationen ({0})", site.neighbours.size)) }
-            items(site.neighbours, key = { "adj-${it.sysid}-${it.rfss}-${it.site}" }) { a ->
+            cards(cols, site.neighbours, key = { "adj-${it.sysid}-${it.rfss}-${it.site}" }) { a ->
                 Surface(
                     onClick = { if (a.freqHz > 0) Radio.setP25Freq(a.freqHz) },
                     color = Surface1, shape = RoundedCornerShape(Corner.M), modifier = Modifier.fillMaxWidth(),
@@ -235,7 +235,7 @@ fun P25Screen() {
         if (seen.isEmpty()) {
             item { Text(tr("Starte den Empfang, gib einen Bereich ein und tippe auf „Suchen“."), color = TextDim, fontSize = Type.Body) }
         }
-        items(seen, key = { "${it.nac}-${it.tunedHz}" }) { c ->
+        cards(cols, seen, key = { "${it.nac}-${it.tunedHz}" }) { c ->
             FrequencySurface(
                 c.tunedHz,
                 onClick = { Radio.setP25Freq(c.tunedHz) },

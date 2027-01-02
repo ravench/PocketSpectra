@@ -1,88 +1,88 @@
-#2502
+#2506
 en Digital terrestrial television over DVB-T: TV stations where they still use it, and narrow transmissions of radio amateurs. The app finds the modulation, code rate and guard interval by itself.
 es Televisión digital terrestre por DVB-T: emisoras donde aún la usan y transmisiones estrechas de radioaficionados. La app detecta por sí misma la modulación, la tasa de código y el intervalo de guarda.
 fr Télévision numérique terrestre en DVB-T : les émetteurs qui l’utilisent encore et les émissions étroites de radioamateurs. L’app trouve elle-même la modulation, le taux de codage et l’intervalle de garde.
 pt Televisão digital terrestre em DVB-T: emissoras onde ainda é usada e transmissões estreitas de radioamadores. A app deteta sozinha a modulação, a taxa de código e o intervalo de guarda.
 zh DVB-T 地面数字电视：仍在使用它的电视台，以及业余无线电的窄带发射。应用会自动识别调制方式、码率和保护间隔。
-#2503
+#2507
 en Channel width
 es Ancho de canal
 fr Largeur du canal
 pt Largura do canal
 zh 频道带宽
-#2504
+#2508
 en UHF channel
 es Canal UHF
 fr Canal UHF
 pt Canal UHF
 zh UHF 频道
-#2505
+#2509
 en Programme stream
 es Flujo de programas
 fr Flux de programmes
 pt Fluxo de programas
 zh 节目流
-#2506
+#2510
 en second, more sensitive
 es segundo, más sensible
 fr second, plus fragile
 pt segundo, mais sensível
 zh 第二路，较易受干扰
-#2507
+#2511
 en first, more robust
 es primero, más robusto
 fr premier, plus robuste
 pt primeiro, mais robusto
 zh 第一路，较稳健
-#2508
+#2512
 en Frequency: middle of the channel.
 es Frecuencia: centro del canal.
 fr Fréquence : milieu du canal.
 pt Frequência: meio do canal.
 zh 频率：频道中心。
-#2509
+#2513
 en Channels wider than 2 MHz and frequencies above 1766 MHz need a HackRF One or rad1o.
 es Los canales de más de 2 MHz y las frecuencias por encima de 1766 MHz necesitan un HackRF One o rad1o.
 fr Les canaux de plus de 2 MHz et les fréquences au-dessus de 1766 MHz demandent un HackRF One ou un rad1o.
 pt Canais com mais de 2 MHz e frequências acima de 1766 MHz precisam de um HackRF One ou rad1o.
 zh 带宽超过 2 MHz 的频道和高于 1766 MHz 的频率需要 HackRF One 或 rad1o。
-#2510
+#2514
 en DVB-T signal found, its parameters not read yet
 es Señal DVB-T encontrada, parámetros aún no leídos
 fr Signal DVB-T trouvé, paramètres pas encore lus
 pt Sinal DVB-T encontrado, parâmetros ainda não lidos
 zh 已找到 DVB-T 信号，尚未读出参数
-#2511
+#2515
 en too weak or disturbed
 es demasiado débil o con interferencias
 fr trop faible ou perturbé
 pt demasiado fraco ou com interferência
 zh 信号太弱或受干扰
-#2512
+#2516
 en Guard interval
 es Intervalo de guarda
 fr Intervalle de garde
 pt Intervalo de guarda
 zh 保护间隔
-#2513
+#2517
 en Echoes up to
 es Ecos hasta
 fr Échos jusqu’à
 pt Ecos até
 zh 回波最长
-#2514
+#2518
 en Faulty packets
 es Paquetes erróneos
 fr Paquets erronés
 pt Pacotes com erros
 zh 错误数据包
-#2515
+#2519
 en Transmitter ID
 es Identificador del emisor
 fr Identifiant de l’émetteur
 pt Identificação do emissor
 zh 发射台标识
-#2516
+#2520
 en The phone is too slow for this channel: parts of the signal are lost.
 es El teléfono es demasiado lento para este canal: se pierden partes de la señal.
 fr Le téléphone est trop lent pour ce canal : des parties du signal sont perdues.
