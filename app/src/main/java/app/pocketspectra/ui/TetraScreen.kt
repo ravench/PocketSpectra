@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CellTower
@@ -113,6 +112,7 @@ fun TetraScreen() {
     val rate = Radio.analog.collectAsState().value.sampleRate
     val spectrum = if (searching) spectrumRunning else !stepSearch && Radio.spectrumSearchPossible(playing, rate)
 
+    val cols = listColumns()
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
         item {
             ScreenHeader(
@@ -201,7 +201,7 @@ fun TetraScreen() {
                     )
                 }
             }
-            items(carriers, key = { "c${it.measuredHz}" }) { c -> FoundCarrierRow(c, c.freqHz == freq && active && !searching) }
+            cards(cols, carriers, key = { "c${it.measuredHz}" }) { c -> FoundCarrierRow(c, c.freqHz == freq && active && !searching) }
         }
         if (active) item { CarrierCard(freq, cell, st, quality) }
         if (cell.valid) item { CellCard(cell) }
@@ -214,7 +214,7 @@ fun TetraScreen() {
         if (seen.isEmpty()) {
             item { Text(tr("Starte den Empfang, wähle ein Band und tippe auf „Suchen“."), color = TextDim, fontSize = Type.Body) }
         }
-        items(cells, key = { "${it.mcc}-${it.mnc}-${it.colour}-${it.dlHz}" }) { c -> SeenCellCard(c, freq) }
+        cards(cols, cells, key = { "${it.mcc}-${it.mnc}-${it.colour}-${it.dlHz}" }) { c -> SeenCellCard(c, freq) }
         item {
             Text(
                 tr("Liest nur die offenen Kenndaten der Basisstation, keine Gespräche, Teilnehmer oder Kurznachrichten. Fremde Nachrichten abzuhören oder weiterzugeben ist in vielen Ländern verboten, in Deutschland strafbar (§ 5, § 27 TDDDG)."),

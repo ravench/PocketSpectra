@@ -59,6 +59,15 @@ class SpectrumHelpersTest {
     }
 
     /** The spectrum's actions for a screen reader: the next signal above or below, past the one it is on. */
+    /** The noise floor is right from the first spectrum on (the waterfall began all red), then it follows slowly. */
+    @Test fun floorIsRightFromTheStart() {
+        assertEquals(-62f, nextFloor(-100f, -62f, 0), 0.01f)
+        var f = -100f
+        for (i in 0 until 10) f = nextFloor(f, if (i % 2 == 0) -61f else -63f, i)
+        assertEquals(-62f, f, 0.2f)
+        assertEquals(-61f, nextFloor(-62f, -42f, 500), 0.01f)
+    }
+
     @Test fun nextSignalPassesOverTheOneItIsOn() {
         val span = 1_920_000
         val dataStart = 100_000_000L - span / 2

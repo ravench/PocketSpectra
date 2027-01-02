@@ -19,8 +19,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Message
@@ -103,6 +101,7 @@ fun DigitalVoiceScreen() {
     val capacityPlus by Radio.voice.capacityPlus.collectAsState()
     val nxdnSite by Radio.voice.nxdnSite.collectAsState()
 
+    val cols = listColumns()
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
         item {
             ScreenHeader(
@@ -180,12 +179,12 @@ fun DigitalVoiceScreen() {
         capacityPlus?.let { c -> if (active && mode == VoiceMode.DMR) item { CapacityPlusCard(c) } }
         nxdnSite?.let { c -> if (active && mode.nxdnBaud > 0) item { NxdnSiteCard(c) } }
         val nowKeys = callKeys(now)
-        itemsIndexed(now, key = { i, _ -> "now-${nowKeys[i]}" }) { _, c -> CallCard(c, highlight = true) }
+        cardsIndexed(cols, now, key = { i, _ -> "now-${nowKeys[i]}" }) { _, c -> CallCard(c, highlight = true) }
         // Auto listens on the channel set; the channel search looks for one mode (Auto there comes later)
         item { if (choice == VoiceChoice.AUTO) AutoScanHint() else VoiceScanCard(scan, active, mode, freq) }
         if (scan.hits.isNotEmpty()) {
             item { SectionTitle(tr("Gefundene Kanäle ({0})", scan.hits.size)) }
-            items(scan.hits, key = { "hit-${it.freq}" }) { h ->
+            cards(cols, scan.hits, key = { "hit-${it.freq}" }) { h ->
                 FrequencySurface(
                     h.heardHz,
                     // where the signal is: a hit of «Frei» carries the decoder's frequency error
@@ -216,7 +215,7 @@ fun DigitalVoiceScreen() {
         // two calls of one poll can start in the same millisecond: keys made unique (else a crash)
         val ended = calls.filter { !it.running }
         val keys = callKeys(ended)
-        itemsIndexed(ended, key = { i, _ -> keys[i] }) { _, c -> CallCard(c, highlight = false) }
+        cardsIndexed(cols, ended, key = { i, _ -> keys[i] }) { _, c -> CallCard(c, highlight = false) }
     }
     // the keypad says what the range is instead of ignoring a frequency outside it
     if (keypad) FrequencyKeypadDialog(freq, onDismiss = { keypad = false }, range = 24_000_000L..1_766_000_000L) {

@@ -99,6 +99,8 @@ private data class Tab(val key: String, val title: String, val icon: androidx.co
 internal object AppNav {
     const val SATELLITES = "satellites"
     const val EXTRAS = "extras"
+    /** followed by the decoder's id */
+    const val DECODER = "decoder:"
     val open = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
 }
 
@@ -162,6 +164,7 @@ internal fun App() {
         when (asked) {
             AppNav.SATELLITES -> { app.pocketspectra.ui.DigitalNav.select("SAT"); tabKey = TAB_DIGITAL; Radio.prefs.mainView = TAB_DIGITAL }
             AppNav.EXTRAS -> { tabKey = TAB_EXTRAS; Radio.prefs.mainView = TAB_EXTRAS }
+            else -> asked?.takeIf { it.startsWith(AppNav.DECODER) }?.let { app.pocketspectra.ui.DigitalNav.select(it.removePrefix(AppNav.DECODER)); tabKey = TAB_DIGITAL; Radio.prefs.mainView = TAB_DIGITAL }
         }
         AppNav.open.value = null
     }
@@ -185,6 +188,8 @@ internal fun App() {
 
     val cfg = androidx.compose.ui.platform.LocalConfiguration.current
     val layout = when {
+        // held upright a tablet has the navigation at the bottom and the whole width for the spectrum
+        app.pocketspectra.ui.tallTablet(cfg.screenWidthDp, cfg.screenHeightDp) -> Layout.PHONE
         cfg.screenWidthDp >= 600 && cfg.screenHeightDp >= 480 -> Layout.TABLET
         cfg.screenWidthDp > cfg.screenHeightDp -> Layout.PHONE_LANDSCAPE
         else -> Layout.PHONE
@@ -441,7 +446,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.AppContent(tab: Strin
     val shownDigital = if (tab.startsWith(TAB_FAV) && !tab.startsWith(TAB_FAV + "band:")) tab.removePrefix(TAB_FAV) else if (tab == TAB_DIGITAL) digital else null
     val bandTabs = if (tab.startsWith(TAB_FAV + "band:")) setOf(tab) else emptySet()
     val cfg = androidx.compose.ui.platform.LocalConfiguration.current
-    val fullWidth = shownDigital == "ADSB" || shownDigital == "APRS" || ((tab == TAB_ANALOG || tab in bandTabs) && wide) ||
+    val tall = app.pocketspectra.ui.tallTablet(cfg.screenWidthDp, cfg.screenHeightDp)
+    val fullWidth = tall || shownDigital == "ADSB" || shownDigital == "APRS" || ((tab == TAB_ANALOG || tab in bandTabs) && wide) ||
         (shownDigital != null && app.pocketspectra.ui.digitalTwoPane(cfg.screenWidthDp, cfg.screenHeightDp, shownDigital))
     // the extras' lists and forms: wider on a laptop or tablet, still readable
     val maxWidth = if (tab == TAB_EXTRAS && cfg.screenWidthDp >= 900) 1100.dp else 760.dp
