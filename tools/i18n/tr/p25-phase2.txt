@@ -1,22 +1,22 @@
-#2525
+#2529
 en P25 (phase 1 and 2): talk group, IDs and voice.
 es P25 (fase 1 y 2): grupo de conversación, identificadores y voz.
 fr P25 (phase 1 et 2) : groupe de conversation, identifiants et voix.
 pt P25 (fase 1 e 2): grupo de conversação, identificadores e voz.
 zh P25（第 1 和第 2 阶段）：通话组、标识和语音。
-#2526
+#2530
 en The network's identifiers, worked out from the signal itself; they are what it is scrambled with.
 es Identificadores de la red, calculados a partir de la propia señal; con ellos está aleatorizada.
 fr Identifiants du réseau, calculés à partir du signal lui-même ; c’est avec eux qu’il est embrouillé.
 pt Identificadores da rede, calculados a partir do próprio sinal; é com eles que está embaralhado.
 zh 网络标识，由信号本身推算得出；信号就是用它们加扰的。
-#2527
+#2531
 en Signal detected, not readable yet
 es Señal detectada, aún no legible
 fr Signal détecté, pas encore lisible
 pt Sinal detetado, ainda não legível
 zh 已检测到信号，尚无法读取
-#2528
+#2532
 en Phase 2 is scrambled with the network's WACN, system and NAC. The app works them out from the signal as soon as enough of it arrives cleanly; with weak reception this does not succeed.
 es La fase 2 está aleatorizada con el WACN, el sistema y el NAC de la red. La app los calcula a partir de la señal en cuanto llega limpia una parte suficiente; con recepción débil no lo consigue.
 fr La phase 2 est embrouillée avec le WACN, le système et le NAC du réseau. L’app les calcule à partir du signal dès qu’une part suffisante arrive proprement ; en cas de réception faible, elle n’y parvient pas.

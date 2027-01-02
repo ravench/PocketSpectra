@@ -1,0 +1,4 @@
+• Cascada: ya no empieza toda roja al iniciar o girar el dispositivo
+• Widget de favoritos: la segunda línea de los botones ya no aparece cortada
+• En horizontal: el escáner se abre entero, su botón de inicio queda visible
+• La tecla Atrás cierra la vista por frecuencia en lugar de salir de la app
