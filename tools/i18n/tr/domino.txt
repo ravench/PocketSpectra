@@ -1,16 +1,16 @@
-#2431
+#2435
 en Typed conversations of radio amateurs with 18 tones, not bothered by echoes and rough tuning. Thor is the same with error correction.
 es Conversaciones escritas de radioaficionados con 18 tonos, insensibles a los ecos y a una sintonía imprecisa. Thor es lo mismo con corrección de errores.
 fr Conversations écrites des radioamateurs sur 18 tons, peu sensibles aux échos et à un accord imprécis. Thor est la même chose avec correction d’erreurs.
 pt Conversas escritas de radioamadores com 18 tons, pouco sensíveis a ecos e a uma sintonia imprecisa. Thor é o mesmo com correção de erros.
 zh 业余无线电爱好者用 18 个音调进行的文字通信，不怕回波，对调谐精度要求不高。Thor 与之相同，但带纠错。
-#2432
+#2436
 en Second text of the station: {0}
 es Texto secundario de la estación: {0}
 fr Texte secondaire de la station : {0}
 pt Texto secundário da estação: {0}
 zh 电台的附加文本：{0}
-#2433
+#2437
 en Kind and speed must match, otherwise no text appears. Common are DominoEX 8, 11 and 16 and Thor 11, 16 and 22. “DominoEX FEC” is the error correction of MultiPSK. With slow Thor the text comes up to half a minute late.
 es El tipo y la velocidad deben coincidir; si no, no aparece texto. Lo habitual es DominoEX 8, 11 y 16, y Thor 11, 16 y 22. «DominoEX FEC» es la corrección de errores de MultiPSK. Con Thor lento, el texto llega hasta medio minuto más tarde.
 fr Le type et la vitesse doivent correspondre, sinon aucun texte n’apparaît. Les plus courants sont DominoEX 8, 11 et 16 ainsi que Thor 11, 16 et 22. « DominoEX FEC » est la correction d’erreurs de MultiPSK. Avec Thor lent, le texte arrive jusqu’à une demi-minute plus tard.

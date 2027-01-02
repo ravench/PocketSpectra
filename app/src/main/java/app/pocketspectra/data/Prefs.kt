@@ -15,6 +15,10 @@ class Prefs(context: Context) {
     var lastDabSid: Int?
         get() = p.getInt("lastDabSid", 0).takeIf { it != 0 }
         set(v) = p.edit().putInt("lastDabSid", v ?: 0).apply()
+    /** The sensor widget's last values (JSON, see WidgetLists.remember); only stored while there is one. */
+    var widgetSensors: String
+        get() = p.getString("widgetSensors", "").orEmpty()
+        set(v) = p.edit().putString("widgetSensors", v).apply()
     var lastFreq: Long
         get() = p.getLong("lastFreq", 100_000_000)
         set(v) = p.edit().putLong("lastFreq", v).apply()

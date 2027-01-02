@@ -246,30 +246,108 @@ es Subir volumen
 fr Plus fort
 pt Mais alto
 zh 增大音量
-@ Zugriff auf den Stick in der App erlauben
-en Allow access to the stick in the app
-es Permite el acceso al stick en la app
-fr Autorise l’accès à la clé dans l’app
-pt Permita o acesso ao stick no app
-zh 请在应用中允许访问接收器
+@ Favoriten
+en Favourites
+es Favoritos
+fr Favoris
+pt Favoritos
+zh 收藏
+@ Noch keine Favoriten: Kanal mit dem Lesezeichen oder DAB+-Sender mit dem Stern merken
+en No favourites yet: keep a channel with the bookmark or a DAB+ station with the star
+es Aún no hay favoritos: guarda un canal con el marcador o una emisora DAB+ con la estrella
+fr Pas encore de favoris : garde un canal avec le marque-page ou une station DAB+ avec l’étoile
+pt Ainda sem favoritos: salve um canal com o marcador ou uma estação DAB+ com a estrela
+zh 暂无收藏：用书签保存频道，或用星标收藏 DAB+ 电台
+@ Flugzeuge
+en Aircraft
+es Aviones
+fr Avions
+pt Aviões
+zh 飞机
+@ Boden
+en Ground
+es Tierra
+fr Sol
+pt Solo
+zh 地面
+@ Warte auf Flugzeuge …
+en Waiting for aircraft …
+es Esperando aviones …
+fr En attente d’avions …
+pt Aguardando aviões …
+zh 等待飞机 …
 @ Gestoppt
 en Stopped
 es Detenido
 fr Arrêté
 pt Parado
 zh 已停止
+@ Batterie
+en Battery
+es Batería
+fr Batterie
+pt Bateria
+zh 电池
+@ Pegel
+en Level
+es Nivel
+fr Niveau
+pt Nível
+zh 电平
+@ Kanal {0}
+en Channel {0}
+es Canal {0}
+fr Canal {0}
+pt Canal {0}
+zh 频道 {0}
+@ Sensoren
+en Sensors
+es Sensores
+fr Capteurs
+pt Sensores
+zh 传感器
+@ Warte auf Sensoren …
+en Waiting for sensors …
+es Esperando sensores …
+fr En attente de capteurs …
+pt Aguardando sensores …
+zh 正在等待传感器…
+@ Noch keine Werte: mit ▶ den Empfang starten
+en No values yet: start receiving with ▶
+es Aún no hay valores: inicia la recepción con ▶
+fr Pas encore de valeurs : démarre la réception avec ▶
+pt Ainda sem valores: inicie a recepção com ▶
+zh 暂无数值：点击 ▶ 开始接收
 @ Empfang läuft
 en Receiving
 es Recibiendo
 fr Réception en cours
 pt Recebendo
 zh 正在接收
+@ Noch keine Programme.
+en No programs yet.
+es Todavía no hay programas.
+fr Aucun programme pour l’instant.
+pt Ainda não há programas.
+zh 暂无程序。
 @ Start
 en Start
 es Iniciar
 fr Démarrer
 pt Iniciar
 zh 开始
+@ Jetzt starten
+en Start now
+es Empezar ahora
+fr Démarrer maintenant
+pt Iniciar agora
+zh 立即开始
+@ Zugriff auf den Stick in der App erlauben
+en Allow access to the stick in the app
+es Permite el acceso al stick en la app
+fr Autorise l’accès à la clé dans l’app
+pt Permita o acesso ao stick no app
+zh 请在应用中允许访问接收器
 @ Auto-Recorder läuft: {0}
 en Auto recorder running: {0}
 es Grabadora automática en marcha: {0}
@@ -3044,12 +3122,6 @@ es Radio analógica
 fr Radio analogique
 pt Rádio analógico
 zh 模拟收音
-@ Sensoren
-en Sensors
-es Sensores
-fr Capteurs
-pt Sensores
-zh 传感器
 @ Fax
 en Fax
 es Fax
@@ -3771,12 +3843,6 @@ es Sensores ·
 fr Capteurs · 
 pt Sensores · 
 zh 传感器 · 
-@ Flugzeuge
-en Aircraft
-es Aviones
-fr Avions
-pt Aviões
-zh 飞机
 @ Pager · {0}
 en Pager · {0}
 es Pager · {0}
@@ -4631,24 +4697,6 @@ es Mapa base sin conexión (carga mapas de calles en «Mapas»)
 fr Fond de carte hors ligne (charger des cartes routières dans « Cartes »)
 pt Mapa base offline (baixe mapas de ruas em “Mapas”)
 zh 离线底图（在“地图”中下载街道地图）
-@ Boden
-en Ground
-es Tierra
-fr Sol
-pt Solo
-zh 地面
-@ Karte
-en Map
-es Mapa
-fr Carte
-pt Mapa
-zh 地图
-@ Radar
-en Radar
-es Radar
-fr Radar
-pt Radar
-zh 雷达
 @ Gain auto (Stick)
 en Gain auto (stick)
 es Ganancia auto (stick)
@@ -4667,6 +4715,18 @@ es 1090 MHz · ADS-B · antena de unos 7 cm, despejada junto a la ventana
 fr 1090 MHz · ADS-B · antenne d’env. 7 cm, dégagée près de la fenêtre
 pt 1090 MHz · ADS-B · antena de cerca de 7 cm, livre junto à janela
 zh 1090 MHz · ADS-B · 天线约 7 cm，放在窗边无遮挡处
+@ Karte
+en Map
+es Mapa
+fr Carte
+pt Mapa
+zh 地图
+@ Radar
+en Radar
+es Radar
+fr Radar
+pt Radar
+zh 雷达
 @ Ohne Standort: Ansicht um die Flugzeuge zentriert
 en Without location: view centred on the aircraft
 es Sin ubicación: vista centrada en los aviones
@@ -4691,12 +4751,6 @@ es Aviones ({0})
 fr Avions ({0})
 pt Aviões ({0})
 zh 飞机（{0}）
-@ Warte auf Flugzeuge …
-en Waiting for aircraft …
-es Esperando aviones …
-fr En attente d’avions …
-pt Aguardando aviões …
-zh 等待飞机 …
 @ Empfang starten, um Flugzeuge zu sehen
 en Start receiving to see aircraft
 es Inicia la recepción para ver aviones
@@ -5262,24 +5316,12 @@ es Nuevo programa
 fr Nouveau programme
 pt Novo programa
 zh 新建程序
-@ Noch keine Programme.
-en No programs yet.
-es Todavía no hay programas.
-fr Aucun programme pour l’instant.
-pt Ainda não há programas.
-zh 暂无程序。
 @ geplant
 en planned
 es planificado
 fr planifié
 pt agendado
 zh 已计划
-@ Jetzt starten
-en Start now
-es Empezar ahora
-fr Démarrer maintenant
-pt Iniciar agora
-zh 立即开始
 @ Bearbeiten
 en Edit
 es Editar
@@ -5659,12 +5701,6 @@ es Buscar emisoras
 fr Rechercher des stations
 pt Procurar estações
 zh 搜索电台
-@ Favoriten
-en Favourites
-es Favoritos
-fr Favoris
-pt Favoritos
-zh 收藏
 @ Alle Sender
 en All stations
 es Todas las emisoras
@@ -5677,12 +5713,6 @@ es Ninguna emisora encontrada para «{0}»
 fr Aucune station trouvée pour « {0} »
 pt Nenhuma estação encontrada para “{0}”
 zh 未找到“{0}”相关电台
-@ Kanal {0}
-en Channel {0}
-es Canal {0}
-fr Canal {0}
-pt Canal {0}
-zh 频道 {0}
 @ Aus Favoriten entfernen
 en Remove from favourites
 es Quitar de favoritos
@@ -6019,12 +6049,6 @@ es Ancho de banda
 fr Bande passante
 pt Largura de banda
 zh 带宽
-@ Pegel
-en Level
-es Nivel
-fr Niveau
-pt Nível
-zh 电平
 @ Überläufe
 en Overruns
 es Desbordamientos
@@ -8108,12 +8132,6 @@ es Evento
 fr Événement
 pt Evento
 zh 事件
-@ Batterie
-en Battery
-es Batería
-fr Batterie
-pt Bateria
-zh 电池
 @ Schwach
 en Low
 es Baja
@@ -12736,6 +12754,12 @@ es Código DCS
 fr Code DCS
 pt Código DCS
 zh DCS 数字码
+@ Spektrum breiter oder schmaler ziehen, antippen stellt die Breite zurück
+en Drag to make the spectrum wider or narrower, tap to reset its width
+es Arrastra para ensanchar o estrechar el espectro, toca para restablecer el ancho
+fr Fais glisser pour élargir ou rétrécir le spectre, touche pour rétablir la largeur
+pt Arraste para alargar ou estreitar o espectro, toque para restaurar a largura
+zh 拖动可调整频谱宽度，点按可恢复默认宽度
 @ Eigene Einträge erscheinen in Analog und Pro unter „Schnellwahl“. Mit dem Stern kommen sie unten in die Navigation.
 en Your own entries appear in Analog and Pro under “Quick select”. With the star they go into the navigation at the bottom.
 es Tus propias entradas aparecen en Analógico y Pro bajo «Selección rápida». Con la estrella pasan a la navegación inferior.
