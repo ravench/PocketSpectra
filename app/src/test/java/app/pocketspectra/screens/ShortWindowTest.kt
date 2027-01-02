@@ -89,6 +89,22 @@ class ShortWindowTest {
         assertTrue("decoder row ends at ${row.bottom} of $window", row.bottom <= window * 0.65f)
     }
 
+    /** Tablet held sideways, spectrum open: the question about the online lookup sits in the list beside the map, which keeps its height. */
+    @Config(qualifiers = "w1333dp-h800dp")
+    @Test fun adsbQuestionBesideTheMap() {
+        Radio.prefs.digitalMode = "ADSB"
+        Radio.prefs.adsbView = 0
+        Radio.prefs.setSpectrumHeight("ADSB", 2_000)
+        ApplicationProvider.getApplicationContext<android.content.Context>()
+            .getSharedPreferences("pocketspectra", android.content.Context.MODE_PRIVATE).edit().remove("adsbOnline").commit()
+        showApp()
+        val window = compose.onRoot().fetchSemanticsNode().laidOut
+        val question = compose.onAllNodesWithText("Flugzeugdetails online nachschlagen?").fetchSemanticsNodes().single().laidOut
+        val maps = compose.onAllNodesWithText("Karten").fetchSemanticsNodes().first().laidOut
+        assertTrue("question $question beside the map", question.left > window.width * 0.6f)
+        assertTrue("map from ${maps.top} of ${window.height}", window.height - maps.top > window.height * 0.4f)
+    }
+
     @Test fun spectrumShareOfTheWindow() {
         assertEquals(0.4f, digitalSpectrumFraction(640))
         assertEquals(0.4f, digitalSpectrumFraction(480))

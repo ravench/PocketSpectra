@@ -365,7 +365,8 @@ private fun DigitalFrame(m: DigitalMode, wide: Boolean = false) {
                 },
                 closedLabel = freq?.let { formatFreq(it) },
                 // frequency line, spectrum, decoder row and the decoder's own start must stay visible
-                maxFraction = if (tall) 0.55f else digitalSpectrumFraction(heightDp),
+                // (sideways tablet: a map below gets more of the height)
+                maxFraction = if (tall) 0.55f else digitalSpectrumFraction(heightDp).let { if (mapWide()) minOf(it, 0.25f) else it },
                 header = {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
                         Surface(
