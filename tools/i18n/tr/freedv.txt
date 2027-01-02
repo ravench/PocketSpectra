@@ -1,10 +1,10 @@
-#2529
+#2533
 en Searching for FreeDV 1600, 700C, 700D and 700E. Until then the channel plays as SSB.
 es Busca FreeDV 1600, 700C, 700D y 700E. Hasta entonces el canal se oye como SSB.
 fr Recherche de FreeDV 1600, 700C, 700D et 700E. En attendant, le canal s'entend en SSB.
 pt Procura FreeDV 1600, 700C, 700D e 700E. Até lá, o canal ouve-se como SSB.
 zh 正在搜索 FreeDV 1600、700C、700D 和 700E。在此之前，该信道按 SSB 播放。
-#2530
+#2534
 en Digital voice is playing.
 es Se reproduce voz digital.
 fr La voix numérique est restituée.

@@ -1,16 +1,16 @@
-#2421
+#2425
 en 1200 Bd shows APRS packets (UI) and everything with FX.25 or IL2P only; 9600 Bd all frame types.
 es 1200 Bd solo muestra paquetes APRS (UI) y todo lo que lleva FX.25 o IL2P; 9600 Bd todos los tipos de trama.
 fr 1200 Bd n’affiche que les paquets APRS (UI) et tout ce qui utilise FX.25 ou IL2P ; 9600 Bd tous les types de trames.
 pt 1200 Bd mostra apenas pacotes APRS (UI) e tudo com FX.25 ou IL2P; 9600 Bd todos os tipos de quadro.
 zh 1200 Bd 仅显示 APRS 数据包（UI）以及带 FX.25 或 IL2P 的帧；9600 Bd 显示所有帧类型。
-#2422
+#2426
 en {0} byte corrected
 es {0} byte corregido
 fr {0} octet corrigé
 pt {0} byte corrigido
 zh 已纠正 {0} 字节
-#2423
+#2427
 en {0} bytes corrected
 es {0} bytes corregidos
 fr {0} octets corrigés

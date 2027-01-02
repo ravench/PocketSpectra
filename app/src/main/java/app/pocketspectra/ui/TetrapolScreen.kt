@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CellTower
@@ -77,6 +76,7 @@ fun TetrapolScreen() {
     var to by rememberSaveable { mutableLongStateOf(tetrapolRange?.second ?: (freq + 1_000_000)) }
     androidx.compose.runtime.SideEffect { tetrapolRange = from to to }
 
+    val cols = listColumns()
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
         item {
             ScreenHeader(
@@ -164,7 +164,7 @@ fun TetrapolScreen() {
                     )
                 }
             }
-            items(carriers, key = { "c${it.measuredHz}" }) { c -> CarrierRow(c, c.freqHz == freq && active && !searching) }
+            cards(cols, carriers, key = { "c${it.measuredHz}" }) { c -> CarrierRow(c, c.freqHz == freq && active && !searching) }
         }
         if (cell.valid) item { CellCard(cell) }
         if (active) {
@@ -184,7 +184,7 @@ fun TetrapolScreen() {
         if (seen.isEmpty()) {
             item { Text(tr("Starte den Empfang, gib einen Bereich ein und tippe auf „Suchen“."), color = TextDim, fontSize = Type.Body) }
         }
-        items(seen, key = { "${it.countryCode}-${it.network}-${it.bnId}-${it.rswId}-${it.bsId}-${it.tunedHz}" }) { c ->
+        cards(cols, seen, key = { "${it.countryCode}-${it.network}-${it.bnId}-${it.rswId}-${it.bsId}-${it.tunedHz}" }) { c ->
             FrequencySurface(
                 c.tunedHz,
                 onClick = { Radio.setTetrapolFreq(c.tunedHz) },

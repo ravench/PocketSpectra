@@ -35,7 +35,7 @@ Der Stick kann auch an einem anderen Rechner im Heimnetz stecken, z. B. an einem
 **Server suchen:** „Server im Netzwerk suchen“ (in den Einstellungen und im Hinweis „Kein Stick“) listet Server, die sich per DNS-SD als `_rtl_tcp._tcp` ankündigen (Einrichtung: [RTL_TCP_SERVER.md](RTL_TCP_SERVER.md)) und im eigenen Netz liegen, und fragt die Adressen des eigenen WLANs nach einem rtl_tcp-Server ab – nur in privaten Netzen (192.168.x.x, 10.x.x.x, 172.16–31.x.x) und höchstens 253 Adressen; Fortschritt und „Abbrechen“ stehen daneben. Startet die App ohne Stick, sucht sie einmal von selbst. Gefundene Server stehen als Knöpfe da; erst ein Tipp verbindet und stellt den Anschluss auf „Netzwerk“. Ein belegter Server (ein anderes Gerät ist verbunden) meldet sich nicht und fehlt in der Liste.
 
 ### Aufbau der App
-Unten (bzw. auf Tablets und im Querformat links) liegen drei Bereiche, dazu bis zu drei Favoriten:
+Unten (bzw. im Querformat links) liegen drei Bereiche, dazu bis zu drei Favoriten:
 
 | Bereich | Inhalt |
 |---|---|
@@ -105,6 +105,12 @@ Unter jedem Spektrum liegt ein **Griff**: Ziehen macht das Spektrum größer ode
 **Widgets (Startbildschirm):** Lange auf eine freie Stelle des Startbildschirms drücken → Widgets → Pocket Spectra.
 - **Radio** zeigt den Sender oder die Frequenz. ▶ startet, was zuletzt lief (Radio oder DAB+), auch bei geschlossener App; der Stick muss angesteckt und erlaubt sein. ■ stoppt jeden Empfang und auch ein laufendes Auto-Recorder-Programm. Zurück und weiter wechseln durch die gespeicherten Sender.
 - **Nächste Satelliten-Überflüge** zeigt die nächsten drei Überflüge der gewählten Satelliten mit Zeit, größter Höhe und Richtung, darunter den nächsten Start des Auto-Recorders. Es rechnet auf dem Handy mit dem gespeicherten Standort und den gespeicherten Bahndaten. Tippen öffnet die Satelliten.
+- **Favoriten** zeigt deine DAB+-Favoriten und Speicherkanäle als Knöpfe. Ein Tipp startet den Sender, auch bei geschlossener App; der laufende ist farbig, ein Tipp darauf stoppt ihn.
+- **Flugzeuge** zeigt, solange ADS-B läuft, die nächsten Flugzeuge mit Höhe und Entfernung (alle 10 Sekunden neu). ▶ startet den Empfang.
+- **Sensoren** zeigt die zuletzt gehörten Funksensoren mit ihren letzten Werten und der Zeit des Empfangs. Die Werte bleiben stehen, auch wenn die App beendet ist; „Liste leeren“ löscht sie.
+- **Auto-Recorder** zeigt deine Programme mit dem nächsten Start. ▶ startet eines sofort, ■ beendet es.
+
+Die letzten vier zeigen so viele Zeilen, wie Platz haben: Widget lange drücken und höher ziehen.
 
 **Aufnehmen:** Der rote Punkt neben „Scanner“ nimmt den Ton als WAV-Datei auf, ein zweites Tippen beendet die Aufnahme. Solange sie läuft, steht oben „● REC“. Alle Aufnahmen stehen unter Extras → Aufnahmen.
 
@@ -124,7 +130,7 @@ Die **Schwelle** legt fest, wie stark ein Signal über dem Rauschen liegen muss.
 
 Gefundene Kanäle sammelt die Trefferliste. Mit „Speichern“ übernimmst du einen Treffer in den Speicher.
 
-**Querformat und Tablet:** Hältst du das Handy quer oder nutzt ein Tablet im Querformat, zeigt das Radio das Spektrum groß. Rechts daneben liegen Frequenz, Modulation, Bandbreite, Speicher und Scanner.
+**Querformat und Tablet:** Hältst du das Handy quer oder nutzt ein Tablet im Querformat, zeigt das Radio das Spektrum groß. Rechts daneben liegen Frequenz, Modulation, Bandbreite, Speicher und Scanner. Den Griff zwischen Spektrum und rechter Spalte ziehst du nach links oder rechts, um das Spektrum schmaler oder breiter zu machen; ein Tipp darauf stellt die Breite zurück. Hochkant zeigt das Tablet das Spektrum groß über die ganze Breite, darunter links Modulation, Bandbreite und Rauschsperre, rechts Scanner und Speicherkanäle; auch die Listen der Decoder stehen zweispaltig. Die Höhe des Spektrums ziehst du wie am Handy am Griff darunter, hochkant und quer merkt sich die App getrennt.
 
 ---
 

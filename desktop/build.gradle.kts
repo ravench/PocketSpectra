@@ -36,6 +36,7 @@ val androidOnly = listOf(
     "app/pocketspectra/ui/TsVideoSurface.kt",
     "app/pocketspectra/AutoRecAlarm.kt",
     "app/pocketspectra/Widgets.kt",
+    "app/pocketspectra/WidgetLists.kt",
 )
 
 val appVersionCode = Regex("versionCode = (\\d+)").find(appGradle)!!.groupValues[1]

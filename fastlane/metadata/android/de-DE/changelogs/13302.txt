@@ -1,0 +1,4 @@
+• Wasserfall: beginnt nach dem Start und nach dem Drehen nicht mehr ganz rot
+• Widget „Favoriten“: die zweite Zeile der Knöpfe ist nicht mehr abgeschnitten
+• Querformat: Der Scanner öffnet ganz, „Scannen“ ist sichtbar
+• Zurück-Taste schliesst die Übersicht nach Frequenz, statt die App zu verlassen

@@ -9,12 +9,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -50,6 +48,10 @@ import app.pocketspectra.data.formatBandwidth
 import app.pocketspectra.sdr.Function
 import app.pocketspectra.sdr.Radio
 
+/** Size of the start button: with the window's height, as far as the controls' width [widthDp] has room for the row. */
+internal fun playButtonDp(heightDp: Int, widthDp: Float): Float =
+    minOf(heightDp * 0.1f, widthDp * 0.24f).coerceIn(48f, 96f)
+
 /**
  * Landscape "pro" view of the radio: spectrum and waterfall over almost the whole screen,
  * a narrow control column on the right (frequency, modulation, bandwidth, step, squelch).
@@ -75,9 +77,10 @@ internal fun RadioProScreen(ui: RadioUi) {
     val stored = memories.firstOrNull { it.freq == a.freq }
     val band = bandAt(a.freq)
 
-    Row(Modifier.fillMaxSize()) {
+    // the controls: 292 dp on phones, wider on tablets, until the handle is dragged
+    TwoPanes("quer-analog", { (it * 0.28f).coerceIn(292f, 380f) }, {
         // ---------------------------------------------------------------- spectrum
-        Box(Modifier.weight(1f).fillMaxHeight().padding(start = 4.dp, top = 4.dp, bottom = 4.dp)) {
+        Box(Modifier.fillMaxSize().padding(start = 4.dp, top = 4.dp, bottom = 4.dp)) {
             val markerW = if (a.bandwidth <= 0 && active && sig.wfmWidth > 0) sig.wfmWidth else app.pocketspectra.data.channelWidth(a.bandwidth)
             val shownZoom = if (focus) focusZoom(a.sampleRate, markerW) else ui.zoom
             androidx.compose.runtime.SideEffect { Radio.spectrumZoom = shownZoom }  // scan source "Spektrum"
@@ -141,24 +144,26 @@ internal fun RadioProScreen(ui: RadioUi) {
                 }
             }
         }
-
+    }) {
         // ---------------------------------------------------------------- controls
         Column(
-            // control column: 292 dp on phones, wider on tablets
-            Modifier.width((androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp * 0.27f).coerceIn(292f, 380f).dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 4.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(end = 8.dp, top = 4.dp, bottom = 4.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Surface(color = Surface1, shape = RoundedCornerShape(Corner.M), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     FrequencyDisplay(a.freq, onDelta = { Radio.tuneBy(it) }, onTap = { ui.keypad = true }, compact = true)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        FilledTonalIconButton(onClick = { Radio.tuneBy(-a.step.toLong()) }) { Icon(Icons.Default.ChevronLeft, tr("Frequenz runter")) }
+                    androidx.compose.foundation.layout.BoxWithConstraints { val room = maxWidth.value; Row(verticalAlignment = Alignment.CenterVertically) {
+                        val play = playButtonDp(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp, room).dp
+                        val side = Modifier.size(maxOf(play * 0.75f, 40.dp))
+                        val sideIcon = Modifier.size(maxOf(play * 0.4f, 24.dp))
+                        FilledTonalIconButton(onClick = { Radio.tuneBy(-a.step.toLong()) }, modifier = side) { Icon(Icons.Default.ChevronLeft, tr("Frequenz runter"), sideIcon) }
                         FilledIconButton(
                             onClick = { if (active) Radio.stop() else Radio.startRadio() },
                             colors = IconButtonDefaults.filledIconButtonColors(containerColor = if (active) Bad else Accent),
-                            modifier = Modifier.padding(horizontal = 4.dp),
-                        ) { Icon(if (active) Icons.Default.Stop else Icons.Default.PlayArrow, if (active) tr("Stopp") else tr("Start")) }
-                        FilledTonalIconButton(onClick = { Radio.tuneBy(a.step.toLong()) }) { Icon(Icons.Default.ChevronRight, tr("Frequenz hoch")) }
+                            modifier = Modifier.padding(horizontal = 6.dp).size(play),
+                        ) { Icon(if (active) Icons.Default.Stop else Icons.Default.PlayArrow, if (active) tr("Stopp") else tr("Start"), Modifier.size(play * 0.6f)) }
+                        FilledTonalIconButton(onClick = { Radio.tuneBy(a.step.toLong()) }, modifier = side) { Icon(Icons.Default.ChevronRight, tr("Frequenz hoch"), sideIcon) }
                         IconButton(onClick = { if (stored != null) ui.memSheet = true else ui.saveDialog = true }) {
                             Icon(
                                 if (stored != null) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
@@ -166,11 +171,12 @@ internal fun RadioProScreen(ui: RadioUi) {
                                 tint = if (stored != null) Warn else TextDim,
                             )
                         }
-                    }
+                    } }
                     StepSelector(a.step)
                     SignalMeter(if (active) sig.db else -120f, a.squelch)
                 }
             }
+            if (active && a.demod == Demod.WFM && rds.hasData) RdsPanel(rds, Modifier)
 
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 androidx.compose.material3.FilledTonalButton(onClick = { ui.memSheet = true }, modifier = Modifier.weight(1f)) {
@@ -185,7 +191,8 @@ internal fun RadioProScreen(ui: RadioUi) {
             }
             if (scan.running) ScanBar()
             PpmSuggestionCard()
-            BandGroupsCompact(presetGroups())
+            if (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= WRAP_DECODERS_DP) BandGroupsCompact(presetGroups())
+            else BandRow(presetGroups(), RadioBand.of(a.freq), { BandNav.analog.value = true })
             Text(tr("Modulation"), color = TextDim, fontSize = Type.Caption)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Demod.entries.forEach { d ->
@@ -232,7 +239,6 @@ internal fun RadioProScreen(ui: RadioUi) {
                     label = { Text(tr("Rauschunterdrückung: {0}", NR_LEVELS[a.nr]), fontSize = Type.Caption, maxLines = 1, softWrap = false) },
                 )
             }
-            if (active && a.demod == Demod.WFM && rds.hasData) RdsPanel(rds)
             Text(
                 tr("Spektrum: tippen = abstimmen, ziehen = verschieben. Bandplan unter „Extras“."),
                 color = TextDim, fontSize = Type.Hint,
@@ -241,7 +247,11 @@ internal fun RadioProScreen(ui: RadioUi) {
     }
 
     if (ui.scanSheet) {
-        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { ui.scanSheet = false }, containerColor = Bg) {
+        androidx.compose.material3.ModalBottomSheet(
+            onDismissRequest = { ui.scanSheet = false }, containerColor = Bg,
+            // open all the way: half a low window cut off the start button
+            sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        ) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
                 ScannerPanel()
             }
