@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -93,6 +92,7 @@ fun Ft8Screen() {
         if (granted) Radio.startFt8() else locLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
     }
 
+    val cols = listColumns()
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             ScreenHeader(
@@ -148,7 +148,7 @@ fun Ft8Screen() {
             }
         }
         if (showStations) {
-            items(stations, key = { "s-${it.call}" }) { StationRow(it) }
+            cards(cols, stations, key = { "s-${it.call}" }) { StationRow(it) }
         } else {
             itemsIndexed(msgs, key = { i, _ -> keys[i] }) { i, m ->
                 Column {

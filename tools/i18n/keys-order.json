@@ -9490,5 +9490,21 @@
 [
 "Telegrafie-Bake (Morsezeichen)",
 "sat/Satellites.kt:34"
+],
+[
+"Noch keine Favoriten: Kanal mit dem Lesezeichen oder DAB+-Sender mit dem Stern merken",
+"WidgetLists.kt:139"
+],
+[
+"Warte auf Sensoren …",
+"WidgetLists.kt:183"
+],
+[
+"Noch keine Werte: mit ▶ den Empfang starten",
+"WidgetLists.kt:183"
+],
+[
+"Spektrum breiter oder schmaler ziehen, antippen stellt die Breite zurück",
+"ui/TwoPanes.kt:66"
 ]
 ]
