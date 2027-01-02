@@ -26,7 +26,8 @@ Computer sehen kann) und verlässt das Gerät nicht von selbst:
 - Einstellungen, darunter der zuletzt verwendete Standort, die Adresse eines eingetragenen
   rtl_tcp-Servers, ein eigener Kachelserver und die Namen und Schlüssel eingetragener LoRa-Kanäle,
 - Speicherkanäle, Aufnahmen (Ton und Rohdaten), empfangene Bilder und Protokolle der Decoder
-  (zum Beispiel das Pager-Protokoll),
+  (zum Beispiel das Pager-Protokoll), die letzten Werte der Funksensoren, solange das Sensor-Widget
+  auf dem Startbildschirm liegt,
 - heruntergeladene Daten: Kartenkacheln (Zwischenspeicher, höchstens 150 MB), Offline-Karten,
   Satelliten-Bahndaten, Flugzeugdetails,
 - das Protokoll der App und, nach einem Absturz, dessen Ursache.
@@ -142,7 +143,8 @@ can see) and does not leave the device by itself:
 - settings, including the last position used, the address of an rtl_tcp server you entered, your own
   tile server, and the names and keys of the LoRa channels you added,
 - memory channels, recordings (audio and raw data), received pictures and decoder logs (for
-  example the pager log),
+  example the pager log), the last values of radio sensors while the sensor widget is on the
+  home screen,
 - downloaded data: map tiles (a cache of at most 150 MB), offline maps, satellite orbital
   elements, aircraft details,
 - the app's log and, after a crash, its cause.

@@ -1,0 +1,4 @@
+• Cascata: não começa mais toda vermelha ao iniciar ou girar o aparelho
+• Widget de favoritos: a segunda linha dos botões não fica mais cortada
+• Na horizontal: o scanner abre por inteiro, com o botão de início visível
+• A tecla Voltar fecha a visão por frequência em vez de sair do app
