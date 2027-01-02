@@ -122,11 +122,17 @@ fun AdsbScreen() {
         // ---- header: start/stop and view switch, counters below (no squeezed text); away while
         // the list is pulled all the way up
         val sheetUp by MapSheet.expanded
-        if (!sheetUp || view != 0) Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            // wide windows: a button of normal size, not across the whole screen
-            val wide = mapWide()
+        val wide = mapWide()
+        val status: @Composable (Modifier) -> Unit = { m ->
+            Text(
+                if (active) "${countAircraft(aircraft.count { !it.stale })} · ${countMessages(rate.toInt())}/s" + (if (gainStick) " · " + tr("Gain auto (Stick)") else autoGain?.let { " · " + tr("Gain auto {0} dB", Math.round(it)) } ?: "") else tr("1090 MHz · ADS-B · Antenne ca. 7 cm, frei am Fenster"),
+                color = TextDim, fontSize = Type.Caption, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = m,
+            )
+        }
+        if (!sheetUp || view != 0) Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = if (wide) 8.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
+            // wide windows: a button of normal size, not across the whole screen, the counters beside it
             BigActionButton(if (active) tr("Stopp") else tr("Empfang starten"), active, onClick = { if (active) Radio.stop() else start() }, modifier = if (wide) Modifier.widthIn(max = 420.dp).fillMaxWidth() else Modifier.weight(1f))
-            Spacer(if (wide) Modifier.weight(1f) else Modifier.width(12.dp))
+            if (wide) status(Modifier.weight(1f).padding(horizontal = 16.dp)) else Spacer(Modifier.width(12.dp))
             // view switch as two icons in one box: fits beside the button in every language
             androidx.compose.material3.Surface(color = Surface1, shape = RoundedCornerShape(Corner.M)) {
                 Row(Modifier.padding(4.dp)) {
@@ -145,21 +151,21 @@ fun AdsbScreen() {
                 }
             }
         }
-        if (!sheetUp || view != 0) Text(
-            if (active) "${countAircraft(aircraft.count { !it.stale })} · ${countMessages(rate.toInt())}/s" + (if (gainStick) " · " + tr("Gain auto (Stick)") else autoGain?.let { " · " + tr("Gain auto {0} dB", Math.round(it)) } ?: "") else tr("1090 MHz · ADS-B · Antenne ca. 7 cm, frei am Fenster"),
-            color = TextDim, fontSize = Type.Caption, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp),
-        )
+        if (!wide && (!sheetUp || view != 0)) status(Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp))
         error?.let { Text(it, color = Bad, modifier = Modifier.padding(horizontal = 16.dp)) }
         // above the map the card leaves the map its closed sheet and room for its buttons: its text
         // scrolls then, and where not even its question and answers fit (sideways) it waits for the portrait view
-        if (!chosen) OnlineLookupHint(
+        // (wide window with the map: in the list beside it, see MapView)
+        if (!chosen && !(view == 0 && wide)) OnlineLookupHint(
             onEnable = { setOnline(true) }, onDismiss = { setOnline(false) },
-            modifier = if (view == 0 && !mapWide()) Modifier.leaveRoomBelow(adsbSheetPeek(sel != null) + MapMinHeight, least = adsbSheetPeek(sel != null) + MapLeastHeight) else Modifier,
+            modifier = if (view == 0) Modifier.leaveRoomBelow(adsbSheetPeek(sel != null) + MapMinHeight, least = adsbSheetPeek(sel != null) + MapLeastHeight) else Modifier,
         )
 
         if (view == 0) {
-            MapView(aircraft, tracks, home, active, selected, infos, routes) { selected = it }
+            MapView(
+                aircraft, tracks, home, active, selected, infos, routes,
+                question = if (chosen) null else { { OnlineLookupHint(onEnable = { setOnline(true) }, onDismiss = { setOnline(false) }, inList = true) } },
+            ) { selected = it }
         } else {
             val radarBox: @Composable () -> Unit = {
                 Box {
@@ -425,8 +431,8 @@ private fun AircraftSummary(a: Aircraft, route: app.pocketspectra.sdr.RouteInfo?
 
 /** Shown until answered: the online lookup is off and nothing is sent unless the user turns it on here or in the radar view. */
 @Composable
-private fun OnlineLookupHint(onEnable: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(color = Surface1, shape = RoundedCornerShape(Corner.M), modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+private fun OnlineLookupHint(onEnable: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier, inList: Boolean = false) {
+    Surface(color = if (inList) Surface2 else Surface1, shape = RoundedCornerShape(Corner.M), modifier = modifier.fillMaxWidth().padding(start = if (inList) 0.dp else 16.dp, end = if (inList) 0.dp else 16.dp, bottom = 8.dp)) {
         Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp)) {
             Text(tr("Flugzeugdetails online nachschlagen?"), fontSize = Type.Body, fontWeight = FontWeight.SemiBold)
             // when the card is cut short (leaveRoomBelow) the text scrolls; the question and the answers stay
@@ -434,7 +440,8 @@ private fun OnlineLookupHint(onEnable: () -> Unit, onDismiss: () -> Unit, modifi
                 Text(
                     tr("Aus: nur, was die Flugzeuge senden. An: ICAO-Adresse und Rufzeichen gehen an adsbdb.com für Typ, Kennzeichen, Route und Foto; hat adsbdb kein Foto, geht die ICAO-Adresse an planespotters.net. Später: Radar → „Fotos & Details online“."),
                     color = TextDim, fontSize = Type.Hint,
-                    modifier = Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                    // in the list the list itself scrolls
+                    modifier = if (inList) Modifier else Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
                 )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -458,6 +465,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.MapView(
     selected: String?,
     infos: Map<String, app.pocketspectra.sdr.AircraftInfo?>,
     routes: Map<String, app.pocketspectra.sdr.RouteInfo?>,
+    question: (@Composable () -> Unit)?,
     onSelect: (String?) -> Unit,
 ) {
     val offline by Radio.offlineMaps.installed.collectAsState()
@@ -486,6 +494,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.MapView(
             }
             if (sel != null && !open) AircraftSummary(sel, routes[sel.callsign ?: ""])
             LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                // list beside the map: the question scrolls with it instead of taking the map's height
+                if (panel && question != null) item(key = "question") { question() }
                 if (sel != null && open) item(key = "detail") {
                     AircraftDetail(sel, infos[sel.hex], sel.callsign?.let { routes[it] }, Modifier.padding(bottom = 8.dp))
                 }

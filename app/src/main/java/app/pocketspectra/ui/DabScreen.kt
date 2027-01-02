@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -65,6 +64,7 @@ fun DabScreen() {
     val active = fn == Function.DAB
     var query by rememberSaveable { mutableStateOf("") }
 
+    val cols = listColumns()
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (s.scanning) {
             item {
@@ -147,10 +147,10 @@ fun DabScreen() {
         val favs = shown.filter { it.sid in s.favorites }
         if (favs.isNotEmpty()) {
             item { SectionTitle(tr("Favoriten")) }
-            items(favs, key = { "fav-${it.sid}" }) { st -> StationRow(st, active && s.current?.sid == st.sid, true, !s.scanning) }
+            cards(cols, favs, key = { "fav-${it.sid}" }) { st -> StationRow(st, active && s.current?.sid == st.sid, true, !s.scanning) }
             item { SectionTitle(tr("Alle Sender")) }
         }
-        items(shown, key = { "${it.sid}-${it.channel}" }) { st ->
+        cards(cols, shown, key = { "${it.sid}-${it.channel}" }) { st ->
             StationRow(st, active && s.current?.sid == st.sid, st.sid in s.favorites, !s.scanning)
         }
         if (q.isNotEmpty() && shown.isEmpty()) {

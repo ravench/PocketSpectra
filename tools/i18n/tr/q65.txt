@@ -1,22 +1,22 @@
-#2440
+#2444
 en Q65 code (WSJT-X)
 es Código de Q65 (WSJT-X)
 fr Code de Q65 (WSJT-X)
 pt Código do Q65 (WSJT-X)
 zh Q65 编码（WSJT-X）
-#2441
+#2445
 en Amateur digital mode: callsign, locator, report in 15 s (FT8) or 7.5 s slots (FT4). WSPR: low-power beacons, every 2 min. JS8: conversations in plain text. Q65: weak signals from 6 m up, scatter and moon bounce. Device clock within ±1 s.
 es Modo digital de radioaficionados: indicativo, locator, reporte en ranuras de 15 s (FT8) o 7,5 s (FT4). WSPR: balizas de baja potencia, cada 2 min. JS8: conversaciones en texto claro. Q65: señales débiles desde 6 m, dispersión y rebote lunar. Reloj del dispositivo con ±1 s.
 fr Mode numérique radioamateur : indicatif, locator, report en créneaux de 15 s (FT8) ou 7,5 s (FT4). WSPR : balises de faible puissance, toutes les 2 min. JS8 : conversations en texte clair. Q65 : signaux faibles dès 6 m, diffusion et réflexion lunaire. Horloge de l’appareil à ±1 s.
 pt Modo digital de radioamador: indicativo, locator, relatório em janelas de 15 s (FT8) ou 7,5 s (FT4). WSPR: balizas de baixa potência, a cada 2 min. JS8: conversas em texto simples. Q65: sinais fracos a partir de 6 m, dispersão e reflexão lunar. Relógio do aparelho com ±1 s.
 zh 业余无线电数字模式：呼号、网格、信号报告，时隙 15 秒（FT8）或 7.5 秒（FT4）。WSPR：小功率信标，每 2 分钟一次。JS8：明文对话。Q65：6 米及更高波段的微弱信号，散射与月面反射。设备时钟误差需在 ±1 秒内。
-#2442
+#2446
 en Tone spacing (submode)
 es Separación de tonos (submodo)
 fr Écart des tons (sous-mode)
 pt Espaçamento dos tons (submodo)
 zh 音调间隔（子模式）
-#2443
+#2447
 en averaged {0}×
 es promediado {0}×
 fr moyenné {0}×

@@ -1,0 +1,3 @@
+• Tablet hochkant: Navigation unten, grosses Spektrum über die ganze Breite, Bedienung und Listen zweispaltig
+• Vier neue Widgets: Favoriten (Sender antippen und hören), Flugzeuge in der Nähe, letzte Werte der Funksensoren, Programme des Auto-Recorders
+• Tablet und Handy quer: Breite des Spektrums am Griff ziehbar; Bänder und Decoder in einer Zeile statt über die halbe Höhe

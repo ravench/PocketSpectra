@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
@@ -66,6 +65,7 @@ fun NavtexScreen() {
     val ctx = LocalContext.current
     val keys = uniqueKeys(messages) { "${it.time}-${it.freq}-${it.id}" }
 
+    val cols = listColumns()
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             ScreenHeader(
@@ -110,7 +110,7 @@ fun NavtexScreen() {
                 )
             }
         }
-        itemsIndexed(messages, key = { i, _ -> keys[i] }) { _, m -> MessageCard(m) { shareText(ctx, "NAVTEX ${m.id}\n${m.text}") } }
+        cardsIndexed(cols, messages, key = { i, _ -> keys[i] }) { _, m -> MessageCard(m) { shareText(ctx, "NAVTEX ${m.id}\n${m.text}") } }
         decodedText(ctx, "NAVTEX", Radio.navtex, text, paused, active)
         item { SectionTitle(tr("Kurzwelle (Seesicherheit)")) }
         item {
