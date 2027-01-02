@@ -41,7 +41,8 @@ import kotlinx.coroutines.launch
 
 /**
  * The home screen widgets: [RadioWidget] (station, start/stop, station back/forward) and
- * [PassWidget] (next satellite passes, the auto recorder's next start). The app updates them when
+ * [PassWidget] (next satellite passes, the auto recorder's next start); those with a list are in
+ * [WidgetLists]. The app updates them when
  * something they show changes; there is no periodic update, only one alarm that does not wake the
  * phone, at the end of the first pass shown. Nothing is downloaded and no location is requested:
  * the passes come from the stored elements and the stored location.
@@ -49,6 +50,8 @@ import kotlinx.coroutines.launch
 object Widgets {
     const val OPEN_SATELLITES = "app.pocketspectra.OPEN_SATELLITES"
     const val OPEN_EXTRAS = "app.pocketspectra.OPEN_EXTRAS"
+    /** followed by the decoder's id */
+    const val OPEN_DECODER = "app.pocketspectra.OPEN_DECODER."
 
     /** What the radio widget shows. */
     internal data class RadioView(val title: String, val sub: String, val playing: Boolean, val skip: Boolean)
@@ -79,19 +82,21 @@ object Widgets {
                 delay(500)
             }
         }
+        WidgetLists.watch(app)
         Radio.scope.launch(Dispatchers.Default) {
             combine(Radio.satellites.tles, AutoRecorder.plans, AutoRecorder.live.map { it?.plan?.name }.distinctUntilChanged()) { _, _, _ -> }
                 .collectLatest { drawPasses(app) }
         }
     }
 
-    /** Draws both anew (new widget, app left, language changed). */
+    /** Draws all anew (new widget, app left, language changed). */
     fun refresh(ctx: Context, done: () -> Unit = {}) {
         val app = ctx.applicationContext
         Radio.scope.launch(Dispatchers.Default) {
             try {
                 runCatching { drawRadio(app, radioView()) }.onFailure { AppLog.w("Widget: $it") }
                 drawPasses(app)
+                WidgetLists.drawAll(app)
             } finally { done() }
         }
     }
@@ -134,10 +139,15 @@ object Widgets {
     }
 
     /** The start button: what was heard last, a DAB+ station or the radio. */
-    internal fun start() {
-        noStick.value = false
+    internal fun start() = startWith {
         val dab = lastStation()
         if (dab != null) Radio.dabPlay(dab) else Radio.startRadio()
+    }
+
+    /** Runs [go], the start of a reception, and notes when there was no stick for it. */
+    internal fun startWith(go: () -> Unit) {
+        noStick.value = false
+        go()
         if (Radio.function.value == Function.IDLE && Radio.device.value == DeviceState.NoDevice) noStick.value = true
     }
 
@@ -164,8 +174,11 @@ object Widgets {
     }
 
     /** The app at the page [action] asks for ([OPEN_SATELLITES], [OPEN_EXTRAS]) or as it was left. */
-    private fun open(ctx: Context, action: String) =
+    internal fun open(ctx: Context, action: String) =
         PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE)
+
+    /** The app at the decoder [id]. */
+    internal fun openDecoder(ctx: Context, id: String) = open(ctx, OPEN_DECODER + id)
 
     // ------------------------------------------------------------------ passes
 

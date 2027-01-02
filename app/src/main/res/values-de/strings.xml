@@ -4,4 +4,12 @@
     <string name="widget_radio_hint">Sender, Start und Stopp, Sender zurück und weiter</string>
     <string name="widget_pass">Nächste Satelliten-Überflüge</string>
     <string name="widget_pass_hint">Die nächsten Überflüge und der nächste Start des Auto-Recorders</string>
+    <string name="widget_favorites">Favoriten</string>
+    <string name="widget_favorites_hint">Deine DAB+-Favoriten und Speicherkanäle als Knöpfe</string>
+    <string name="widget_aircraft">Flugzeuge</string>
+    <string name="widget_aircraft_hint">Die nächsten Flugzeuge mit Höhe und Entfernung</string>
+    <string name="widget_sensors">Sensoren</string>
+    <string name="widget_sensors_hint">Die letzten Werte deiner Funksensoren</string>
+    <string name="widget_recorder">Auto-Recorder</string>
+    <string name="widget_recorder_hint">Deine Programme mit nächstem Start und Startknopf</string>
 </resources>

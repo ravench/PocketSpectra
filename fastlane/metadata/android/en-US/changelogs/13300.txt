@@ -1,0 +1,3 @@
+• Tablet held upright: navigation at the bottom, large spectrum over the whole width, controls and lists in two columns
+• Four new widgets: favourites (tap a station to listen), aircraft nearby, the last values of radio sensors, the auto recorder’s programs
+• Held sideways: drag the handle to change the spectrum’s width; bands and decoders in one row instead of half the height
