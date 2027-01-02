@@ -1,0 +1,24 @@
+#2373
+en No favourites yet: keep a channel with the bookmark or a DAB+ station with the star
+es Aún no hay favoritos: guarda un canal con el marcador o una emisora DAB+ con la estrella
+fr Pas encore de favoris : garde un canal avec le marque-page ou une station DAB+ avec l’étoile
+pt Ainda sem favoritos: salve um canal com o marcador ou uma estação DAB+ com a estrela
+zh 暂无收藏：用书签保存频道，或用星标收藏 DAB+ 电台
+#2374
+en Waiting for sensors …
+es Esperando sensores …
+fr En attente de capteurs …
+pt Aguardando sensores …
+zh 正在等待传感器…
+#2375
+en No values yet: start receiving with ▶
+es Aún no hay valores: inicia la recepción con ▶
+fr Pas encore de valeurs : démarre la réception avec ▶
+pt Ainda sem valores: inicie a recepção com ▶
+zh 暂无数值：点击 ▶ 开始接收
+#2376
+en Drag to make the spectrum wider or narrower, tap to reset its width
+es Arrastra para ensanchar o estrechar el espectro, toca para restablecer el ancho
+fr Fais glisser pour élargir ou rétrécir le spectre, touche pour rétablir la largeur
+pt Arraste para alargar ou estreitar o espectro, toque para restaurar a largura
+zh 拖动可调整频谱宽度，点按可恢复默认宽度
