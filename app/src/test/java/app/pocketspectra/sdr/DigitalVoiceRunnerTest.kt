@@ -171,9 +171,9 @@ class DigitalVoiceRunnerTest {
     @Test fun tetraDirectBaseEncrypted() {
         val r = DigitalVoiceRunner(CoroutineScope(Dispatchers.Unconfined))
         r.freq = 433_450_000
-        r.handle("T|V|1|0|262|1001|2621001|9|0", now = 1000)
-        r.handle("T|H|1|0|262|1001|2621001|10|0", now = 1500)
-        r.handle("T|E|1|0|262|1001|2621001|10|0", now = 6000)
+        r.handle("E|V|1|0|262|1001|2621001|9|0", now = 1000)
+        r.handle("E|H|1|0|262|1001|2621001|10|0", now = 1500)
+        r.handle("E|E|1|0|262|1001|2621001|10|0", now = 6000)
         var c = r.calls.value.single()
         assertEquals(VoiceMode.TETRA, c.mode)
         assertEquals(listOf("2621001", "10"), listOf(c.source, c.target))
@@ -181,16 +181,16 @@ class DigitalVoiceRunnerTest {
         assertTrue(!c.running && !c.encrypted && c.slot == 0)
         assertEquals(5, c.seconds)
         // a base station: the slot, no IDs; encrypted turns up later; the next start ends it
-        r.handle("T|V|0|3|262|2003|0|0|0", now = 10_000)
-        r.handle("T|H|0|3|262|2003|0|0|1", now = 10_200)
+        r.handle("E|V|0|3|262|2003|0|0|0", now = 10_000)
+        r.handle("E|H|0|3|262|2003|0|0|1", now = 10_200)
         c = r.calls.value[0]
         assertEquals(listOf("", ""), listOf(c.source, c.target))
         assertTrue(c.running && c.encrypted && c.slot == 3)
         assertEquals("Basisstation · MCC 262 · MNC 2003", c.info)
-        r.handle("T|V|1|0|0|0|7|8|0", now = 12_000)
+        r.handle("E|V|1|0|0|0|7|8|0", now = 12_000)
         assertEquals(12_000L, r.calls.value[1].end)
         assertEquals("Direktmodus", r.calls.value[0].info)
-        r.handle("T|V|1|0", now = 13_000)  // too short: ignored
+        r.handle("E|V|1|0", now = 13_000)  // too short: ignored
         assertEquals(3, r.calls.value.size)
     }
 

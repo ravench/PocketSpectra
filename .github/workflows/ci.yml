@@ -32,7 +32,7 @@ env:
   #   5  rtty 294, sstv 139, fax 128, dpmr 121, cw 106, ft8 92
   #   6  dcf77 77, tetra 48 (longer since "Auto" of digital voice)
   SHARD_1: iridium wmbus lrpt mbelib lora q65 freedv
-  SHARD_2: tetrapol hdlc4800 mpt1327 p25 p25voice tetravoice ysf dstar navtex p25voice p25p2
+  SHARD_2: tetrapol hdlc4800 mpt1327 p25 p25voice tetravoice ysf dstar navtex p25p2
   SHARD_3: apt m17 psk msk144 fst4 domino mt63 atv ts dvbs dvbt dvbt2
   SHARD_4: dsp wfm snr tone scan spur search tunerfilter perf nr afc sonde sonde_dfm sonde_m10 sonde_m20 sonde_types vdl2 dmr nxdn rds ais acars engine dab ism adsb pager aprs packet selcall
   SHARD_5: rtty sstv fax dpmr cw ft8 wspr js8 mfsk

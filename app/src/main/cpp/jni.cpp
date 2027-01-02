@@ -791,7 +791,7 @@ JNIEXPORT jfloatArray JNICALL FN(voiceAutoPoll)(JNIEnv* env, jobject) {
  *  P25: A|kind(V start / H more known / E end)|NAC|caller|talk group or called unit|group|encrypted|emergency|time slot (IDs 0 = not known yet; slot 1/2 in phase 2, 0 in phase 1)
  *  P25 phase 2: T|state|WACN|system ID|NAC while such a signal is there; state 1 = the values its scrambling needs are
  *  not found (yet), nothing of it can be read, the values are 0; 2 = read with these values
- *  TETRA: T|kind(V start / H more known / E end)|1 Direct Mode or 0 base station|timeslot|MCC|MNC|caller|called group or radio|encrypted
+ *  TETRA: E|kind(V start / H more known / E end)|1 Direct Mode or 0 base station|timeslot|MCC|MNC|caller|called group or radio|encrypted
  *  DMR Capacity Plus: C|cc|linked|rest LSN|site|neighbours as site:rest separated by ','|busy logical slots as
  *  LSN:G:talk group or LSN:P:radio ID (private or data call) separated by ',' ("" none, "?" not known); 0 = not known.
  *  At most one per poll, when a Capacity Plus CSBK came since the last one and the system was seen at least twice
@@ -867,7 +867,7 @@ JNIEXPORT jstring JNICALL FN(digitalVoicePoll)(JNIEnv* env, jobject) {
         s += line;
     }
     for (auto& e : tetraVoiceRx.poll()) {
-        snprintf(line, sizeof line, "T|%c|%d|%d|%d|%d|%u|%u|%d\n", kKind[e.kind], e.direct ? 1 : 0, e.slot, e.mcc, e.mnc, e.src, e.dst, e.encrypted ? 1 : 0);
+        snprintf(line, sizeof line, "E|%c|%d|%d|%d|%d|%u|%u|%d\n", kKind[e.kind], e.direct ? 1 : 0, e.slot, e.mcc, e.mnc, e.src, e.dst, e.encrypted ? 1 : 0);
         s += line;
     }
     for (auto& e : m17Rx.poll()) {

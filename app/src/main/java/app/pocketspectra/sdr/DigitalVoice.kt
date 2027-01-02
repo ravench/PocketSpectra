@@ -425,7 +425,7 @@ class DigitalVoiceRunner(private val scope: CoroutineScope) {
 
     /**
      * Takes one native record (D|… DMR, C|… DMR Capacity Plus, P|… dPMR, N|… NXDN, Q|… NXDN control
-     * channel, S|… D-STAR, Y|… System Fusion, A|… P25, T|… P25 phase 2, T|… TETRA, M|… M17) and updates the call list. [polledAt] = when
+     * channel, S|… D-STAR, Y|… System Fusion, A|… P25, T|… P25 phase 2, E|… TETRA, M|… M17) and updates the call list. [polledAt] = when
      * the poll that brought it began.
      */
     internal fun handle(line: String, now: Long = System.currentTimeMillis(), polledAt: Long = now) {
@@ -519,7 +519,7 @@ class DigitalVoiceRunner(private val scope: CoroutineScope) {
             if (i >= 0 && p[1] == "V") list[i] = list[i].copy(end = now)
             val done = if (p[1] == "E") heard.copy(end = now) else heard
             if (i >= 0 && p[1] != "V") list[i] = done.copy(start = list[i].start, freq = list[i].freq) else list.add(0, done)
-        } else if (p[0] == "T" && p.size >= 9) {
+        } else if (p[0] == "E" && p.size >= 9) {
             // As P25's. A base station's caller is not known: that is in the signalling of the call's set-up.
             val direct = p[2] == "1"
             val net = p[4].toIntOrNull()?.takeIf { it > 0 }?.let { "MCC $it · MNC ${p[5]}" }
